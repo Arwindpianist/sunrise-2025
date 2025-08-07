@@ -3,25 +3,58 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSupabase } from '@/components/providers/supabase-provider'
+import { useSubscription } from '@/lib/use-subscription'
 import DiscordSetup from '@/components/discord-setup'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, MessageSquare, Settings } from 'lucide-react'
+import { ArrowLeft, MessageSquare, Settings, Lock } from 'lucide-react'
 
 export default function DiscordSettingsPage() {
   const router = useRouter()
   const { user } = useSupabase()
+  const { subscription, loading: subscriptionLoading } = useSubscription()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
     if (!user) {
       router.push('/login')
+      return
     }
-  }, [user, router])
+    
+    // Check if user has access to Discord features
+    if (!subscriptionLoading && subscription && subscription.tier !== 'pro' && subscription.tier !== 'enterprise') {
+      router.push('/pricing')
+    }
+  }, [user, router, subscription, subscriptionLoading])
 
-  if (!mounted) {
-    return null
+  if (!mounted || subscriptionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Check if user has access to Discord features
+  if (!subscription || (subscription.tier !== 'pro' && subscription.tier !== 'enterprise')) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto px-4">
+          <Lock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+          <h1 className="text-xl font-semibold text-gray-800 mb-2">Discord Integration</h1>
+          <p className="text-gray-600 mb-4">
+            Discord integration is available for Pro and Enterprise users only.
+          </p>
+          <Button onClick={() => router.push('/pricing')} className="bg-orange-500 hover:bg-orange-600">
+            View Plans
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -3,10 +3,11 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSupabase } from '@/components/providers/supabase-provider'
+import { useSubscription } from '@/lib/use-subscription'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { ArrowLeft, MessageSquare, CheckCircle, XCircle, Clock } from 'lucide-react'
+import { ArrowLeft, MessageSquare, CheckCircle, XCircle, Clock, Lock } from 'lucide-react'
 
 interface DiscordLog {
   id: string
@@ -20,6 +21,7 @@ interface DiscordLog {
 export default function DiscordLogsPage() {
   const router = useRouter()
   const { supabase, user } = useSupabase()
+  const { subscription, loading: subscriptionLoading } = useSubscription()
   const [logs, setLogs] = useState<DiscordLog[]>([])
   const [loading, setLoading] = useState(true)
   const [mounted, setMounted] = useState(false)
@@ -28,10 +30,19 @@ export default function DiscordLogsPage() {
     setMounted(true)
     if (!user) {
       router.push('/login')
-    } else {
+      return
+    }
+    
+    // Check if user has access to Discord features
+    if (!subscriptionLoading && subscription && subscription.tier !== 'pro' && subscription.tier !== 'enterprise') {
+      router.push('/pricing')
+      return
+    }
+    
+    if (user) {
       fetchDiscordLogs()
     }
-  }, [user, router])
+  }, [user, router, subscription, subscriptionLoading])
 
   const fetchDiscordLogs = async () => {
     try {
@@ -68,8 +79,33 @@ export default function DiscordLogsPage() {
     return `${url.hostname}${url.pathname.substring(0, 20)}...`
   }
 
-  if (!mounted) {
-    return null
+  if (!mounted || subscriptionLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Check if user has access to Discord features
+  if (!subscription || (subscription.tier !== 'pro' && subscription.tier !== 'enterprise')) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center max-w-md mx-auto px-4">
+          <Lock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+          <h1 className="text-xl font-semibold text-gray-800 mb-2">Discord Logs</h1>
+          <p className="text-gray-600 mb-4">
+            Discord logs are available for Pro and Enterprise users only.
+          </p>
+          <Button onClick={() => router.push('/pricing')} className="bg-orange-500 hover:bg-orange-600">
+            View Plans
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (

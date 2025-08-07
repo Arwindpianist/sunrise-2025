@@ -185,6 +185,56 @@ export async function POST(request: Request) {
       await Promise.all(updatePromises)
     }
 
+    // Create transaction record for Discord message (1 token cost)
+    const { error: transactionError } = await supabase
+      .from('transactions')
+      .insert({
+        user_id: session.user.id,
+        type: 'usage',
+        amount: -1, // Discord costs 1 token
+        description: `Discord message for event: ${event.title}`,
+        status: 'completed',
+        created_at: new Date().toISOString()
+      })
+
+    if (transactionError) {
+      console.error('Error creating Discord transaction:', transactionError)
+    }
+
+    // Update user balance (deduct 1 token for Discord)
+    const { data: currentBalance, error: balanceFetchError } = await supabase
+      .from('user_balances')
+      .select('balance')
+      .eq('user_id', session.user.id)
+      .single()
+
+    if (!balanceFetchError && currentBalance) {
+      const { error: balanceError } = await supabase
+        .from('user_balances')
+        .update({ 
+          balance: currentBalance.balance - 1,
+          updated_at: new Date().toISOString()
+        })
+        .eq('user_id', session.user.id)
+
+      if (balanceError) {
+        console.error('Error updating user balance for Discord:', balanceError)
+      }
+    }
+
+    // Update event status to sent
+    const { error: eventUpdateError } = await supabase
+      .from('events')
+      .update({ 
+        status: 'sent',
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', eventId)
+
+    if (eventUpdateError) {
+      console.error('Error updating event status for Discord:', eventUpdateError)
+    }
+
     return new NextResponse(
       JSON.stringify({ 
         success: true, 
