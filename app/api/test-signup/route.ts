@@ -1,64 +1,106 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@supabase/supabase-js'
 
-export async function POST(request: Request) {
+export async function POST() {
   try {
-    const { email, password, fullName } = await request.json()
+    // Create server-side Supabase client with service role key
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
+    
+    if (!supabaseServiceKey) {
+      return NextResponse.json({ 
+        success: false, 
+        error: 'SUPABASE_SERVICE_ROLE_KEY is not set' 
+      }, { status: 500 })
+    }
 
-    // Test signup
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      }
+    })
+
+    // Test user creation with a unique email
+    const testEmail = `test-${Date.now()}@example.com`
+    const testPassword = 'testpassword123'
+
+    console.log('Testing signup with:', testEmail)
+
+    // Test auth signup
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
+      email: testEmail,
+      password: testPassword,
       options: {
         data: {
-          full_name: fullName,
+          full_name: 'Test User',
         },
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://sunrise-2025.com'}/auth/callback`,
       },
     })
 
     if (authError) {
+      console.error('Auth signup failed:', authError)
       return NextResponse.json({ 
         success: false, 
-        error: authError.message,
-        details: authError 
+        error: 'Auth signup failed',
+        details: authError.message 
       }, { status: 400 })
     }
 
     if (!authData?.user) {
       return NextResponse.json({ 
         success: false, 
-        error: 'No user data returned from signup' 
+        error: 'No user data returned' 
       }, { status: 400 })
     }
 
-    // Wait a moment for the trigger to execute
-    await new Promise(resolve => setTimeout(resolve, 2000))
+    console.log('Auth signup successful:', authData.user.id)
 
-    // Check if user was created in public.users table
+    // Test user record creation
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select('*')
-      .eq('id', authData.user.id)
-      .single()
+      .insert({
+        id: authData.user.id,
+        email: authData.user.email,
+        full_name: 'Test User',
+        subscription_plan: 'free',
+        token_balance: 0,
+        created_at: authData.user.created_at,
+        updated_at: authData.user.created_at
+      })
+      .select()
+
+    if (userError) {
+      console.error('User record creation failed:', userError)
+      return NextResponse.json({ 
+        success: false, 
+        error: 'User record creation failed',
+        details: userError.message 
+      }, { status: 400 })
+    }
+
+    console.log('User record created successfully:', userData[0])
 
     return NextResponse.json({
       success: true,
-      authUser: {
-        id: authData.user.id,
-        email: authData.user.email,
-        email_confirmed_at: authData.user.email_confirmed_at,
-        created_at: authData.user.created_at
-      },
-      publicUser: userData,
-      publicUserError: userError?.message || null
+      message: 'Test signup successful',
+      user: authData.user,
+      userRecord: userData[0]
     })
 
   } catch (error: any) {
+    console.error('Test signup error:', {
+      message: error.message,
+      stack: error.stack,
+      name: error.name
+    })
     return NextResponse.json(
       { 
         success: false, 
-        error: 'Internal server error',
-        details: error.message 
+        error: 'Test signup failed',
+        details: error.message,
+        stack: error.stack
       },
       { status: 500 }
     )
