@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { db } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
@@ -262,65 +263,41 @@ export async function DELETE(
 } 
 
 export async function GET(
-  request: Request,
-  { params }: { params: { userId: string } }
+  _request: Request,
+  { params }: { params: Promise<{ userId: string }> },
 ) {
   try {
-    const cookieStore = cookies()
-    const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-    const { userId } = params
+    const { userId } = await params
+    if (!userId) {
+      return NextResponse.json({ error: "Missing user id" }, { status: 400 })
+    }
 
-    // Fetch from users table (this should be publicly accessible)
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('id, full_name, email')
-      .eq('id', userId)
-      .single()
+    // Public invite page: only expose what guests need to personalize the form.
+    const { rows } = await db.query<{ id: string; full_name: string | null }>(
+      `select id, full_name from users where id = $1 and coalesce(deleted, false) = false limit 1`,
+      [userId],
+    )
+    const user = rows[0]
 
-    if (userData) {
-      // User exists in users table
-      return new NextResponse(
-        JSON.stringify({
-          id: userData.id,
-          full_name: userData.full_name,
-          email: userData.email
-        }),
-        { 
+    if (!user) {
+      return NextResponse.json(
+        { id: userId, full_name: null },
+        {
           status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        }
+          headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+        },
       )
     }
 
-    // If user doesn't exist in users table, return a generic response
-    // This should not happen if the database trigger is working properly
-    console.warn(`User ${userId} not found in users table - database trigger may not be working`)
-    return new NextResponse(
-      JSON.stringify({
-        id: userId,
-        full_name: null,
-        email: null
-      }),
-      { 
+    return NextResponse.json(
+      { id: user.id, full_name: user.full_name },
+      {
         status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
+        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+      },
     )
-
   } catch (error: any) {
-    console.error('Error in user GET:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Internal server error' }),
-      { 
-        status: 500,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      }
-    )
+    console.error("Error in user GET:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 } 
