@@ -1,8 +1,8 @@
 "use client"
 
 import { format } from "date-fns"
+import { useBrand } from "@repo/ui/brand-provider"
 import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
-import { emailTemplates } from "@/components/email-templates"
 import { SunsetProductHint } from "@/components/sunset-product-hint"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { getTemplatesByChannel } from "@/lib/template-registry"
+import { getEmailTemplateSet, getTemplatesByChannel } from "@/lib/template-registry"
 import { cn } from "@/lib/utils"
 import type { CreateEventForm } from "./types"
 
@@ -24,33 +24,47 @@ type Props = {
 }
 
 export default function EmailTemplateStep({ value, onChange }: Props) {
-  const availableTemplates = getTemplatesByChannel("email")
+  const brand = useBrand()
+  const isSunset = brand === "sunset"
+  const availableTemplates = getTemplatesByChannel("email", brand)
 
   const applyTemplate = (templateKey: string) => {
-    const template = emailTemplates.find((item) => item.key === templateKey)
+    const template = getEmailTemplateSet(brand).find((item) => item.key === templateKey)
     if (!template) return
     const html = template.template({
-      eventTitle: value.title || "Your Event",
+      eventTitle: value.title || (isSunset ? "Memorial Service" : "Your Event"),
       eventDescription: value.description,
       eventDate: value.eventDate
         ? format(new Date(value.eventDate), "EEEE, MMMM do yyyy, h:mm a")
         : "TBA",
       eventLocation: value.location || "TBA",
-      hostName: "Sunrise Team",
+      hostName: isSunset ? "The Family" : "Sunrise Team",
     })
     onChange("emailTemplate", html)
+    if (!value.emailSubject) {
+      onChange(
+        "emailSubject",
+        isSunset ? `Arrangements: ${value.title || "Memorial service"}` : `You're invited: ${value.title || "Your Event"}`,
+      )
+    }
   }
 
   return (
     <div className="grid gap-4">
-      <SunsetProductHint />
+      {!isSunset ? <SunsetProductHint /> : null}
+      {isSunset ? (
+        <p className="rounded-xl bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
+          Dignified memorial presets are shown here. Wording stays calm and measured, and you can edit every
+          line before sending.
+        </p>
+      ) : null}
       <div className="grid gap-2">
-        <Label>Email template preset</Label>
+        <Label>{isSunset ? "Memorial template preset" : "Email template preset"}</Label>
         <Select onValueChange={applyTemplate}>
           <SelectTrigger
             className={cn(
               "motion-safe:transition-all motion-safe:duration-200",
-              "hover:border-orange-200 focus-visible:ring-orange-500/30",
+              !isSunset && "hover:border-orange-200 focus-visible:ring-orange-500/30",
             )}
           >
             <SelectValue placeholder="Choose a base template" />
@@ -70,7 +84,7 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
           id="email-subject"
           value={value.emailSubject}
           onChange={(event) => onChange("emailSubject", event.target.value)}
-          placeholder="You're invited to..."
+          placeholder={isSunset ? "Arrangements: Memorial service" : "You're invited to..."}
         />
       </div>
       <div className="grid gap-2">
@@ -82,8 +96,8 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
           className="min-h-[260px] font-mono text-xs"
         />
       </div>
-      <div className="grid gap-2 md:grid-cols-2">
-        <div className="grid gap-2">
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid content-start gap-2">
           <Label>Send mode</Label>
           <Select
             value={value.sendOption}
@@ -99,7 +113,7 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
           </Select>
         </div>
         {value.sendOption === "schedule" && (
-          <div className="grid gap-2">
+          <div className="grid content-start gap-2">
             <Label htmlFor="scheduled-send">Scheduled send time</Label>
             <DateTimeLocalPicker
               id="scheduled-send"
@@ -113,4 +127,3 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
     </div>
   )
 }
-
