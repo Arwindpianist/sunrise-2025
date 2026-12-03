@@ -27,8 +27,7 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/use-toast"
 import FeatureAvailability from "@/components/feature-availability"
-import { discordTemplates } from "@/components/discord-templates"
-import { slackTemplates } from "@/components/slack-templates"
+import { getDiscordTemplateSet, getSlackTemplateSet } from "@/lib/template-registry"
 import { format } from "date-fns"
 import { CHANNEL_BURN_BY_TYPE, type ChannelType } from "@/lib/financial-model"
 import { getTokenPriceDisplay } from "@/lib/pricing"
@@ -38,12 +37,20 @@ import { SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { cn } from "@/lib/utils"
 import { useBrand } from "@repo/ui/brand-provider"
 
-const SAMPLE_EVENT = {
+const SUNRISE_SAMPLE_EVENT = {
   title: "Garden Party",
   description: "Casual dress. RSVP in Sunrise.",
   date: format(new Date(Date.now() + 86400000 * 10), "EEEE, MMMM do yyyy, h:mm a"),
   location: "Community hall",
   host: "Sunrise Host",
+}
+
+const SUNSET_SAMPLE_EVENT = {
+  title: "Memorial Service for Eleanor Hart",
+  description: "Service details, livestream link, and reception to follow.",
+  date: format(new Date(Date.now() + 86400000 * 10), "EEEE, MMMM do yyyy, h:mm a"),
+  location: "St. Mary's Chapel",
+  host: "The Hart Family",
 }
 
 const channelRows: { key: ChannelType; label: string }[] = [
@@ -58,10 +65,13 @@ const channelRows: { key: ChannelType; label: string }[] = [
 export default function PlaygroundAccountTools() {
   const brand = useBrand()
   const isSunset = brand === "sunset"
+  const SAMPLE_EVENT = isSunset ? SUNSET_SAMPLE_EVENT : SUNRISE_SAMPLE_EVENT
+  const slackTemplates = getSlackTemplateSet(brand)
+  const discordTemplates = getDiscordTemplateSet(brand)
   const [tier, setTier] = useState<SubscriptionTier>("basic")
   const [balance, setBalance] = useState(42)
-  const [slackKey, setSlackKey] = useState(slackTemplates[0]?.key ?? "birthday")
-  const [discordKey, setDiscordKey] = useState(discordTemplates[0]?.key ?? "birthday")
+  const [slackKey, setSlackKey] = useState(slackTemplates[0]?.key ?? "service")
+  const [discordKey, setDiscordKey] = useState(discordTemplates[0]?.key ?? "service")
 
   const maxSlide = tier === "free" ? SUBSCRIPTION_FEATURES.free.maxTokens : 250
 

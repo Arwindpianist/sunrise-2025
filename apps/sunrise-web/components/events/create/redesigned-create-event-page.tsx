@@ -12,8 +12,10 @@ import EmailTemplateStep from "./email-template-step"
 import ReviewStep from "./review-step"
 import type { ContactCategory, CreateEventForm } from "./types"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
+import { useBrand } from "@repo/ui/brand-provider"
 
-const steps = ["Event details", "Audience", "Template & timing", "Review"]
+const sunriseSteps = ["Event details", "Audience", "Template & timing", "Review"]
+const sunsetSteps = ["Memorial details", "Audience", "Template & timing", "Review"]
 
 const defaultForm: CreateEventForm = {
   title: "",
@@ -35,6 +37,8 @@ type Contact = {
 export default function RedesignedCreateEventPage() {
   const router = useRouter()
   const { user } = useSupabase()
+  const isSunset = useBrand() === "sunset"
+  const steps = isSunset ? sunsetSteps : sunriseSteps
   const [step, setStep] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [categories, setCategories] = useState<ContactCategory[]>([])
@@ -141,7 +145,7 @@ export default function RedesignedCreateEventPage() {
     <div className="container mx-auto max-w-4xl px-4 py-8">
       <Card>
         <CardHeader>
-          <CardTitle>Create Event</CardTitle>
+          <CardTitle>{isSunset ? "Create Memorial Notice" : "Create Event"}</CardTitle>
           <p className="text-sm text-muted-foreground">Step {step + 1} of {steps.length}: {steps[step]}</p>
         </CardHeader>
         <CardContent className="space-y-6">
