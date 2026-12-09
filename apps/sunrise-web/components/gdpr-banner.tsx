@@ -130,7 +130,6 @@ export default function GDPRBanner() {
                       ? "text-primary hover:text-primary/80"
                       : "text-orange-800 hover:text-orange-900",
                   )}
-                  aria-label="Learn more about our cookie policy"
                 >
                   Learn more about cookies
                 </Link>

@@ -357,10 +357,17 @@ export async function generateMetadata({
     return { robots: { index: false, follow: false }, title: "Not found" }
   }
   const study = caseStudies[slug]
+  const canonical = `/case-studies/${slug}`
   return {
     title: study.title,
     description: study.description,
-    alternates: { canonical: `/case-studies/${slug}` },
+    alternates: { canonical },
+    openGraph: {
+      title: study.title,
+      description: study.description,
+      url: canonical,
+      type: "article",
+    },
   }
 }
 

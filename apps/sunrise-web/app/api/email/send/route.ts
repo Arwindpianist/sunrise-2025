@@ -79,8 +79,9 @@ export async function POST(request: Request) {
           subject: event.email_subject,
           html: emailTemplate,
           headers: {
+            // Mailto-only unsubscribe (no HTTPS one-click endpoint yet).
+            // Do not set List-Unsubscribe-Post without an https List-Unsubscribe URI (RFC 8058).
             "List-Unsubscribe": `<mailto:${brandMeta.supportEmail}?subject=Unsubscribe>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
           },
         })
         if (!sent) {
