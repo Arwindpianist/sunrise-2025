@@ -66,7 +66,7 @@ function TimePlaceholder({ title = "Select a date first" }: { title?: string }) 
     <div
       title={title}
       aria-label={title}
-      className="flex h-10 w-[5.5rem] items-center justify-center rounded-md border border-dashed border-input bg-muted/30 text-xs text-muted-foreground"
+      className="flex h-10 w-full min-w-[4.5rem] items-center justify-center rounded-md border border-dashed border-input bg-muted/30 text-xs text-muted-foreground"
     >
       --
     </div>
@@ -250,8 +250,8 @@ export function DateTimeLocalPicker({
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="grid grow gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_5.5rem_5.5rem] sm:items-end">
+        <div className="grid min-w-0 gap-2">
           <Label htmlFor={id} className="sr-only">
             Date
           </Label>
@@ -263,12 +263,12 @@ export function DateTimeLocalPicker({
                 variant="outline"
                 disabled={disabled}
                 className={cn(
-                  "h-10 w-full min-w-[12rem] justify-start text-left font-normal",
+                  "h-10 w-full justify-start truncate text-left font-normal",
                   !selected && "text-muted-foreground",
                 )}
               >
                 <CalendarIcon className="mr-2 size-4 shrink-0 opacity-70" />
-                {selected ? format(selected, "PPP") : placeholder}
+                <span className="truncate">{selected ? format(selected, "PPP") : placeholder}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -290,7 +290,7 @@ export function DateTimeLocalPicker({
             </PopoverContent>
           </Popover>
         </div>
-        <div className="grid w-[5.5rem] shrink-0 gap-2">
+        <div className="grid gap-2">
           <Label className="text-xs text-muted-foreground">Hour</Label>
           {selected ? (
             <Select
@@ -298,7 +298,7 @@ export function DateTimeLocalPicker({
               value={String(selected.getHours())}
               onValueChange={(v) => apply(mergeDateTime(selected, Number(v), selected.getMinutes()))}
             >
-              <SelectTrigger className="h-10">
+              <SelectTrigger className="h-10 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" className="max-h-60">
@@ -313,7 +313,7 @@ export function DateTimeLocalPicker({
             <TimePlaceholder title="Select a date first" />
           )}
         </div>
-        <div className="grid w-[5.5rem] shrink-0 gap-2">
+        <div className="grid gap-2">
           <Label className="text-xs text-muted-foreground">Min</Label>
           {selected ? (
             <Select
@@ -321,7 +321,7 @@ export function DateTimeLocalPicker({
               value={String(selected.getMinutes())}
               onValueChange={(v) => apply(mergeDateTime(selected, selected.getHours(), Number(v)))}
             >
-              <SelectTrigger className="h-10">
+              <SelectTrigger className="h-10 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper" className="max-h-60">

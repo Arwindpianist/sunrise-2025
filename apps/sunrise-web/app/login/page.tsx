@@ -22,6 +22,7 @@ function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [emailError, setEmailError] = useState("")
+  const [formError, setFormError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE === "true"
 
@@ -76,10 +77,13 @@ function LoginForm() {
       return
     }
     setEmailError("")
+    setFormError("")
     if (!password) {
+      const message = "Please enter your password."
+      setFormError(message)
       toast({
         title: "Password required",
-        description: "Please enter your password.",
+        description: message,
         variant: "destructive",
       })
       setIsLoading(false)
@@ -92,10 +96,13 @@ function LoginForm() {
         password,
         redirect: false,
       })
+      const failMessage =
+        "Invalid email or password. Please try again or reset your password."
       if (result?.error) {
+        setFormError(failMessage)
         toast({
           title: "Sign in failed",
-          description: "Invalid email or password. Please try again or reset your password.",
+          description: failMessage,
           variant: "destructive",
         })
         return
@@ -105,15 +112,18 @@ function LoginForm() {
         router.replace(redirectTo)
         return
       }
+      setFormError(failMessage)
       toast({
         title: "Sign in failed",
-        description: "Invalid email or password. Please try again.",
+        description: failMessage,
         variant: "destructive",
       })
     } catch (error) {
+      const failMessage = "Invalid email or password. Please try again."
+      setFormError(failMessage)
       toast({
         title: "Sign in failed",
-        description: "Invalid email or password. Please try again.",
+        description: failMessage,
         variant: "destructive",
       })
     } finally {
@@ -210,9 +220,21 @@ function LoginForm() {
                 label="Password"
                 placeholder="Enter your password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (formError) setFormError("")
+                }}
                 required
               />
+
+              {formError ? (
+                <p
+                  className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                  role="alert"
+                >
+                  {formError}
+                </p>
+              ) : null}
 
               <div className="flex items-center justify-between">
                 <Link href="/forgot-password" className={isSunset ? "text-sm text-primary hover:underline" : "text-sm text-orange-500 hover:underline"}>

@@ -1,7 +1,21 @@
+import type { Metadata } from "next"
+import { getBrandRegistry } from "@repo/config"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 const SUNRISE_URL = process.env.NEXT_PUBLIC_SUNRISE_URL ?? "https://sunrise-2025.com"
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL ?? "https://sunset-2025.com"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+
+  return buildBrandPageMetadata({
+    canonical: "/terms",
+    title: "Terms of Service",
+    description: `Terms and conditions for using ${reg.displayName} and related Sunrise Sunset Services.`,
+  })
+}
 
 export default async function TermsPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"

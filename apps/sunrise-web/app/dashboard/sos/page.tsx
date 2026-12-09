@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -79,24 +80,28 @@ interface EmergencyContact {
   contact: Contact
 }
 
-
+function SosUnavailable() {
+  const router = useRouter()
+  useEffect(() => {
+    router.replace("/dashboard")
+  }, [router])
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Emergency SOS is unavailable</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-muted-foreground">This feature is not enabled for your account. Redirecting to the dashboard…</p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
 
 export default function SosPage() {
   if (!featureFlags.enableSos) {
-    return (
-      <div className="container mx-auto px-4 py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Emergency SOS is temporarily paused</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              We are currently upgrading the platform. SOS features will be restored after maintenance.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    )
+    return <SosUnavailable />
   }
 
   const { user } = useSupabase()

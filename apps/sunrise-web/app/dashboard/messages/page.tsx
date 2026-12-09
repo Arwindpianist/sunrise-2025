@@ -124,7 +124,6 @@ export default function MessagesPage() {
     subscription?.features?.tokenPrice ??
     SUBSCRIPTION_FEATURES[subscription?.tier ?? "free"]?.tokenPrice ??
     SUBSCRIPTION_FEATURES.free.tokenPrice
-  const listTokenPrice = SUBSCRIPTION_FEATURES.free.tokenPrice
 
   useEffect(() => {
     setMounted(true)
@@ -349,15 +348,12 @@ export default function MessagesPage() {
   }
 
   const calculateStats = (messages: Message[]) => {
-    // Savings vs Free list price at the user's plan token rate from billing.
-    const calculateSavings = (tokens: number) =>
-      Math.max(0, tokens * (listTokenPrice - tokenPrice))
-
+    // No invented "list price" savings — only show spend at the user's real plan rate.
     const stats: MessageStats = {
       totalMessages: messages.length,
       totalRecipients: messages.reduce((sum, m) => sum + m.recipient_count, 0),
       totalTokens: messages.reduce((sum, m) => sum + m.tokens_used, 0),
-      totalSavings: calculateSavings(messages.reduce((sum, m) => sum + m.tokens_used, 0)),
+      totalSavings: 0,
       byChannel: {
         email: { count: 0, recipients: 0, tokens: 0 },
         telegram: { count: 0, recipients: 0, tokens: 0 },
@@ -542,13 +538,14 @@ export default function MessagesPage() {
           <Card className="border border-border/80 bg-card">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between mb-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                <TrendingUp className="h-4 w-4 text-green-500" />
+                <DollarSign className="h-5 w-5 text-primary" />
               </div>
               <p className="text-2xl sm:text-3xl font-bold text-primary">
-                RM{stats.totalSavings.toFixed(2)}
+                RM{(stats.totalTokens * tokenPrice).toFixed(2)}
               </p>
-              <p className="text-sm text-muted-foreground mt-1">Total Savings</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Est. spend at RM{tokenPrice.toFixed(2)}/token
+              </p>
             </CardContent>
           </Card>
         </div>

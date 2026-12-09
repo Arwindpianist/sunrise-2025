@@ -130,7 +130,7 @@ export default function HomeRedesign() {
 
         <div className="grid gap-4 sm:grid-cols-2 motion-safe:transition-all motion-safe:duration-300">
           <Link href="/register">
-            <Button className="h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-base motion-safe:transition-transform motion-safe:duration-200 hover:from-orange-600 hover:to-rose-600 hover:scale-[1.01] active:scale-[0.99]">
+            <Button className="h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-base text-white motion-safe:transition-transform motion-safe:duration-200 hover:from-orange-600 hover:to-rose-600 hover:scale-[1.01] active:scale-[0.99]">
               Start Free
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
@@ -245,7 +245,7 @@ export default function HomeRedesign() {
             The playground bundles the full builder, channel previews, contact demos, and UI blocks, still with no sending.
           </p>
           <Link href="/playground" className="mt-4 inline-flex">
-            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600">
               Open playground
             </Button>
           </Link>
@@ -375,7 +375,11 @@ export default function HomeRedesign() {
                 Indicative preview only. Final billing varies by plan tier and token pricing.
               </p>
               <div className="mt-4">
-                <Link href="/pricing" className="text-sm font-semibold text-orange-700 underline underline-offset-2">
+                <Link
+                  href="/pricing"
+                  className="text-sm font-semibold text-orange-700 underline underline-offset-2"
+                  aria-label="Compare exact Sunrise pricing plans and token rates"
+                >
                   Compare exact plans and token rates
                 </Link>
               </div>

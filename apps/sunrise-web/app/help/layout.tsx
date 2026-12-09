@@ -1,17 +1,19 @@
 import type { Metadata } from "next"
-import type { ReactNode } from "react"
+import { getBrandRegistry } from "@repo/config"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-export const metadata: Metadata = {
-  title: "Help Center",
-  description:
-    "Learn how to use Sunrise: accounts, contacts, events, messaging, templates, tokens, and troubleshooting. Mobile-friendly guides and shortcuts.",
-  openGraph: {
-    title: "Help Center | Sunrise",
-    description:
-      "Guides for getting started, managing contacts, creating events, and sending invitations with Sunrise.",
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+
+  return buildBrandPageMetadata({
+    canonical: "/help",
+    title: "Help center",
+    description: `Guides and resources to get started with ${reg.displayName}, billing, tokens, and messaging.`,
+  })
 }
 
-export default function HelpLayout({ children }: { children: ReactNode }) {
+export default function HelpLayout({ children }: { children: React.ReactNode }) {
   return children
 }

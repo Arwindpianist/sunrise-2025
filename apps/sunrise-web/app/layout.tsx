@@ -62,9 +62,6 @@ export async function generateMetadata(): Promise<Metadata> {
       telephone: false,
     },
     metadataBase,
-    alternates: {
-      canonical: "/",
-    },
     openGraph: {
       title,
       description: reg.seoDescription,

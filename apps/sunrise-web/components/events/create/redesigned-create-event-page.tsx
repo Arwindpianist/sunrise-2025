@@ -180,7 +180,9 @@ export default function RedesignedCreateEventPage() {
               onChange={updateForm}
             />
           ) : null}
-          {step === 2 ? <EmailTemplateStep value={form} onChange={updateForm} /> : null}
+          {step === 2 ? (
+            <EmailTemplateStep value={form} onChange={updateForm} errors={fieldErrors} />
+          ) : null}
           {step === 3 ? <ReviewStep value={form} estimatedRecipients={estimatedRecipients} /> : null}
 
           <div className="flex items-center justify-between">

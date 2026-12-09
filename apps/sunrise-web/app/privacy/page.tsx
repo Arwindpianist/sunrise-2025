@@ -1,4 +1,18 @@
+import type { Metadata } from "next"
+import { getBrandRegistry } from "@repo/config"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+
+  return buildBrandPageMetadata({
+    canonical: "/privacy",
+    title: "Privacy Policy",
+    description: `How ${reg.displayName} collects, uses, and protects your personal data.`,
+  })
+}
 
 export default async function PrivacyPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"

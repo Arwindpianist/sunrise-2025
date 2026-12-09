@@ -64,6 +64,18 @@ const nextConfig = {
       },
     ]
   },
+  async rewrites() {
+    return [
+      {
+        source: "/favicon.ico",
+        destination: "/favicon.svg",
+      },
+      {
+        source: "/apple-touch-icon.png",
+        destination: "/favicon.svg",
+      },
+    ]
+  },
 }
 
 const withBundleAnalyzer = bundleAnalyzer({

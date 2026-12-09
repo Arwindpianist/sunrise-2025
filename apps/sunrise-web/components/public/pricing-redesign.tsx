@@ -323,7 +323,11 @@ export default function PricingRedesign({
                         ))}
                       </ul>
                       <Button
-                        className="w-full"
+                        className={
+                          isSunset || !plan.popular
+                            ? "w-full"
+                            : "w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600"
+                        }
                         disabled={loading || current}
                         onClick={() => onSelectPlan(plan.name)}
                       >

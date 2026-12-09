@@ -28,7 +28,7 @@ export async function GET() {
 
     return NextResponse.json(profile, {
       headers: {
-        "Cache-Control": "private, max-age=30, stale-while-revalidate=120",
+        "Cache-Control": "private, no-store",
       },
     })
   } catch (error) {
@@ -55,7 +55,8 @@ export async function PATCH(request: Request) {
       userId,
       fullName,
     ])
-    revalidateTag(`user-profile-${userId}`, "max")
+    // Expire immediately so the next profile GET cannot serve a stale name.
+    revalidateTag(`user-profile-${userId}`, { expire: 0 })
 
     return NextResponse.json({ full_name: fullName })
   } catch (error) {
