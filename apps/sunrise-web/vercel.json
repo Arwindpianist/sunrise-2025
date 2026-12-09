@@ -38,7 +38,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; frame-src 'self' https://js.stripe.com https://hooks.stripe.com; child-src 'self' https://js.stripe.com https://hooks.stripe.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'"
+          "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; child-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.js.stripe.com https:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'"
         }
       ]
     }
@@ -59,6 +59,41 @@
     {
       "source": "/signup",
       "destination": "/register",
+      "permanent": true
+    },
+    {
+      "source": "/blog/wedding-planning-tips",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/corporate-event-success",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/event-automation-tools",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/multi-channel-communication",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/seasonal-event-ideas",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/birthday-celebration",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/charity-fundraiser",
+      "destination": "/case-studies",
       "permanent": true
     }
   ]

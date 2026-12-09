@@ -3,16 +3,59 @@ import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 import { getEffectiveBrandId, refererMatchesAllowedHosts } from '@repo/config'
 
-export async function middleware(request: NextRequest) {
-  // Subscription security check
-  const { pathname } = request.nextUrl
+/** Sunrise article routes that still have real content (folder or [slug] map). */
+const ALLOWED_BLOG_SLUGS = new Set([
+  'ultimate-event-planning-guide',
+  'digital-invitation-strategies',
+  'contact-management-best-practices',
+])
 
-  // Static /manifest.json is Sunrise-branded; rewrite on Sunset hosts.
-  if (pathname === '/manifest.json') {
-    const host = request.headers.get('host')
-    if (getEffectiveBrandId('sunrise', host) === 'sunset') {
+const ALLOWED_CASE_STUDY_SLUGS = new Set([
+  'wedding-success-story',
+  'corporate-conference',
+])
+
+function permanentRedirect(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone()
+  url.pathname = pathname
+  url.search = ''
+  return NextResponse.redirect(url, 308)
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+  const host = request.headers.get('host')
+  const brand = getEffectiveBrandId('sunrise', host)
+
+  // Edge redirects so removed / unknown content never soft-200s (A4).
+  const blogMatch = pathname.match(/^\/blog\/([^/]+)\/?$/)
+  if (blogMatch) {
+    const slug = blogMatch[1]
+    if (brand === 'sunset' || !ALLOWED_BLOG_SLUGS.has(slug)) {
+      return permanentRedirect(request, '/blog')
+    }
+  }
+  const caseMatch = pathname.match(/^\/case-studies\/([^/]+)\/?$/)
+  if (caseMatch) {
+    const slug = caseMatch[1]
+    if (brand === 'sunset' || !ALLOWED_CASE_STUDY_SLUGS.has(slug)) {
+      return permanentRedirect(request, '/case-studies')
+    }
+  }
+
+  // Brand asset rewrites (static files are Sunrise-default).
+  if (brand === 'sunset') {
+    if (pathname === '/manifest.json') {
       return NextResponse.rewrite(new URL('/manifest-sunset.json', request.url))
     }
+    if (pathname === '/favicon.ico' || pathname === '/favicon.svg') {
+      return NextResponse.rewrite(new URL('/favicon-sunset.svg', request.url))
+    }
+    if (pathname === '/apple-touch-icon.png') {
+      return NextResponse.rewrite(new URL('/apple-touch-icon-sunset.png', request.url))
+    }
+  } else if (pathname === '/apple-touch-icon.png') {
+    return NextResponse.rewrite(new URL('/apple-touch-icon-sunrise.png', request.url))
   }
   if (pathname.startsWith('/api/subscription/upgrade') || 
       pathname.startsWith('/api/subscription/downgrade') ||
@@ -90,6 +133,11 @@ export const config = {
     '/login',
     '/register',
     '/manifest.json',
+    '/favicon.ico',
+    '/favicon.svg',
+    '/apple-touch-icon.png',
+    '/blog/:slug*',
+    '/case-studies/:slug*',
     '/dashboard/:path*',
     '/api/subscription/:path*',
   ],

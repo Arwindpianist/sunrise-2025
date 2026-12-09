@@ -1,7 +1,17 @@
+import type { Metadata } from "next"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 
 const SUNRISE_URL = process.env.NEXT_PUBLIC_SUNRISE_URL ?? "https://sunrise-2025.com"
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL ?? "https://sunset-2025.com"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/cookie-policy",
+    title: "Cookie Policy",
+    description: "How we use cookies and how you can manage your preferences.",
+  })
+}
 
 export default async function CookiePolicyPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"

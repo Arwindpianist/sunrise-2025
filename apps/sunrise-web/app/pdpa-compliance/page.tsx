@@ -1,6 +1,16 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { Database } from "lucide-react"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/pdpa-compliance",
+    title: "PDPA Compliance",
+    description: "Personal Data Protection Act 2010 compliance overview for Sunrise Sunset Services.",
+  })
+}
 
 export default async function PDPACompliancePage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"

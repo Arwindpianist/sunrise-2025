@@ -130,8 +130,9 @@ function footerNote(brand: EmailBrandId, reason: string): string {
 function brandHeader(brand: EmailBrandId, title: string, subtitle?: string): string {
   const meta = getEmailBrand(brand)
   const site = brandSiteUrl(brand)
+  // PNG for client compatibility (Gmail/Outlook ignore SVG images).
   const logoUrl =
-    brand === "sunset" ? `${site}/favicon-sunset.svg` : `${site}/favicon.svg`
+    brand === "sunset" ? `${site}/email-logo-sunset.png` : `${site}/email-logo-sunrise.png`
   return `
         <div style="background: ${meta.headerGradient}; padding: 32px 28px; text-align: center; color: #ffffff;">
           <img src="${logoUrl}" alt="${meta.name}" width="40" height="40" style="display:inline-block;margin:0 0 12px 0;border:0;" />

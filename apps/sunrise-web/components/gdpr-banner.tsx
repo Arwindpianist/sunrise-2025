@@ -28,6 +28,7 @@ export default function GDPRBanner() {
     }
     const maxAge = 60 * 60 * 24 * 365
     document.cookie = `cookie-consent=${encodeURIComponent(payload)}; path=/; max-age=${maxAge}; SameSite=Lax`
+    window.dispatchEvent(new CustomEvent("cookie-consent-updated"))
   }
 
   const readConsent = (): typeof cookiePreferences | null => {

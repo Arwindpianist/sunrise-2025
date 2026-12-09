@@ -56,12 +56,30 @@ const nextConfig = {
     ]
   },
   async redirects() {
+    const removedBlog = [
+      "wedding-planning-tips",
+      "corporate-event-success",
+      "event-automation-tools",
+      "multi-channel-communication",
+      "seasonal-event-ideas",
+    ]
+    const removedCaseStudies = ["birthday-celebration", "charity-fundraiser"]
     return [
       {
         source: "/signup",
         destination: "/register",
         permanent: true,
       },
+      ...removedBlog.map((slug) => ({
+        source: `/blog/${slug}`,
+        destination: "/blog",
+        permanent: true,
+      })),
+      ...removedCaseStudies.map((slug) => ({
+        source: `/case-studies/${slug}`,
+        destination: "/case-studies",
+        permanent: true,
+      })),
     ]
   },
   async rewrites() {
@@ -71,8 +89,9 @@ const nextConfig = {
         destination: "/favicon.svg",
       },
       {
+        // Brand-aware apple-touch is handled in middleware; this is the Sunrise fallback.
         source: "/apple-touch-icon.png",
-        destination: "/favicon.svg",
+        destination: "/apple-touch-icon-sunrise.png",
       },
     ]
   },

@@ -42,28 +42,55 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
       return
     }
 
+    const hasCookieConsent = () => {
+      try {
+        if (localStorage.getItem("cookie-consent")) return true
+      } catch {
+        // ignore
+      }
+      return /(?:^|; )cookie-consent=/.test(document.cookie)
+    }
+
+    let pendingPrompt: any = null
+    let showTimer: number | undefined
+
+    const tryShow = () => {
+      if (localStorage.getItem(DISMISS_KEY) === "true") return
+      if (!hasCookieConsent()) return
+      if (!pendingPrompt) return
+      setShowBanner(true)
+    }
+
     const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault()
+      pendingPrompt = e
       setDeferredPrompt(e)
       if (localStorage.getItem(DISMISS_KEY) === "true") return
-      window.setTimeout(() => {
-        if (localStorage.getItem(DISMISS_KEY) === "true") return
-        setShowBanner(true)
-      }, 3000)
+      window.clearTimeout(showTimer)
+      showTimer = window.setTimeout(tryShow, 3000)
     }
 
     const handleAppInstalled = () => {
       setIsInstalled(true)
       setShowBanner(false)
       setDeferredPrompt(null)
+      pendingPrompt = null
+    }
+
+    const handleConsent = () => {
+      window.clearTimeout(showTimer)
+      showTimer = window.setTimeout(tryShow, 500)
     }
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
     window.addEventListener("appinstalled", handleAppInstalled)
+    window.addEventListener("cookie-consent-updated", handleConsent)
 
     return () => {
+      window.clearTimeout(showTimer)
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
       window.removeEventListener("appinstalled", handleAppInstalled)
+      window.removeEventListener("cookie-consent-updated", handleConsent)
     }
   }, [])
 
