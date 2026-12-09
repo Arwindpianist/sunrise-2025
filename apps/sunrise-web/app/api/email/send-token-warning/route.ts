@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { sendTokenLimitWarning } from '@/lib/zoho-email'
 import { getTokenLimit } from '@/lib/token-limits'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
 
 export async function POST(request: Request) {
   try {
@@ -30,12 +31,14 @@ export async function POST(request: Request) {
 
     // Send token limit warning email
     const limit = getTokenLimit(tier)
+    const brand = await resolveEffectiveBrandId('sunrise')
     const success = await sendTokenLimitWarning(
       user.email,
       user.full_name || 'User',
       tier,
       currentBalance,
-      limit
+      limit,
+      brand
     )
 
     if (success) {

@@ -174,7 +174,7 @@ export default function NotificationsPage() {
       case "urgent":
         return "bg-destructive/15 text-destructive"
       case "high":
-        return "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+        return "bg-amber-500/15 text-amber-600"
       case "normal":
         return "bg-primary/15 text-primary"
       case "low":

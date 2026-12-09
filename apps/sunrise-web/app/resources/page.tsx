@@ -155,6 +155,77 @@ const resources: Resource[] = [
   },
 ]
 
+const sunsetResources: Resource[] = [
+  {
+    id: "memorial-service-checklist",
+    title: "Memorial Service Coordination Checklist",
+    description:
+      "A calm, step-by-step checklist for arranging a memorial service, from first notice to final thank-you. Covers service details, livestream, reception, and family roles.",
+    category: "Memorial Planning",
+    type: "checklist",
+    tags: ["Memorial", "Checklist", "Timeline"],
+    featured: true,
+    fileSize: "2.0 MB",
+    pages: 14,
+  },
+  {
+    id: "condolence-writing-guide",
+    title: "Condolence Writing Guide",
+    description:
+      "Measured wording for condolence notes and acknowledgements, with examples for family, friends, colleagues, and wider communities.",
+    category: "Condolences",
+    type: "guide",
+    tags: ["Condolence", "Writing", "Templates"],
+    featured: true,
+    fileSize: "1.6 MB",
+    pages: 12,
+  },
+  {
+    id: "family-contact-template",
+    title: "Family Contact Organisation Template",
+    description:
+      "Spreadsheet template for organising relatives, family friends, faith communities, and colleagues, with communication history and follow-up tracking.",
+    category: "Management",
+    type: "template",
+    tags: ["Contacts", "Spreadsheet", "Organization"],
+    fileSize: "1.8 MB",
+    pages: 8,
+  },
+  {
+    id: "remembrance-communication-guide",
+    title: "Multi-Channel Remembrance Communication Guide",
+    description:
+      "How to keep one consistent, dignified message across email, Telegram, Discord, and Slack so every generation receives the same accurate details.",
+    category: "Communication",
+    type: "guide",
+    tags: ["Communication", "Strategy", "Multi-Channel"],
+    fileSize: "2.4 MB",
+    pages: 16,
+  },
+  {
+    id: "private-gathering-guide",
+    title: "Private Gathering & Reception Guide",
+    description:
+      "Guidance for invited-only family gatherings: wording that keeps details private, directions, timing, and gentle updates when plans change.",
+    category: "Gatherings",
+    type: "guide",
+    tags: ["Gathering", "Privacy", "Family"],
+    fileSize: "1.9 MB",
+    pages: 11,
+  },
+  {
+    id: "accessibility-guidelines-memorial",
+    title: "Memorial Accessibility Guidelines",
+    description:
+      "Making services and gatherings accessible to elderly and remote guests: step-free access, large-print details, livestream options, and quiet spaces.",
+    category: "Accessibility",
+    type: "guide",
+    tags: ["Accessibility", "Inclusion", "Guidelines"],
+    fileSize: "2.2 MB",
+    pages: 15,
+  },
+]
+
 const categories = [
   { name: "All", count: resources.length },
   { name: "Planning", count: resources.filter((r) => r.category === "Planning").length },
@@ -174,6 +245,16 @@ const categories = [
 export default async function ResourcesPage() {
   const brand = await resolveEffectiveBrandId("sunrise")
   const isSunset = brand === "sunset"
+  const displayResources = isSunset ? sunsetResources : resources
+  const displayCategories = isSunset
+    ? [
+        { name: "All", count: sunsetResources.length },
+        ...Array.from(new Set(sunsetResources.map((r) => r.category))).map((name) => ({
+          name,
+          count: sunsetResources.filter((r) => r.category === name).length,
+        })),
+      ]
+    : categories
   const productName = isSunset ? "Sunset" : "Sunrise"
   const productLabel = isSunset ? "Sunset-2025" : "Sunrise-2025"
 
@@ -277,7 +358,7 @@ export default async function ResourcesPage() {
             operates both {productName} and {isSunset ? "Sunrise" : "Sunset"} with one account model.
           </p>
           <div className="mb-8 flex flex-wrap justify-center gap-2">
-            {categories.slice(1, 8).map((category) => (
+            {displayCategories.slice(1, 8).map((category) => (
               <Badge
                 key={category.name}
                 variant="outline"
@@ -299,7 +380,7 @@ export default async function ResourcesPage() {
           Featured Resources
         </h2>
         <div className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {resources
+          {displayResources
             .filter((resource) => resource.featured)
             .map((resource) => (
               <Card key={resource.id} className={featuredCard}>
@@ -348,7 +429,7 @@ export default async function ResourcesPage() {
       <section className="container mx-auto px-4 py-12">
         <h2 className={`mb-8 text-center text-2xl font-bold sm:mb-12 sm:text-3xl ${sectionTitle}`}>All Resources</h2>
         <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {resources.map((resource) => (
+          {displayResources.map((resource) => (
             <Card key={resource.id} className={gridCard}>
               <CardHeader className="pb-4">
                 <div className="mb-2 flex items-center justify-between">

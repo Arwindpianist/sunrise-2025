@@ -257,3 +257,14 @@ This alert was sent via Sunrise Emergency System.
 If you cannot respond, contact other emergency contacts immediately.
   `
 }
+
+// Brand-aware variant: the default export above stays Sunrise so existing
+// behaviour is unchanged; Sunset SOS sends use the Sunset system name.
+export function getSosEmergencyEmailTemplate(brand: "sunrise" | "sunset" = "sunrise") {
+  if (brand !== "sunset") return sosEmergencyEmailTemplate
+  return {
+    subject: sosEmergencyEmailTemplate.subject,
+    html: sosEmergencyEmailTemplate.html.replaceAll("Sunrise Emergency System", "Sunset Emergency System"),
+    text: sosEmergencyEmailTemplate.text.replaceAll("Sunrise Emergency System", "Sunset Emergency System"),
+  }
+}

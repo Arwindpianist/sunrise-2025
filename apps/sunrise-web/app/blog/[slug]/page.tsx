@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Calendar, Clock, User, Share2, BookOpen, Heart, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import SunsetBlog from "@/components/public/sunset-blog"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface BlogPost {
   id: string
@@ -427,7 +429,10 @@ const blogPosts: Record<string, BlogPost> = {
   }
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  if (brand === "sunset") return <SunsetBlog />
+
   const post = blogPosts[params.slug]
   
   if (!post) {

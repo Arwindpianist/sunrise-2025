@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
 
 export async function POST(request: Request) {
   try {
@@ -49,15 +50,17 @@ export async function POST(request: Request) {
       )
     }
 
-    // Create test Slack message with birthday template
+    // Create test Slack message (brand follows the active host)
+    const brandName = (await resolveEffectiveBrandId('sunrise')) === 'sunset' ? 'Sunset' : 'Sunrise'
+    const brandMark = brandName === 'Sunset' ? '🕊️' : '🎉'
     const testPayload = {
-      text: "🎉 **Test Message from Sunrise!**",
+      text: `${brandMark} **Test Message from ${brandName}!**`,
       blocks: [
         {
           type: "header",
           text: {
             type: "plain_text",
-            text: "🎉 Test Message from Sunrise!",
+            text: `${brandMark} Test Message from ${brandName}!`,
             emoji: true
           }
         },

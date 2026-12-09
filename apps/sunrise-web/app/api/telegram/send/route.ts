@@ -1,6 +1,8 @@
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { recordUsage, resolveEventBrandId } from "@/lib/record-usage"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
@@ -287,6 +289,7 @@ export async function POST(request: Request) {
     }
 
     // Send Telegram messages to each contact
+    let sentCount = 0
     for (const eventContact of contactsToProcess) {
       try {
         const contact = eventContact.contacts
@@ -370,6 +373,7 @@ export async function POST(request: Request) {
         if (logError) {
           throw logError
         }
+        sentCount += 1
       } catch (error: any) {
         console.error("Error sending Telegram message to contact:", error)
 
@@ -409,6 +413,23 @@ export async function POST(request: Request) {
 
       if (updateError) {
         console.error("Error updating event status:", updateError)
+      }
+    }
+
+    if (sentCount > 0) {
+      try {
+        const fallbackBrand = await resolveEffectiveBrandId("sunrise")
+        const brandId = await resolveEventBrandId(eventId, fallbackBrand)
+        await recordUsage({
+          userId: session.user.id,
+          brandId,
+          channel: "telegram",
+          messageCount: sentCount,
+          eventId,
+          description: `Telegram send for event: ${event.title} (${sentCount})`,
+        })
+      } catch (usageError) {
+        console.error("Error recording Telegram usage:", usageError)
       }
     }
 

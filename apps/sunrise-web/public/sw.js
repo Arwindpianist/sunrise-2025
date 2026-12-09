@@ -1,20 +1,32 @@
-// Service Worker for Sunrise PWA Push Notifications
+// Service Worker for Sunrise / Sunset PWA Push Notifications
+// One app serves both brands; the brand is derived from the host this worker
+// was registered on (sunset-2025.com registers on the Sunset host).
+const IS_SUNSET_SCOPE = (() => {
+  try {
+    return new URL(self.registration.scope).hostname.includes('sunset');
+  } catch (e) {
+    return false;
+  }
+})();
+const BRAND_NAME = IS_SUNSET_SCOPE ? 'Sunset' : 'Sunrise';
+const BRAND_ICON = IS_SUNSET_SCOPE ? '/favicon-sunset.svg' : '/favicon.svg';
+
 self.addEventListener('push', function(event) {
   console.log('Push event received:', event);
-  
+
   if (event.data) {
     const data = event.data.json();
     console.log('Push data:', data);
-    
+
     const options = {
       body: data.message || '',
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: data.icon || BRAND_ICON,
+      badge: data.badge || BRAND_ICON,
       vibrate: [200, 100, 200],
       data: data.data || {},
       actions: data.actions || [],
       requireInteraction: data.priority === 'high' || data.priority === 'urgent',
-      tag: data.tag || 'sunrise-notification',
+      tag: data.tag || (IS_SUNSET_SCOPE ? 'sunset-notification' : 'sunrise-notification'),
       renotify: true
     };
 
@@ -125,11 +137,65 @@ self.addEventListener('push', function(event) {
     } else {
       // Regular notifications
       event.waitUntil(
-        self.registration.showNotification(data.title || 'Sunrise Notification', options)
+        self.registration.showNotification(data.title || `${BRAND_NAME} Notification`, options)
       );
     }
   }
 });
+
+self.addEventListener('message', function(event) {
+  const data = event.data || {};
+  if (data.type === 'schedule-check-in-reminder') {
+    event.waitUntil(scheduleCheckInReminder(data));
+  } else if (data.type === 'cancel-check-in-reminder') {
+    event.waitUntil(cancelCheckInReminder());
+  }
+});
+
+async function cancelCheckInReminder() {
+  try {
+    const existing = await self.registration.getNotifications({ tag: 'daily-check-in' });
+    existing.forEach((n) => n.close());
+  } catch (e) {
+    console.log('cancel-check-in-reminder:', e);
+  }
+}
+
+async function scheduleCheckInReminder(data) {
+  await cancelCheckInReminder();
+  const when = typeof data.when === 'number' ? data.when : Date.now() + 60_000;
+  const title = data.title || `${BRAND_NAME} daily check-in`;
+  const body =
+    data.body || 'Your free tokens are waiting. Check in now to keep your streak.';
+  const options = {
+    body,
+    icon: BRAND_ICON,
+    badge: BRAND_ICON,
+    tag: 'daily-check-in',
+    renotify: true,
+    data: { type: 'daily_check_in', url: '/dashboard/check-in' },
+  };
+
+  try {
+    if (typeof TimestampTrigger !== 'undefined') {
+      options.showTrigger = new TimestampTrigger(when);
+    }
+  } catch (e) {
+    console.log('TimestampTrigger unavailable in SW:', e);
+  }
+
+  // If triggers unsupported, skip scheduling here — client handles open-tab fallback
+  if (!options.showTrigger) {
+    console.log('Check-in reminder: no TimestampTrigger; client fallback will handle timing');
+    return;
+  }
+
+  try {
+    await self.registration.showNotification(title, options);
+  } catch (e) {
+    console.error('Failed to schedule check-in reminder:', e);
+  }
+}
 
 self.addEventListener('notificationclick', function(event) {
   console.log('Notification clicked:', event);
@@ -144,6 +210,10 @@ self.addEventListener('notificationclick', function(event) {
       // For SOS alerts, open the SOS page directly
       event.waitUntil(
         clients.openWindow('/dashboard/sos')
+      );
+    } else if (data && (data.type === 'daily_check_in' || event.notification.tag === 'daily-check-in')) {
+      event.waitUntil(
+        clients.openWindow(data.url || '/dashboard/check-in')
       );
     } else {
       // For other notifications, open the notifications page
@@ -175,8 +245,8 @@ self.addEventListener('notificationclick', function(event) {
               '✓ SOS Alert Acknowledged',
               {
                 body: `You have acknowledged the SOS alert from ${data.user_name}`,
-                icon: '/favicon.svg',
-                badge: '/favicon.svg',
+                icon: BRAND_ICON,
+                badge: BRAND_ICON,
                 tag: 'sos-acknowledged',
                 silent: true
               }

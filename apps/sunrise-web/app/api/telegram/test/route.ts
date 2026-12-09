@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
@@ -44,8 +45,9 @@ export async function POST(request: Request) {
       )
     }
 
-    // Test message
-    const testMessage = `🧪 Test message from Sunrise 2025!
+    // Test message (brand follows the active host)
+    const brandName = (await resolveEffectiveBrandId("sunrise")) === "sunset" ? "Sunset" : "Sunrise"
+    const testMessage = `🧪 Test message from ${brandName} 2025!
 
 This is a test to verify Telegram integration is working.
 

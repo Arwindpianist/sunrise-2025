@@ -331,7 +331,7 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background flex items-center justify-center">
         <div className="text-center">
           <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
-          <p className="text-gray-600">Loading admin dashboard...</p>
+          <p className="text-muted-foreground">Loading admin dashboard...</p>
         </div>
       </div>
     )
@@ -346,7 +346,7 @@ export default function AdminDashboard() {
             <h1 className="text-4xl font-bold text-primary">
               Admin Dashboard
             </h1>
-            <p className="text-gray-600 mt-2">Site analytics and user management</p>
+            <p className="text-muted-foreground mt-2">Site analytics and user management</p>
           </div>
           <Button 
             onClick={refreshData} 
@@ -560,11 +560,11 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       {/* Search */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Search
                         </label>
                         <div className="relative">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <input
                             type="text"
                             value={filters.search}
@@ -577,7 +577,7 @@ export default function AdminDashboard() {
 
                       {/* Status Filter */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Status
                         </label>
                         <select
@@ -594,7 +594,7 @@ export default function AdminDashboard() {
 
                       {/* Priority Filter */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Priority
                         </label>
                         <select
@@ -612,7 +612,7 @@ export default function AdminDashboard() {
 
                       {/* Category Filter */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-foreground mb-1">
                           Category
                         </label>
                         <select
@@ -634,7 +634,7 @@ export default function AdminDashboard() {
 
                 {/* Results Summary */}
                 <div className="mb-4 flex items-center justify-between">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-muted-foreground">
                     Showing {filteredEnquiries.length} of {enquiries.length} enquiries
                   </p>
                   {filteredEnquiries.length !== enquiries.length && (
@@ -904,7 +904,7 @@ export default function AdminDashboard() {
                             </CardHeader>
                             <CardContent>
                               <div className="space-y-2">
-                                <div className="text-xs text-gray-600">
+                                <div className="text-xs text-muted-foreground">
                                   <p><strong>Primary:</strong> Database calculations (excludes admin user)</p>
                                   <p><strong>Reference:</strong> Stripe data (includes all subscriptions)</p>
                                   <p className="text-primary mt-2">
@@ -942,7 +942,7 @@ export default function AdminDashboard() {
               
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Subject
                   </label>
                   <input
@@ -955,7 +955,7 @@ export default function AdminDashboard() {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-foreground mb-1">
                     Message
                   </label>
                   <textarea

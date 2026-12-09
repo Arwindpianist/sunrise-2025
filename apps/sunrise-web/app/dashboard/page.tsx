@@ -12,14 +12,18 @@ import {
   Coins,
   Plus,
   Gift,
+  CalendarCheck,
   ArrowRight,
   AlertTriangle,
 } from "lucide-react"
 import SubscriptionStatus from "@/components/subscription-status"
 import Link from "next/link"
+import { useBrand } from "@repo/ui/brand-provider"
+import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
 
 export default function DashboardPage() {
   const router = useRouter()
+  const isSunset = useBrand() === "sunset"
   const { user } = useSupabase()
   const { profile } = useUserProfile()
   const [mounted, setMounted] = useState(false)
@@ -32,6 +36,7 @@ export default function DashboardPage() {
   const [recentEvents, setRecentEvents] = useState<
     Array<{ id: string; title: string; status: string }>
   >([])
+  const [checkedInToday, setCheckedInToday] = useState<boolean | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -42,8 +47,10 @@ export default function DashboardPage() {
       router.push("/login")
     } else {
       fetchDashboardOverview()
+      fetchCheckInStatus()
+      void syncCheckInReminderOnVisit(isSunset ? "Sunset" : "Sunrise")
     }
-  }, [user, router])
+  }, [user, router, isSunset])
 
   const fetchDashboardOverview = async () => {
     try {
@@ -67,13 +74,24 @@ export default function DashboardPage() {
     }
   }
 
+  const fetchCheckInStatus = async () => {
+    try {
+      const response = await fetch("/api/check-in", { credentials: "include" })
+      if (!response.ok) return
+      const payload = await response.json()
+      setCheckedInToday(Boolean(payload.checkedInToday))
+    } catch {
+      // non-blocking
+    }
+  }
+
   if (!user || !mounted) {
     return null
   }
 
   const glance = [
     {
-      label: "Events",
+      label: isSunset ? "Memorial notices" : "Events",
       value: stats.totalEvents,
       icon: Calendar,
       href: "/dashboard/events",
@@ -109,16 +127,30 @@ export default function DashboardPage() {
             Your workspace
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Start an event, reach people on their channels, and keep token usage in view without digging through menus.
+            {isSunset
+              ? "Start a memorial notice, reach family on their channels, and keep token usage in view without digging through menus."
+              : "Start an event, reach people on their channels, and keep token usage in view without digging through menus."}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" className="gap-2" onClick={() => router.push("/dashboard/events/create")}>
               <Plus className="h-4 w-4" />
-              Create event
+              {isSunset ? "Create memorial notice" : "Create event"}
             </Button>
             <Button size="lg" variant="outline" className="gap-2" onClick={() => router.push("/dashboard/contacts")}>
               <Users className="h-4 w-4" />
               Contacts
+            </Button>
+            <Button size="lg" variant="outline" className="gap-2" asChild>
+              <Link href="/dashboard/check-in">
+                <CalendarCheck className="h-4 w-4" />
+                {checkedInToday
+                  ? isSunset
+                    ? "Checked in"
+                    : "Checked in today"
+                  : isSunset
+                    ? "Daily check-in"
+                    : "Claim daily tokens"}
+              </Link>
             </Button>
             <Button size="lg" variant="outline" className="gap-2" asChild>
               <Link href="/dashboard/referrals">
@@ -165,7 +197,7 @@ export default function DashboardPage() {
         <section className="grid gap-10 lg:grid-cols-5 lg:gap-12">
           <div className="lg:col-span-3">
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="text-lg font-semibold tracking-tight">Recent events</h2>
+              <h2 className="text-lg font-semibold tracking-tight">{isSunset ? "Recent memorial notices" : "Recent events"}</h2>
               <Button variant="ghost" size="sm" className="gap-1 text-muted-foreground" asChild>
                 <Link href="/dashboard/events">
                   View all
@@ -191,10 +223,10 @@ export default function DashboardPage() {
               {recentEvents.length === 0 ? (
                 <div className="px-4 py-12 text-center">
                   <Calendar className="mx-auto mb-3 h-10 w-10 text-muted-foreground/35" />
-                  <p className="mb-4 text-sm text-muted-foreground">No events yet</p>
+                  <p className="mb-4 text-sm text-muted-foreground">{isSunset ? "No memorial notices yet" : "No events yet"}</p>
                   <Button onClick={() => router.push("/dashboard/events/create")}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Create your first event
+                    {isSunset ? "Create your first memorial notice" : "Create your first event"}
                   </Button>
                 </div>
               ) : null}

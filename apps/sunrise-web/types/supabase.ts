@@ -127,6 +127,7 @@ export interface Database {
           send_discord: boolean
           send_slack: boolean
           scheduled_send_time: string | null
+          brand_id: string
         }
         Insert: {
           id?: string
@@ -139,6 +140,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
           status?: string
+          brand_id?: string
           email_template?: string | null
           email_subject?: string | null
           telegram_template?: string | null
@@ -284,6 +286,10 @@ export interface Database {
           description: string | null
           status: string
           created_at: string
+          brand_id: string | null
+          channel: string | null
+          event_id: string | null
+          tokens: number | null
         }
         Insert: {
           id?: string
@@ -293,6 +299,10 @@ export interface Database {
           description?: string | null
           status?: string
           created_at?: string
+          brand_id?: string | null
+          channel?: string | null
+          event_id?: string | null
+          tokens?: number | null
         }
         Update: {
           id?: string
@@ -302,6 +312,10 @@ export interface Database {
           description?: string | null
           status?: string
           created_at?: string
+          brand_id?: string | null
+          channel?: string | null
+          event_id?: string | null
+          tokens?: number | null
         }
       }
       onboarding_links: {

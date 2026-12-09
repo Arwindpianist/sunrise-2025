@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
-import { Bot, CheckCircle2, ExternalLink, Heart, HelpCircle, Sunrise } from "lucide-react"
+import { Bot, CheckCircle2, ExternalLink, Heart, HelpCircle, Sunrise, Sunset } from "lucide-react"
 
 interface UserProfile {
   id: string
@@ -39,6 +39,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
   const brand = useBrand()
   const isSunset = brand === "sunset"
   const productName = isSunset ? "Sunset" : "Sunrise"
+  const BrandGlyph = isSunset ? Sunset : Sunrise
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -199,7 +200,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
         ) : null}
         <div className="mx-auto max-w-xl text-center">
           <div className="mb-6 flex items-center justify-center gap-2">
-            <Sunrise className={cn("h-5 w-5", brandIcon)} aria-hidden />
+            <BrandGlyph className={cn("h-5 w-5", brandIcon)} aria-hidden />
             <span className={cn("text-lg font-bold tracking-tight", brandMark)}>{productName}</span>
           </div>
           <div
@@ -246,7 +247,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
       <div className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
         <header className="mb-8 sm:mb-10">
           <Link href="/" className="mb-6 inline-flex items-center gap-2">
-            <Sunrise className={cn("h-5 w-5", brandIcon)} aria-hidden />
+            <BrandGlyph className={cn("h-5 w-5", brandIcon)} aria-hidden />
             <span className={cn("text-lg font-bold tracking-tight", brandMark)}>{productName}</span>
           </Link>
 

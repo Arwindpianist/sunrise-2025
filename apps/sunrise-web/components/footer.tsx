@@ -128,8 +128,11 @@ export default function Footer() {
             <div className="mt-4">
               <p className="text-xs text-muted-foreground">
                 Email:{" "}
-                <a href="mailto:admin@sunrise-2025.com" className={mailClass}>
-                  admin@sunrise-2025.com
+                <a
+                  href={isSunset ? "mailto:admin@sunset-2025.com" : "mailto:admin@sunrise-2025.com"}
+                  className={mailClass}
+                >
+                  {isSunset ? "admin@sunset-2025.com" : "admin@sunrise-2025.com"}
                 </a>
               </p>
             </div>

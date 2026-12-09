@@ -103,7 +103,10 @@ export default function ReferralsPage() {
       try {
         await navigator.share({
           title: `Join ${appName}`,
-          text: `I'm using ${appName} to manage my events and send beautiful invitations. Join me and get started for free!`,
+          text:
+            brand === "sunset"
+              ? `I'm using ${appName} to coordinate memorial notices and remembrance messages with care. Join me and get started for free!`
+              : `I'm using ${appName} to manage my events and send beautiful invitations. Join me and get started for free!`,
           url: referralLink,
         })
       } catch (error) {

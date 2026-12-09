@@ -1,4 +1,10 @@
-export default function UltimateEventPlanningGuide() {
+import SunsetBlog from "@/components/public/sunset-blog"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+export default async function UltimateEventPlanningGuide() {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  if (brand === "sunset") return <SunsetBlog />
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50">
       <div className="container mx-auto px-4 py-8 max-w-4xl">

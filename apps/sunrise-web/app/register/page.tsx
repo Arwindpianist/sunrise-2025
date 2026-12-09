@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sunrise, Calendar, Users, MessageSquare } from "lucide-react"
+import { Sunrise, Sunset, Calendar, Users, MessageSquare } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useBrand } from "@repo/ui/brand-provider"
 
@@ -173,7 +173,11 @@ export default function RegisterPage() {
         <div className="hidden lg:block space-y-8">
           <div className="text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start space-x-2 mb-6">
-              <Sunrise className={isSunset ? "h-10 w-10 text-primary" : "h-10 w-10 text-orange-500"} />
+              {isSunset ? (
+                <Sunset className="h-10 w-10 text-primary" />
+              ) : (
+                <Sunrise className="h-10 w-10 text-orange-500" />
+              )}
               <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>
@@ -289,8 +293,8 @@ export default function RegisterPage() {
                   </Label>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
-                  <h4 className="font-semibold text-blue-800 text-sm">Data Processing Consent (PDPA Compliance)</h4>
+                <div className={isSunset ? "rounded-lg border border-primary/35 bg-primary/10 p-4 space-y-3" : "bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3"}>
+                  <h4 className={`font-semibold text-sm ${isSunset ? "text-foreground" : "text-blue-800"}`}>Data Processing Consent (PDPA Compliance)</h4>
                   
                   <div className="flex items-center space-x-2">
                     <Checkbox
@@ -298,8 +302,8 @@ export default function RegisterPage() {
                       checked={formData.consentDataProcessing}
                       onCheckedChange={(checked) => handleInputChange("consentDataProcessing", checked as boolean)}
                     />
-                    <Label htmlFor="dataProcessing" className="text-sm text-blue-700">
-                      <strong>Required:</strong> I consent to the processing of my personal data to provide Sunrise services
+                    <Label htmlFor="dataProcessing" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
+                      <strong>Required:</strong> I consent to the processing of my personal data to provide {isSunset ? "Sunset" : "Sunrise"} services
                     </Label>
                   </div>
 
@@ -309,7 +313,7 @@ export default function RegisterPage() {
                       checked={formData.consentMarketing}
                       onCheckedChange={(checked) => handleInputChange("consentMarketing", checked as boolean)}
                     />
-                    <Label htmlFor="marketing" className="text-sm text-blue-700">
+                    <Label htmlFor="marketing" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
                       <strong>Optional:</strong> I consent to receive marketing communications and promotional emails
                     </Label>
                   </div>
@@ -320,7 +324,7 @@ export default function RegisterPage() {
                       checked={formData.consentAnalytics}
                       onCheckedChange={(checked) => handleInputChange("consentAnalytics", checked as boolean)}
                     />
-                    <Label htmlFor="analytics" className="text-sm text-blue-700">
+                    <Label htmlFor="analytics" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
                       <strong>Optional:</strong> I consent to analytics and performance monitoring to improve services
                     </Label>
                   </div>
@@ -331,12 +335,12 @@ export default function RegisterPage() {
                       checked={formData.consentThirdParty}
                       onCheckedChange={(checked) => handleInputChange("consentThirdParty", checked as boolean)}
                     />
-                    <Label htmlFor="thirdParty" className="text-sm text-blue-700">
+                    <Label htmlFor="thirdParty" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
                       <strong>Optional:</strong> I consent to data sharing with third-party service providers
                     </Label>
                   </div>
 
-                  <p className="text-xs text-blue-600 mt-2">
+                  <p className={`mt-2 text-xs ${isSunset ? "text-muted-foreground" : "text-blue-600"}`}>
                     You can change these consent settings anytime in your account settings. 
                     Learn more in our <Link href="/privacy" className="underline">Privacy Policy</Link>.
                   </p>

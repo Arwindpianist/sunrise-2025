@@ -10,6 +10,7 @@ import { format, isValid } from "date-fns"
 import { ArrowLeft, Send, Trash2, RotateCcw } from "lucide-react"
 import EmailTemplatePreview from "@/components/email-template-preview"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
+import { useBrand } from "@repo/ui/brand-provider"
 
 interface Event {
   id: string
@@ -41,6 +42,7 @@ const formatDate = (dateString: string | null, formatStr: string) => {
 export default function EventDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
+  const brand = useBrand()
   const { supabase } = useSupabase()
   const [event, setEvent] = useState<Event | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -281,6 +283,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
           send_slack: event.send_slack,
           status: "draft",
           scheduled_send_time: null,
+          brand_id: brand === "sunset" ? "sunset" : "sunrise",
         })
         .select()
         .single()
@@ -343,27 +346,21 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
       await dispatchEventChannels(newEvent.id, {
         sendEmail: event.send_email,
         sendTelegram: event.send_telegram,
+        sendDiscord: event.send_discord,
+        sendSlack: event.send_slack,
       })
 
-      // Deduct credits from user balance
-      if (totalCost > 0) {
-        const { error: balanceUpdateError } = await supabase
-          .from("user_balances")
-          .update({ balance: currentBalance - totalCost })
-          .eq("user_id", session.user.id)
-
-        if (balanceUpdateError) {
-          throw balanceUpdateError
-        }
-      }
+      // Token debit is recorded server-side in each send route via recordUsage.
 
       const messageTypes = []
       if (event.send_email) messageTypes.push("emails")
       if (event.send_telegram) messageTypes.push("Telegram messages")
+      if (event.send_discord) messageTypes.push("Discord")
+      if (event.send_slack) messageTypes.push("Slack")
 
       toast({
         title: "Success!",
-        description: `Event sent again successfully! ${messageTypes.join(" and ")} have been sent and ${totalCost} credits deducted.`,
+        description: `Event sent again successfully! ${messageTypes.join(" and ")} have been sent (about ${totalCost} credits).`,
       })
 
       router.push("/dashboard/events")

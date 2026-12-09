@@ -114,19 +114,19 @@ export default function EmailLogsPage() {
     switch (s) {
       case "sent":
         return (
-          <Badge className="border-transparent bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-950/60 dark:text-green-100">
+          <Badge className="border-transparent bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15">
             Sent
           </Badge>
         )
       case "failed":
         return (
-          <Badge className="border-transparent bg-red-100 text-red-800 hover:bg-red-100 dark:bg-red-950/60 dark:text-red-100">
+          <Badge className="border-transparent bg-red-500/15 text-red-600 hover:bg-red-500/15">
             Failed
           </Badge>
         )
       case "opened":
         return (
-          <Badge className="border-transparent bg-blue-100 text-blue-800 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-100">
+          <Badge className="border-transparent bg-sky-500/15 text-sky-600 hover:bg-sky-500/15">
             Opened
           </Badge>
         )

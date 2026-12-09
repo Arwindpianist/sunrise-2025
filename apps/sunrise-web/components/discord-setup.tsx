@@ -10,8 +10,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { MessageSquare, ExternalLink, CheckCircle, XCircle, Settings } from 'lucide-react'
 import { toast } from '@/components/ui/use-toast'
+import { useBrand } from "@repo/ui/brand-provider"
 
 export default function DiscordSetup() {
+  const isSunset = useBrand() === "sunset"
   const { user } = useSupabase()
   const [webhookUrl, setWebhookUrl] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -87,7 +89,9 @@ export default function DiscordSetup() {
         },
         body: JSON.stringify({
           webhookUrl,
-          customMessage: "🎉 **Test Message from Sunrise!**\n\nThis is a test message to verify your Discord webhook is working correctly.\n\nIf you can see this message, your Discord integration is ready to go!"
+          customMessage: isSunset
+            ? "🕊️ **Test Message from Sunset!**\n\nThis is a test message to verify your Discord webhook is working correctly.\n\nIf you can see this message, your Discord integration is ready to go!"
+            : "🎉 **Test Message from Sunrise!**\n\nThis is a test message to verify your Discord webhook is working correctly.\n\nIf you can see this message, your Discord integration is ready to go!"
         })
       })
 

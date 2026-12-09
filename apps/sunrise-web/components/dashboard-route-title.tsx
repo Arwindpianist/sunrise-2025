@@ -2,9 +2,10 @@
 
 import { usePathname } from "next/navigation"
 import { useMemo } from "react"
+import { useBrand } from "@repo/ui/brand-provider"
 
 /** Longest-prefix wins so `/dashboard/events/create` maps before `/dashboard/events`. */
-const ROUTE_LABELS: [string, string][] = [
+const SUNRISE_ROUTE_LABELS: [string, string][] = [
   ["/dashboard/events/create", "New event"],
   ["/dashboard/admin/manage-users", "Manage users"],
   ["/dashboard/email-logs", "Email logs"],
@@ -18,7 +19,10 @@ const ROUTE_LABELS: [string, string][] = [
   ["/dashboard/discord-settings", "Discord"],
   ["/dashboard/slack-settings", "Slack"],
   ["/dashboard/settings", "Settings"],
+  ["/dashboard/check-in", "Daily check-in"],
   ["/dashboard/referrals", "Referrals"],
+  ["/dashboard/plan", "Your plan"],
+  ["/dashboard/statistics", "Statistics"],
   ["/dashboard/balance", "Balance"],
   ["/dashboard/contacts", "Contacts"],
   ["/dashboard/messages", "Messages"],
@@ -28,21 +32,28 @@ const ROUTE_LABELS: [string, string][] = [
   ["/dashboard", "Home"],
 ]
 
-function labelsByLongestPrefixFirst(): [string, string][] {
-  return [...ROUTE_LABELS].sort((a, b) => b[0].length - a[0].length)
+const SUNSET_ROUTE_LABELS: [string, string][] = SUNRISE_ROUTE_LABELS.map(([prefix, label]) => {
+  if (prefix === "/dashboard/events/create") return [prefix, "New memorial notice"]
+  if (prefix === "/dashboard/events") return [prefix, "Memorial notices"]
+  return [prefix, label]
+})
+
+function labelsByLongestPrefixFirst(labels: [string, string][]): [string, string][] {
+  return [...labels].sort((a, b) => b[0].length - a[0].length)
 }
 
 export function DashboardRouteTitle() {
   const pathname = usePathname()
+  const isSunset = useBrand() === "sunset"
 
   const title = useMemo(() => {
     if (!pathname.startsWith("/dashboard")) return "Dashboard"
 
-    const sorted = labelsByLongestPrefixFirst()
+    const sorted = labelsByLongestPrefixFirst(isSunset ? SUNSET_ROUTE_LABELS : SUNRISE_ROUTE_LABELS)
 
     const dynamicEvent = /^\/dashboard\/events\/([^/]+)$/.exec(pathname)
     if (dynamicEvent && dynamicEvent[1] !== "create") {
-      return "Event"
+      return isSunset ? "Memorial notice" : "Event"
     }
 
     for (const [prefix, label] of sorted) {
@@ -52,7 +63,7 @@ export function DashboardRouteTitle() {
     }
 
     return "Dashboard"
-  }, [pathname])
+  }, [pathname, isSunset])
 
   return (
     <span className="truncate text-base font-semibold tracking-tight text-foreground">{title}</span>

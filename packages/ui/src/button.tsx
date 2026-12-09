@@ -20,10 +20,18 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Brand gradient follows semantic tokens, so it renders Sunrise orange
+        // on Sunrise and the Sunset purple/pink gradient on Sunset.
+        brand:
+          "bg-primary text-primary-foreground shadow-md hover:bg-primary/90 focus-visible:ring-ring/50",
+        outlineBrand:
+          "border border-border bg-background text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50",
+        /** @deprecated Use `brand`. Kept as an alias so existing imports keep working. */
         sunrise:
-          "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-md hover:from-orange-600 hover:to-rose-600 focus-visible:ring-orange-400/40",
+          "bg-primary text-primary-foreground shadow-md hover:bg-primary/90 focus-visible:ring-ring/50",
+        /** @deprecated Use `outlineBrand`. Kept as an alias so existing imports keep working. */
         outlineSunrise:
-          "border border-orange-200/95 bg-white text-orange-900 shadow-sm hover:border-orange-300 hover:bg-orange-50 hover:text-orange-950 focus-visible:ring-orange-300/50 dark:border-orange-200/30 dark:bg-white/10 dark:text-orange-100 dark:hover:bg-orange-950/40",
+          "border border-border bg-background text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring/50",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

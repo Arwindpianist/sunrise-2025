@@ -42,6 +42,12 @@ export const sosEmergencyTelegramTemplate = `
 *Sent via Sunrise Emergency System*
 `
 
+// Brand-aware variant of the default Sunrise template above.
+export function getSosEmergencyTelegramTemplate(brand: "sunrise" | "sunset" = "sunrise") {
+  if (brand !== "sunset") return sosEmergencyTelegramTemplate
+  return sosEmergencyTelegramTemplate.replaceAll("Sunrise Emergency System", "Sunset Emergency System")
+}
+
 // Telegram inline keyboard for emergency actions
 export const sosEmergencyKeyboard = {
   inline_keyboard: [

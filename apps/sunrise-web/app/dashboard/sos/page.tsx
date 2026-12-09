@@ -1564,7 +1564,7 @@ export default function SosPage() {
                 ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
                 : notificationPermission === 'denied'
                 ? "bg-destructive/15 text-destructive"
-                : "bg-amber-500/15 text-amber-900 dark:text-amber-200"
+                : "bg-amber-500/15 text-amber-600"
             )}>
               <Bell className="h-3 w-3" />
               {notificationPermission === 'granted' ? "Notifications On" : 
@@ -1999,7 +1999,7 @@ export default function SosPage() {
       {!isPWAInstalled && (
         <div className="mb-6 rounded-lg border border-amber-500/35 bg-gradient-to-r from-amber-500/10 to-destructive/10 p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
             <div className="flex-1">
               <h3 className="mb-1 font-semibold text-foreground">
                 ⚠️ Install App for Emergency Features
@@ -2021,7 +2021,7 @@ export default function SosPage() {
                   onClick={() => setShowPWAInstallGuide(true)}
                   variant="outline"
                   size="sm"
-                  className="border-amber-500/40 text-amber-900 hover:bg-amber-500/10 dark:text-amber-100"
+                  className="border-amber-500/40 text-amber-600 hover:bg-amber-500/10"
                 >
                   <Smartphone className="h-4 w-4 mr-1" />
                   Manual Guide

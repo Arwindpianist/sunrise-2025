@@ -134,7 +134,7 @@ export default function PlaygroundAccountTools() {
             >
               <Link href="/register">
                 <Plus className="mr-2 h-4 w-4" />
-                Create Event
+                {isSunset ? "Create Memorial Notice" : "Create Event"}
               </Link>
             </Button>
             <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-orange-700 sm:h-14"} asChild>
@@ -152,7 +152,7 @@ export default function PlaygroundAccountTools() {
             <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-orange-700 sm:h-14"} asChild>
               <Link href="/register">
                 <Calendar className="mr-2 h-4 w-4" />
-                All Events
+                {isSunset ? "All Notices" : "All Events"}
               </Link>
             </Button>
             <Button

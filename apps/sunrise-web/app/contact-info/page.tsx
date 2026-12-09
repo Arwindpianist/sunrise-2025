@@ -1,23 +1,31 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, Phone, MapPin, Clock, Building, Shield, Globe, Users } from "lucide-react"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-export default function ContactInfoPage() {
+export default async function ContactInfoPage() {
+  const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+  const accent = isSunset ? "text-primary" : "text-orange-500"
+  const link = isSunset ? "text-primary hover:text-primary/90" : "text-orange-500 hover:text-orange-600"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const cardBorder = isSunset ? "border-border" : undefined
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50">
+    <div className={isSunset ? "min-h-screen bg-background" : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"}>
       <div className="container mx-auto py-16 px-4">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-foreground mb-4">Contact Information</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Get in touch with our team. We're here to help you with any questions about our event management platform.
+            Get in touch with our team. We&apos;re here to help you with any questions about our{" "}
+            {isSunset ? "memorial communication" : "event management"} platform.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
           {/* Company Information */}
-          <Card className="border-orange-200">
+          <Card className={cardBorder ?? "border-orange-200"}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Building className="h-5 w-5 text-orange-500" />
+                <Building className={`h-5 w-5 ${accent}`} />
                 Company Information
               </CardTitle>
             </CardHeader>
@@ -41,7 +49,7 @@ export default function ContactInfoPage() {
                     and IT consulting including construction technology. Malaysia.
                   </p>
                   <p>Founder: Arwin Kumar</p>
-                  <p>Website: <a href="https://arwindpianist.com" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-600">arwindpianist.com</a></p>
+                  <p>Website: <a href="https://arwindpianist.com" target="_blank" rel="noopener noreferrer" className={link}>arwindpianist.com</a></p>
                 </div>
               </div>
             </CardContent>
@@ -59,16 +67,16 @@ export default function ContactInfoPage() {
               <div>
                 <h3 className="font-semibold text-foreground mb-2">General Inquiries</h3>
                 <div className="text-muted-foreground space-y-2">
-                  <p><strong>Email:</strong> <a href="mailto:admin@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">admin@sunrise-2025.com</a></p>
-                  <p><strong>Support:</strong> <a href="mailto:support@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">support@sunrise-2025.com</a></p>
-                  <p><strong>Business:</strong> <a href="mailto:business@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">business@sunrise-2025.com</a></p>
+                  <p><strong>Email:</strong> <a href={`mailto:admin@${domain}`} className={link}>admin@{domain}</a></p>
+                  <p><strong>Support:</strong> <a href={`mailto:support@${domain}`} className={link}>support@{domain}</a></p>
+                  <p><strong>Business:</strong> <a href={`mailto:business@${domain}`} className={link}>business@{domain}</a></p>
                 </div>
               </div>
               
               <div>
                 <h3 className="font-semibold text-foreground mb-2">Data Protection Officer</h3>
                 <div className="text-muted-foreground space-y-1">
-                  <p><strong>Email:</strong> <a href="mailto:admin@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">admin@sunrise-2025.com</a></p>
+                  <p><strong>Email:</strong> <a href={`mailto:admin@${domain}`} className={link}>admin@{domain}</a></p>
                   <p><strong>Role:</strong> Data Protection Officer</p>
                 </div>
               </div>
@@ -139,9 +147,11 @@ export default function ContactInfoPage() {
                 <div className="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
                   <Users className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="font-semibold text-foreground mb-2">Event Management</h3>
+                <h3 className="font-semibold text-foreground mb-2">{isSunset ? "Memorial Communication" : "Event Management"}</h3>
                 <p className="text-muted-foreground text-sm">
-                  Comprehensive event planning and management platform for all types of celebrations and corporate events.
+                  {isSunset
+                    ? "Dignified memorial communications and coordinated remembrance across channels."
+                    : "Comprehensive event planning and management platform for all types of celebrations and corporate events."}
                 </p>
               </div>
               

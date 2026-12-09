@@ -10,7 +10,6 @@ import { LogOut, User, Menu, AlertTriangle } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useState } from "react"
 import MobileMenu from "./mobile-menu"
-import { cn } from "@/lib/utils"
 
 export default function Header() {
   const brand = useBrand()
@@ -19,12 +18,15 @@ export default function Header() {
   const { profile } = useUserProfile()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
+  // Dashboard and onboarding use their own chrome (sidebar / wizard).
+  // Keep the marketing header out so its brand mark cannot sit under the fixed sidebar.
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding")) {
+    return null
+  }
+
   const isSunset = brand === "sunset"
-  const isDashboard = pathname.startsWith("/dashboard")
   const headerShell = isSunset
-    ? isDashboard
-      ? "border-b border-border bg-background"
-      : "border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+    ? "border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     : "border-b border-border bg-background"
   const navInactive = isSunset
     ? "text-muted-foreground hover:text-primary"
@@ -73,13 +75,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation - Show on tablet and up */}
-          <nav
-            className={cn(
-              "items-center space-x-6 xl:space-x-8",
-              isDashboard ? "hidden" : "hidden lg:flex"
-            )}
-            aria-hidden={isDashboard}
-          >
+          <nav className="hidden items-center space-x-6 lg:flex xl:space-x-8">
             <Link href="/" className={`text-sm font-medium transition-colors ${pathname === "/" ? navActive : navInactive}`}>
               Home
             </Link>
@@ -124,23 +120,19 @@ export default function Header() {
                   {profile?.full_name?.split(' ')[0] || user.email?.split('@')[0]}
                 </span>
                 
-                {!isDashboard && (
-                  <>
-                    <Link href="/dashboard">
-                      <Button variant="ghost" size="sm" className={ghostAuth}>
-                        <User className="h-4 w-4 mr-1 sm:mr-2" />
-                        <span className="hidden sm:inline">Dashboard</span>
-                      </Button>
-                    </Link>
+                <Link href="/dashboard">
+                  <Button variant="ghost" size="sm" className={ghostAuth}>
+                    <User className="h-4 w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Dashboard</span>
+                  </Button>
+                </Link>
 
-                    <Link href="/dashboard/sos">
-                      <Button variant="ghost" size="sm" className={sosClass}>
-                        <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
-                        <span className="hidden sm:inline">SOS</span>
-                      </Button>
-                    </Link>
-                  </>
-                )}
+                <Link href="/dashboard/sos">
+                  <Button variant="ghost" size="sm" className={sosClass}>
+                    <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">SOS</span>
+                  </Button>
+                </Link>
 
                 <Button variant="ghost" size="sm" onClick={handleSignOut} className={ghostAuth}>
                   <LogOut className="h-4 w-4 mr-1 sm:mr-2" />
@@ -164,24 +156,19 @@ export default function Header() {
               </>
             )}
 
-            {/* Mobile marketing menu (hidden on dashboard; sidebar handles nav) */}
-            {!isDashboard && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`lg:hidden ${isSunset ? "text-muted-foreground hover:text-foreground" : ""}`}
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`lg:hidden ${isSunset ? "text-muted-foreground hover:text-foreground" : ""}`}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
           </div>
         </div>
       </div>
 
-      {!isDashboard && (
-        <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-      )}
+      <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
     </header>
   )
 }

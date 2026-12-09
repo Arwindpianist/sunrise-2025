@@ -16,8 +16,8 @@ export default function FloatingSosButton() {
           size="lg"
           className={cn(
             "h-16 w-16 rounded-full shadow-lg border-4 transition-all duration-200 ease-out",
-            "bg-red-500 border-red-600 hover:bg-red-600 hover:border-red-700",
-            "focus:outline-none focus:ring-4 focus:ring-red-300",
+            "bg-destructive border-destructive/70 hover:bg-destructive/90",
+            "focus:outline-none focus:ring-4 focus:ring-ring",
             "animate-pulse",
             isPressed 
               ? "scale-95 shadow-xl" 
@@ -34,12 +34,12 @@ export default function FloatingSosButton() {
       </Link>
       
       {/* Tooltip */}
-      <div className="absolute bottom-20 right-0 bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+      <div className="absolute bottom-20 right-0 bg-popover text-popover-foreground border border-border text-xs px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
         Emergency SOS
       </div>
-      
+
       {/* Mobile-only label */}
-      <div className="md:hidden absolute bottom-20 right-0 bg-red-500 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+      <div className="md:hidden absolute bottom-20 right-0 bg-destructive text-white text-xs px-2 py-1 rounded whitespace-nowrap">
         SOS
       </div>
     </div>

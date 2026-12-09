@@ -117,13 +117,13 @@ export default async function ContactPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild size="sm" className={isSunset ? sunsetPrimaryButton : brandPrimaryButton}>
-                    <a href={`mailto:${SUPPORT_EMAIL}?subject=Sunrise%20support`}>
+                    <a href={`mailto:${SUPPORT_EMAIL}?subject=${brandName}%20support`}>
                       Compose in mail app
                       <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
                     </a>
                   </Button>
                   <Button variant="outline" size="sm" asChild className={isSunset ? sunsetOutlineButton : brandOutlineButton}>
-                    <a href={`mailto:${ADMIN_EMAIL}?subject=Sunrise%20inquiry`}>Write to admin</a>
+                    <a href={`mailto:${ADMIN_EMAIL}?subject=${brandName}%20inquiry`}>Write to admin</a>
                   </Button>
                 </div>
               </CardContent>

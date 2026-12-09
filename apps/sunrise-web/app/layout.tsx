@@ -82,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: reg.seoDescription,
       images: [ogImagePath],
-      creator: "@sunrise2025",
+      creator: reg.twitterHandle,
     },
     robots: {
       index: true,
@@ -100,7 +100,7 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: faviconPath,
       shortcut: faviconPath,
     },
-    manifest: "/manifest.json",
+    manifest: brand === "sunset" ? "/manifest-sunset.json" : "/manifest.json",
   }
 }
 

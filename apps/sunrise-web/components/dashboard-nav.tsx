@@ -22,7 +22,10 @@ import {
   LogOut,
   ChevronDown,
   Gift,
+  CalendarCheck,
   Inbox,
+  ArrowLeftRight,
+  BarChart3,
 } from "lucide-react"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useEffect, useState } from "react"
@@ -79,6 +82,8 @@ export function DashboardNav() {
   const [logsOpen, setLogsOpen] = useState(false)
 
   const brandLabel = brand === "sunset" ? "Sunset" : "Sunrise"
+  const peerLabel = brand === "sunset" ? "Sunrise" : "Sunset"
+  const [isSwitchingBrand, setIsSwitchingBrand] = useState(false)
 
   useEffect(() => {
     const checkAdminStatus = async () => {
@@ -116,6 +121,29 @@ export function DashboardNav() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()
+  }
+
+  // Production: issues a one-time handoff then opens the sister domain already signed in.
+  // Local theme-only testing still uses `pnpm brand` when peer URLs are not dual-hosted.
+  const handleSwitchBrand = async () => {
+    if (isSwitchingBrand) return
+    setIsSwitchingBrand(true)
+    try {
+      const res = await fetch("/api/auth/cross-domain/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ next: "/dashboard" }),
+        credentials: "include",
+      })
+      const data = (await res.json()) as { url?: string; error?: string }
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Could not switch brand")
+      }
+      window.location.href = data.url
+    } catch (error) {
+      console.error("Brand switch failed:", error)
+      setIsSwitchingBrand(false)
+    }
   }
 
   const showDiscordSlack =
@@ -322,10 +350,28 @@ export function DashboardNav() {
           <SidebarGroupContent>
             <SidebarMenu>
               <NavLink
+                href="/dashboard/plan"
+                icon={Crown}
+                label="Your plan"
+                isActive={pathname.startsWith("/dashboard/plan")}
+              />
+              <NavLink
+                href="/dashboard/statistics"
+                icon={BarChart3}
+                label="Statistics"
+                isActive={pathname.startsWith("/dashboard/statistics")}
+              />
+              <NavLink
                 href="/dashboard/notifications"
                 icon={Bell}
                 label="Notifications"
                 isActive={pathname.startsWith("/dashboard/notifications")}
+              />
+              <NavLink
+                href="/dashboard/check-in"
+                icon={CalendarCheck}
+                label="Daily check-in"
+                isActive={pathname.startsWith("/dashboard/check-in")}
               />
               <NavLink
                 href="/dashboard/referrals"
@@ -346,7 +392,10 @@ export function DashboardNav() {
 
       <SidebarFooter className="border-t border-sidebar-border p-2">
         {subscription ? (
-          <div className="mb-2 rounded-lg bg-sidebar-accent/40 px-2 py-2 text-xs">
+          <Link
+            href="/dashboard/plan"
+            className="mb-2 block rounded-lg bg-sidebar-accent/40 px-2 py-2 text-xs outline-none ring-sidebar-ring transition-colors hover:bg-sidebar-accent/70 focus-visible:ring-2"
+          >
             <div className="flex items-center gap-2 font-medium text-sidebar-foreground">
               {subscription.tier === "free" && <User className="size-3.5 shrink-0 text-muted-foreground" />}
               {subscription.tier === "basic" && <Coins className="size-3.5 shrink-0 text-primary" />}
@@ -365,11 +414,23 @@ export function DashboardNav() {
               <p className="mt-1 text-[11px] text-sidebar-foreground/70">
                 {subscription.totalTokensPurchased}/100 tokens used
               </p>
-            ) : null}
-          </div>
+            ) : (
+              <p className="mt-1 text-[11px] text-sidebar-foreground/70">View your plan</p>
+            )}
+          </Link>
         ) : null}
 
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleSwitchBrand}
+              disabled={isSwitchingBrand}
+              tooltip={`Open ${peerLabel} with the same account`}
+            >
+              <ArrowLeftRight />
+              <span>{isSwitchingBrand ? "Switching…" : `Switch to ${peerLabel}`}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
               className="text-destructive hover:bg-destructive/10 hover:text-destructive"

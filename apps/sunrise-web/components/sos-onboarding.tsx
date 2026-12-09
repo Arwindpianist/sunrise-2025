@@ -151,7 +151,7 @@ export default function SosOnboarding({
                     Installed
                   </Badge>
                 ) : (
-                  <Badge variant="secondary" className="border border-amber-500/35 bg-amber-500/15 text-xs text-amber-800 dark:text-amber-200">
+                  <Badge variant="secondary" className={brand === "sunset" ? "border border-primary/35 bg-primary/15 text-xs text-primary" : "border border-amber-500/35 bg-amber-500/15 text-xs text-amber-800 dark:text-amber-200"}>
                     <Smartphone className="mr-1 h-3 w-3" />
                     Recommended
                   </Badge>
@@ -182,7 +182,7 @@ export default function SosOnboarding({
           {emergencyContactsCount === 0 ? (
             <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 sm:p-4">
               <div className="mb-2 flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle className={brand === "sunset" ? "h-5 w-5 shrink-0 text-primary" : "h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"} />
                 <p className="text-sm font-medium text-foreground sm:text-base">No Emergency Contacts Added</p>
               </div>
               <p className="text-xs text-muted-foreground sm:text-sm">

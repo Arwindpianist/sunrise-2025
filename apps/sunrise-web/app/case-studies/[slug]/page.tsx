@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Users, Calendar, Clock, Star, ArrowRight, CheckCircle, TrendingUp, Target, Award } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import SunsetCaseStudies from "@/components/public/sunset-case-studies"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface CaseStudy {
   id: string
@@ -337,7 +339,10 @@ const caseStudies: Record<string, CaseStudy> = {
   }
 }
 
-export default function CaseStudyPage({ params }: { params: { slug: string } }) {
+export default async function CaseStudyPage({ params }: { params: { slug: string } }) {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  if (brand === "sunset") return <SunsetCaseStudies />
+
   const caseStudy = caseStudies[params.slug]
   
   if (!caseStudy) {

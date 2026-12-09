@@ -196,7 +196,9 @@ export default function PlaygroundSosPwaSection() {
                   ? "bg-green-100 text-green-800"
                   : notificationPermission === "denied"
                     ? "bg-red-100 text-red-800"
-                    : "bg-amber-100 text-amber-900",
+                    : isSunset
+                      ? "bg-muted text-muted-foreground"
+                      : "bg-amber-100 text-amber-900",
               )}
             >
               <Bell className="h-3 w-3" />

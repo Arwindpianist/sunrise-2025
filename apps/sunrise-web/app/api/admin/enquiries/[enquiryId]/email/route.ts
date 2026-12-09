@@ -1,7 +1,8 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { sendEmail, DEFAULT_FROM_EMAIL } from '@/lib/zoho-email'
+import { sendEmail, DEFAULT_FROM_EMAIL, getEmailBrand } from '@/lib/zoho-email'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
 
 export async function POST(
   request: Request,
@@ -69,13 +70,14 @@ export async function POST(
       )
     }
 
-    // Send email using Zoho SMTP
+    // Send email using Zoho SMTP (brand follows the host the admin is using)
+    const brandMeta = getEmailBrand(await resolveEffectiveBrandId('sunrise'))
     const emailContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #333;">Sunrise Support Response</h2>
+        <h2 style="color: #333;">${brandMeta.name} Support Response</h2>
         <p>Dear ${userName || 'Valued Customer'},</p>
-        
-        <p>Thank you for contacting Sunrise support. Here is our response to your enquiry:</p>
+
+        <p>Thank you for contacting ${brandMeta.name} support. Here is our response to your enquiry:</p>
         
         <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #007bff; margin: 20px 0;">
           <h3 style="margin-top: 0;">Your Original Enquiry:</h3>
@@ -91,7 +93,7 @@ export async function POST(
         <p>If you have any further questions, please don't hesitate to reach out to us.</p>
         
         <p>Best regards,<br>
-        The Sunrise Support Team</p>
+        The ${brandMeta.name} Support Team</p>
         
         <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
         <p style="font-size: 12px; color: #666;">

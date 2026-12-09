@@ -126,8 +126,15 @@ export default function RedesignedCreateEventPage() {
       }
 
       toast({
-        title: "Event created",
-        description: form.sendOption === "now" ? "Event created and sending started." : "Event created successfully.",
+        title: isSunset ? "Memorial notice created" : "Event created",
+        description:
+          form.sendOption === "now"
+            ? isSunset
+              ? "Memorial notice created and sending started."
+              : "Event created and sending started."
+            : isSunset
+              ? "Memorial notice created successfully."
+              : "Event created successfully.",
       })
       router.push("/dashboard/events")
     } catch (error: any) {
@@ -171,7 +178,7 @@ export default function RedesignedCreateEventPage() {
               </Button>
             ) : (
               <Button onClick={createEvent} disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : "Create Event"}
+                {isSubmitting ? "Creating..." : isSunset ? "Create Memorial Notice" : "Create Event"}
               </Button>
             )}
           </div>

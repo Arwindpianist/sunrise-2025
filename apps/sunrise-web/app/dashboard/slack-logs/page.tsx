@@ -83,7 +83,7 @@ export default function SlackLogsPage() {
   const getStatusBadge = (statusStr: string) => {
     if (statusStr === "sent") {
       return (
-        <Badge className="border-transparent bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-950/60 dark:text-green-100">
+        <Badge className="border-transparent bg-emerald-500/15 text-emerald-600 hover:bg-emerald-500/15">
           <CheckCircle className="mr-1 h-3 w-3" />
           Sent
         </Badge>
@@ -193,7 +193,7 @@ export default function SlackLogsPage() {
 
                   {log.error_message && (
                     <div className="rounded-lg border border-destructive/35 bg-destructive/10 p-3">
-                      <p className="text-xs text-red-800 sm:text-sm dark:text-red-200">
+                      <p className="text-xs text-red-600 sm:text-sm">
                         <strong>Error:</strong> {log.error_message}
                       </p>
                     </div>

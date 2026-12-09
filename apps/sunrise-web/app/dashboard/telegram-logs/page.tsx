@@ -122,11 +122,11 @@ export default function TelegramLogsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "sent":
-        return "border-transparent bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-100"
+        return "border-transparent bg-emerald-500/15 text-emerald-600"
       case "failed":
-        return "border-transparent bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-100"
+        return "border-transparent bg-red-500/15 text-red-600"
       default:
-        return "border-transparent bg-yellow-100 text-yellow-800 dark:bg-yellow-950/60 dark:text-yellow-100"
+        return "border-transparent bg-amber-500/15 text-amber-600"
     }
   }
 

@@ -9,6 +9,7 @@ export type BrandThemeTokens = {
   /** Short phrase after display name in `<title>` */
   seoTagline: string
   seoDescription: string
+  twitterHandle: string
 }
 
 const sunrise: BrandThemeTokens = {
@@ -19,6 +20,7 @@ const sunrise: BrandThemeTokens = {
   seoTagline: "Celebrate Life's Beautiful Moments",
   seoDescription:
     "Create joyful invitations and reminders for weddings, birthdays, and festivals. Send scheduled messages across email, WhatsApp, Telegram, and SMS.",
+  twitterHandle: "@sunrise2025",
 }
 
 const sunset: BrandThemeTokens = {
@@ -29,6 +31,7 @@ const sunset: BrandThemeTokens = {
   seoTagline: "Memorials & remembrance",
   seoDescription:
     "Dignified memorial communications and coordinated remembrance across channels.",
+  twitterHandle: "@sunset2025",
 }
 
 export function getBrandRegistry(brand: BrandId): BrandThemeTokens {

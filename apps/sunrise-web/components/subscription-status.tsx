@@ -21,6 +21,7 @@ import {
   Send,
   TrendingUp
 } from "lucide-react"
+import { useBrand } from "@repo/ui/brand-provider"
 import { useSubscription } from "@/lib/use-subscription"
 import { SubscriptionTier, SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import UpgradeModal from "./upgrade-modal"
@@ -48,7 +49,8 @@ const tierCtaClass = {
 }
 
 export default function SubscriptionStatus() {
-  const { 
+  const isSunset = useBrand() === "sunset"
+  const {
     subscription, 
     loading, 
     userBalance,
@@ -308,9 +310,9 @@ export default function SubscriptionStatus() {
 
           {/* Trial Warning */}
           {isTrial && subscription.trialDaysRemaining && subscription.trialDaysRemaining <= 7 && (
-            <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3">
+            <div className={isSunset ? "rounded-lg border border-primary/35 bg-primary/10 p-3" : "rounded-lg border border-amber-500/35 bg-amber-500/10 p-3"}>
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle className={isSunset ? "h-4 w-4 text-primary" : "h-4 w-4 text-amber-600 dark:text-amber-400"} />
                 <p className="text-sm font-medium text-foreground">
                   Trial ending soon! Upgrade to continue using all features.
                 </p>

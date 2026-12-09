@@ -23,7 +23,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: "What's included in the Free tier?",
-    answer: "Free tier includes: 15 trial tokens, generic email templates, core event management features, and mobile-friendly interface. Perfect for trying out Sunrise.",
+    answer: "Free tier includes: 15 trial tokens, generic email templates, core event management features, and mobile-friendly interface. Perfect for trying out the platform.",
     category: "pricing"
   },
   {
@@ -126,7 +126,15 @@ export default function FAQPage() {
     setOpenItems(newOpenItems)
   }
 
-  const filteredFAQs = faqData.filter(faq => faq.category === activeCategory)
+  const sunsetAnswer = (answer: string) =>
+    answer
+      .replaceAll("generic email templates", "memorial email templates")
+      .replaceAll("custom email templates", "custom memorial email templates")
+      .replaceAll("core event management features", "core memorial notice features")
+  const displayFaqData = isSunset
+    ? faqData.map((faq) => ({ ...faq, answer: sunsetAnswer(faq.answer) }))
+    : faqData
+  const filteredFAQs = displayFaqData.filter(faq => faq.category === activeCategory)
 
   return (
     <div className={isSunset ? "sunset-marketing min-h-screen bg-background" : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"}>

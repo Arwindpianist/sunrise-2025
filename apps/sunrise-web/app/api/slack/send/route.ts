@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
 
 export async function POST(request: Request) {
   try {
@@ -49,9 +50,11 @@ export async function POST(request: Request) {
       )
     }
 
-    // Create Slack message payload
+    // Create Slack message payload (brand follows the active host)
+    const brandName = (await resolveEffectiveBrandId('sunrise')) === 'sunset' ? 'Sunset' : 'Sunrise'
+    const brandMark = brandName === 'Sunset' ? '🕊️' : '🎉'
     const slackPayload = {
-      text: customMessage || "🎉 **Test Message from Sunrise!**\n\nThis is a test message to verify your Slack webhook is working correctly.\n\nIf you can see this message, your Slack integration is ready to go!",
+      text: customMessage || `${brandMark} **Test Message from ${brandName}!**\n\nThis is a test message to verify your Slack webhook is working correctly.\n\nIf you can see this message, your Slack integration is ready to go!`,
       ...(channel && { channel })
     }
 

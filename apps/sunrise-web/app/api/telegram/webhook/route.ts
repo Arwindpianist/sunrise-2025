@@ -54,7 +54,7 @@ Your Telegram Chat ID is: **${chatId}**
 
 Copy this number and use it in the contact form to receive Telegram messages.`
     } else if (text?.toLowerCase().includes("help")) {
-      responseText = `🤖 **Sunrise 2025 Bot Help**
+      responseText = `🤖 **Sunrise Sunset Bot Help**
 
 **Commands:**
 • /start - Get your Chat ID

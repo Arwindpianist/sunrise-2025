@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
+import { useBrand } from "@repo/ui/brand-provider"
 
 interface Event {
   id: string
@@ -47,9 +48,9 @@ const getStatusColor = (status: string) => {
     case "draft":
       return "bg-muted text-foreground"
     case "scheduled":
-      return "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+      return "bg-sky-500/15 text-sky-600"
     case "sent":
-      return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+      return "bg-emerald-500/15 text-emerald-600"
     case "cancelled":
       return "bg-destructive/15 text-destructive"
     default:
@@ -58,6 +59,7 @@ const getStatusColor = (status: string) => {
 }
 
 export default function EventsPage() {
+  const isSunset = useBrand() === "sunset"
   const router = useRouter()
   const [events, setEvents] = useState<Event[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -212,8 +214,8 @@ export default function EventsPage() {
         <div className="mb-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Events</h1>
-              <p className="text-sm text-muted-foreground md:text-base">Manage your events and email campaigns</p>
+              <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">{isSunset ? "Memorial Notices" : "Events"}</h1>
+              <p className="text-sm text-muted-foreground md:text-base">{isSunset ? "Manage your memorial notices and messages" : "Manage your events and email campaigns"}</p>
             </div>
             <Button 
               onClick={handleCreateEvent}
@@ -221,8 +223,8 @@ export default function EventsPage() {
               className="h-12 md:h-10 w-full sm:w-auto"
             >
               <Plus className="mr-2 h-4 w-4" />
-              <span className="hidden md:inline">Create Event</span>
-              <span className="md:hidden">Create Event</span>
+              <span className="hidden md:inline">{isSunset ? "Create Memorial Notice" : "Create Event"}</span>
+              <span className="md:hidden">{isSunset ? "Create Notice" : "Create Event"}</span>
             </Button>
           </div>
         </div>
@@ -231,17 +233,17 @@ export default function EventsPage() {
         {isLoading ? (
           <div className="text-center py-8">
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-            <p className="mt-2 text-muted-foreground">Loading events...</p>
+            <p className="mt-2 text-muted-foreground">{isSunset ? "Loading memorial notices..." : "Loading events..."}</p>
           </div>
         ) : events.length === 0 ? (
           <Card className="border border-border/80 bg-card">
             <CardContent className="py-12 text-center">
               <Calendar className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-medium text-foreground">No events found</h3>
-              <p className="mb-4 text-muted-foreground">Get started by creating your first event</p>
+              <h3 className="mb-2 text-lg font-medium text-foreground">{isSunset ? "No memorial notices found" : "No events found"}</h3>
+              <p className="mb-4 text-muted-foreground">{isSunset ? "Get started by creating your first memorial notice" : "Get started by creating your first event"}</p>
               <Button onClick={handleCreateEvent}>
                 <Plus className="h-4 w-4 mr-2" />
-                Create Your First Event
+                {isSunset ? "Create Your First Memorial Notice" : "Create Your First Event"}
               </Button>
             </CardContent>
           </Card>

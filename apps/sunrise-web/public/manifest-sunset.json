@@ -1,0 +1,39 @@
+{
+  "name": "Sunset - Memorials & Remembrance",
+  "short_name": "Sunset",
+  "description": "Dignified memorial communications and coordinated remembrance across channels",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#282a36",
+  "theme_color": "#bd93f9",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["productivity", "business", "lifestyle"],
+  "icons": [
+    {
+      "src": "/favicon-sunset.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "SOS Emergency",
+      "short_name": "SOS",
+      "description": "Quick access to SOS emergency contacts",
+      "url": "/dashboard/sos"
+    },
+    {
+      "name": "Notifications",
+      "short_name": "Notifications",
+      "description": "View all notifications",
+      "url": "/dashboard/notifications"
+    }
+  ],
+  "permissions": [
+    "notifications",
+    "background-sync"
+  ]
+}

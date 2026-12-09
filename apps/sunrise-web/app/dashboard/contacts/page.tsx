@@ -32,6 +32,7 @@ import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
 import CategoryManager from "@/components/category-manager"
 import { format } from "date-fns"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useBrand } from "@repo/ui/brand-provider"
 
 const PhoneImport = dynamic(() => import("@/components/phone-import"), {
   loading: () => (
@@ -82,6 +83,7 @@ interface Category {
 }
 
 export default function ContactsPage() {
+  const isSunset = useBrand() === "sunset"
   const router = useRouter()
   const { user } = useSupabase()
   const [contacts, setContacts] = useState<Contact[]>([])
@@ -963,7 +965,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                               id="title"
                               value={onboardingFormData.title}
                               onChange={(e) => setOnboardingFormData(prev => ({ ...prev, title: e.target.value }))}
-                              placeholder="e.g., Join My Events"
+                              placeholder={isSunset ? "e.g., Join the Family List" : "e.g., Join My Events"}
                             />
                           </div>
                           <div className="space-y-2">
@@ -985,7 +987,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                             id="description"
                             value={onboardingFormData.description}
                             onChange={(e) => setOnboardingFormData(prev => ({ ...prev, description: e.target.value }))}
-                            placeholder="e.g., Join my contact list to receive event invitations and updates"
+                            placeholder={isSunset ? "e.g., Join my contact list to receive memorial notices and remembrance updates" : "e.g., Join my contact list to receive event invitations and updates"}
                             rows={3}
                           />
                         </div>
@@ -1032,7 +1034,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                         id="edit_title"
                         value={onboardingFormData.title}
                         onChange={(e) => setOnboardingFormData(prev => ({ ...prev, title: e.target.value }))}
-                        placeholder="e.g., Join My Events"
+                        placeholder={isSunset ? "e.g., Join the Family List" : "e.g., Join My Events"}
                       />
                     </div>
                     <div className="space-y-2">
@@ -1054,7 +1056,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                       id="edit_description"
                       value={onboardingFormData.description}
                       onChange={(e) => setOnboardingFormData(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="e.g., Join my contact list to receive event invitations and updates"
+                      placeholder={isSunset ? "e.g., Join my contact list to receive memorial notices and remembrance updates" : "e.g., Join my contact list to receive event invitations and updates"}
                       rows={3}
                     />
                   </div>

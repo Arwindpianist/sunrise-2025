@@ -246,10 +246,10 @@ export default function NotificationPermission({
 
   if (!isSupported) {
     return (
-      <Card className="border border-amber-500/35 bg-amber-500/10">
+      <Card className={brand === "sunset" ? "border border-primary/35 bg-primary/10" : "border border-amber-500/35 bg-amber-500/10"}>
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className={brand === "sunset" ? "h-5 w-5 text-primary" : "h-5 w-5 text-amber-600 dark:text-amber-400"} />
             <div>
               <p className="text-sm font-medium text-foreground">Push notifications not supported</p>
               <p className="text-xs text-muted-foreground">Your browser doesn't support push notifications.</p>

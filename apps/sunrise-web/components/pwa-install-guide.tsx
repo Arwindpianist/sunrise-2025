@@ -203,7 +203,7 @@ export default function PWAInstallGuide({
                     </>
                   ) : (
                     <>
-                      <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                      <AlertCircle className={brand === "sunset" ? "h-5 w-5 text-primary" : "h-5 w-5 text-amber-600 dark:text-amber-400"} />
                       <span className="text-sm font-medium text-foreground">Not Installed</span>
                     </>
                   )}
@@ -288,7 +288,7 @@ export default function PWAInstallGuide({
                 </div>
               </div>
               <div className="flex items-start gap-3 rounded-lg border border-border bg-card/70 p-3">
-                <Download className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <Download className={brand === "sunset" ? "mt-0.5 h-5 w-5 shrink-0 text-primary" : "mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"} />
                 <div className="min-w-0">
                   <h4 className="font-medium text-foreground">Offline Access</h4>
                   <p className="text-sm text-muted-foreground">Basic functionality works even without internet</p>

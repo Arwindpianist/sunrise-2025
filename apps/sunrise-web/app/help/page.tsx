@@ -372,10 +372,12 @@ export default function HelpPage() {
                     <Card className="border border-border bg-muted/25 py-4 shadow-none">
                       <CardHeader className="p-4 pb-2 pt-0">
                         <Badge className={cn("w-fit border-0", brandPrimaryButton)}>3</Badge>
-                        <CardTitle className="text-base text-foreground">Create an event</CardTitle>
+                        <CardTitle className="text-base text-foreground">{isSunset ? "Create a memorial notice" : "Create an event"}</CardTitle>
                       </CardHeader>
                       <CardContent className="px-4 pb-4 pt-0 text-sm text-muted-foreground">
-                        Add event details, pick who should receive it, choose a template, then send or schedule messages.
+                        {isSunset
+                          ? "Add service details, pick who should receive it, choose a memorial template, then send or schedule messages."
+                          : "Add event details, pick who should receive it, choose a template, then send or schedule messages."}
                       </CardContent>
                     </Card>
                   </div>
@@ -383,8 +385,8 @@ export default function HelpPage() {
                     <Shield className={cn("h-4 w-4", brandAccentIcon)} />
                     <AlertTitle className="text-foreground">Free plan snapshot</AlertTitle>
                     <AlertDescription className="text-muted-foreground">
-                      Includes <strong>15 trial tokens</strong>, unlimited contacts, up to <strong>5 events</strong>, and{" "}
-                        <strong>email sending</strong>. Subscribe when you need Telegram, higher event limits, token top-ups, or advanced templates.
+                      Includes <strong>15 trial tokens</strong>, unlimited contacts, up to <strong>{isSunset ? "5 memorial notices" : "5 events"}</strong>, and{" "}
+                        <strong>email sending</strong>. Subscribe when you need Telegram, higher {isSunset ? "notice" : "event"} limits, token top-ups, or advanced templates.
                     </AlertDescription>
                   </Alert>
                 </CardContent>
@@ -541,9 +543,19 @@ export default function HelpPage() {
                     <CardContent className="space-y-2 px-4 py-0 text-sm text-muted-foreground">
                       <p className="font-medium text-foreground">Scheduling habits that work</p>
                       <ul className="list-inside list-disc space-y-1 pl-0.5">
-                        <li>Send the first invitation two to four weeks ahead for weddings and ticketed events.</li>
-                        <li>Schedule one reminder a week before and a short note the day before.</li>
-                        <li>Use timezone-aware times when guests are in multiple regions.</li>
+                        {isSunset ? (
+                          <>
+                            <li>Send the service announcement as soon as arrangements are confirmed.</li>
+                            <li>Schedule one gentle reminder before the service and a short update if plans change.</li>
+                            <li>Use timezone-aware times when family are in multiple regions.</li>
+                          </>
+                        ) : (
+                          <>
+                            <li>Send the first invitation two to four weeks ahead for weddings and ticketed events.</li>
+                            <li>Schedule one reminder a week before and a short note the day before.</li>
+                            <li>Use timezone-aware times when guests are in multiple regions.</li>
+                          </>
+                        )}
                       </ul>
                     </CardContent>
                   </Card>
@@ -559,20 +571,36 @@ export default function HelpPage() {
                   <CardDescription>Keep every touchpoint on-brand while moving quickly.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">
-                  {[
-                    {
-                      title: "Formal",
-                      body: "Weddings, galas, and ceremonies: clear hierarchy, generous spacing, legible type on mobile.",
-                    },
-                    {
-                      title: "Casual",
-                      body: "Birthdays and parties: warm tone, bold hero image, single-column body for small screens.",
-                    },
-                    {
-                      title: "Business",
-                      body: "Meetings and offsites: concise bullets, agenda blocks, and calendar-friendly summaries.",
-                    },
-                  ].map((t) => (
+                  {(isSunset
+                    ? [
+                        {
+                          title: "Service",
+                          body: "Memorial services and ceremonies: clear hierarchy, generous spacing, legible type on mobile.",
+                        },
+                        {
+                          title: "Condolence",
+                          body: "Sympathy notes: quiet tone, short paragraphs, single-column body for small screens.",
+                        },
+                        {
+                          title: "Gathering",
+                          body: "Private family gatherings: concise details, directions, and calendar-friendly summaries.",
+                        },
+                      ]
+                    : [
+                        {
+                          title: "Formal",
+                          body: "Weddings, galas, and ceremonies: clear hierarchy, generous spacing, legible type on mobile.",
+                        },
+                        {
+                          title: "Casual",
+                          body: "Birthdays and parties: warm tone, bold hero image, single-column body for small screens.",
+                        },
+                        {
+                          title: "Business",
+                          body: "Meetings and offsites: concise bullets, agenda blocks, and calendar-friendly summaries.",
+                        },
+                      ]
+                  ).map((t) => (
                     <Card key={t.title} className="border border-border py-4 shadow-none">
                       <CardHeader className="p-4 pb-2 pt-0">
                         <CardTitle className="text-base text-foreground">{t.title}</CardTitle>

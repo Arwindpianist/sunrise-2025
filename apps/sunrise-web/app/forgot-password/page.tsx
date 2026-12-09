@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sunrise, Mail, ArrowLeft } from "lucide-react"
+import { Sunrise, Sunset, Mail, ArrowLeft } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useBrand } from "@repo/ui/brand-provider"
 
@@ -99,7 +99,11 @@ export default function ForgotPasswordPage() {
         <div className="hidden lg:block space-y-8">
           <div className="text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start space-x-2 mb-6">
-              <Sunrise className={isSunset ? "h-10 w-10 text-primary" : "h-10 w-10 text-orange-500"} />
+              {isSunset ? (
+                <Sunset className="h-10 w-10 text-primary" />
+              ) : (
+                <Sunrise className="h-10 w-10 text-orange-500" />
+              )}
               <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>

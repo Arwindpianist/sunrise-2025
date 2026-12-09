@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { canPurchaseTokens, getTokenLimitInfo, shouldWarnAboutTokenLimit } from '@/lib/token-limits'
 import { sendTokenLimitWarning } from '@/lib/zoho-email'
 import { SUBSCRIPTION_FEATURES } from '@/lib/subscription'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
 
 export async function POST(request: Request) {
   try {
@@ -105,7 +106,8 @@ export async function POST(request: Request) {
             user.full_name || 'User',
             currentTier,
             newBalance,
-            limit
+            limit,
+            await resolveEffectiveBrandId('sunrise')
           )
           console.log(`Token limit warning email sent to ${user.email}`)
         }

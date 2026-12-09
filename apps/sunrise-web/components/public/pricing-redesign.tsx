@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Check, Coins, Info, Sunrise, ShieldCheck, Sparkles } from "lucide-react"
+import { Check, Coins, Info, Sunrise, Sunset, ShieldCheck, Sparkles } from "lucide-react"
 import { BULK_PROGRAMS, BULK_OVERAGE_TIERS, estimateBulkMonthlySpend } from "@/lib/pricing"
 import { useBrand } from "@repo/ui/brand-provider"
 
@@ -58,6 +58,22 @@ export default function PricingRedesign({
 }: Props) {
   const brand = useBrand()
   const isSunset = brand === "sunset"
+
+  const sunsetPlanDescriptions: Record<string, string> = {
+    Basic: "For individuals and families coordinating remembrance",
+    Pro: "For funeral coordinators and growing teams",
+    Enterprise: "For agencies and high-throughput memorial communication",
+  }
+  const sunsetPackDescriptions: Record<string, string> = {
+    "Starter Pack": "Great for smaller monthly memorial updates",
+    "Growth Pack": "Best for steady weekly sending",
+    "Scale Pack": "For frequent memorial coordination",
+    "Agency Pack": "High-volume sending for teams",
+  }
+  const brandFeature = (feature: string) =>
+    isSunset
+      ? feature.replace(/active events/g, "active memorial notices").replace(/Unlimited events/g, "Unlimited notices")
+      : feature
   const [calculatorTier, setCalculatorTier] = useState("pro")
   const [emailVolume, setEmailVolume] = useState(500)
   const [whatsappUtilityVolume, setWhatsappUtilityVolume] = useState(100)
@@ -103,7 +119,11 @@ export default function PricingRedesign({
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <div className="text-center">
           <div className="mb-2 flex items-center justify-center gap-2">
-            <Sunrise className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+            {isSunset ? (
+              <Sunset className="h-5 w-5 text-primary" />
+            ) : (
+              <Sunrise className="h-5 w-5 text-orange-500" />
+            )}
             <p className={isSunset ? "sunset-wordmark bg-clip-text text-sm font-semibold tracking-wide text-transparent" : "text-sm font-semibold tracking-wide text-orange-700"}>
               {isSunset ? "Sunset-2025" : "Sunrise-2025"}
             </p>
@@ -124,7 +144,11 @@ export default function PricingRedesign({
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           {[
             { icon: ShieldCheck, text: "Transparent token value by plan", color: "text-green-600" },
-            { icon: Sparkles, text: "Built for celebrations and campaigns", color: "text-orange-500" },
+            {
+              icon: Sparkles,
+              text: isSunset ? "Built for memorials and remembrance" : "Built for celebrations and campaigns",
+              color: "text-orange-500",
+            },
             { icon: Coins, text: "Scale usage without surprise billing", color: "text-orange-600" },
           ].map((item) => (
             <div
@@ -268,7 +292,7 @@ export default function PricingRedesign({
                         <Icon className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
                         {plan.name}
                       </h3>
-                      <p className={isSunset ? "mt-1 text-sm text-muted-foreground" : "mt-1 text-sm text-muted-foreground"}>{plan.description}</p>
+                      <p className={isSunset ? "mt-1 text-sm text-muted-foreground" : "mt-1 text-sm text-muted-foreground"}>{isSunset ? (sunsetPlanDescriptions[plan.name] ?? plan.description) : plan.description}</p>
                     </div>
                     <div className="mt-4 space-y-4">
                       <div>
@@ -291,7 +315,7 @@ export default function PricingRedesign({
                         {plan.features.map((feature) => (
                           <li key={feature} className={isSunset ? "flex items-start gap-2 text-sm text-muted-foreground" : "flex items-start gap-2 text-sm text-foreground"}>
                             <Check className={isSunset ? "mt-0.5 h-4 w-4 text-primary" : "mt-0.5 h-4 w-4 text-green-500"} />
-                            {feature}
+                            {brandFeature(feature)}
                           </li>
                         ))}
                       </ul>
@@ -321,7 +345,7 @@ export default function PricingRedesign({
                   <div className="space-y-3">
                     <p className={isSunset ? "text-sm text-muted-foreground" : "text-sm text-muted-foreground"}>{pack.name}</p>
                     <p className={isSunset ? "text-3xl font-bold text-primary" : "text-3xl font-bold text-orange-600"}>{pack.tokens}</p>
-                    <p className={isSunset ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>{pack.description}</p>
+                    <p className={isSunset ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>{isSunset ? (sunsetPackDescriptions[pack.name] ?? pack.description) : pack.description}</p>
                     <Button className="w-full" onClick={onBuyTokens}>
                       Buy Tokens
                     </Button>

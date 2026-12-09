@@ -9,6 +9,12 @@ export {
   type BrandThemeTokens,
 } from "./brand-registry"
 export {
+  getBrandOrigin,
+  getPeerBrandId,
+  getPeerBrandOrigin,
+  isAllowedBrandOrigin,
+} from "./brand-peer"
+export {
   getSubscriptionSecurityHosts,
   refererMatchesAllowedHosts,
 } from "./subscription-security"

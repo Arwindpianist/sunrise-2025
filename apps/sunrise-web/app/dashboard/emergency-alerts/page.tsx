@@ -174,13 +174,13 @@ export default function EmergencyAlertsPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
-        return <Badge variant="destructive" className="bg-red-100 text-red-800">Active</Badge>
+        return <Badge variant="destructive" className="bg-red-500/15 text-red-600">Active</Badge>
       case 'acknowledged':
-        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">Acknowledged</Badge>
+        return <Badge variant="secondary" className="bg-amber-500/15 text-amber-600">Acknowledged</Badge>
       case 'resolved':
-        return <Badge variant="default" className="bg-green-100 text-green-800">Resolved</Badge>
+        return <Badge variant="default" className="bg-emerald-500/15 text-emerald-600">Resolved</Badge>
       case 'cancelled':
-        return <Badge variant="outline" className="bg-gray-100 text-gray-800">Cancelled</Badge>
+        return <Badge variant="outline" className="bg-muted text-foreground">Cancelled</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
     }
@@ -189,13 +189,13 @@ export default function EmergencyAlertsPage() {
   const getNotificationStatusBadge = (status: string) => {
     switch (status) {
       case 'sent':
-        return <Badge variant="default" className="bg-green-100 text-green-800">Sent</Badge>
+        return <Badge variant="default" className="bg-emerald-500/15 text-emerald-600">Sent</Badge>
       case 'delivered':
-        return <Badge variant="default" className="bg-blue-100 text-blue-800">Delivered</Badge>
+        return <Badge variant="default" className="bg-sky-500/15 text-sky-600">Delivered</Badge>
       case 'failed':
-        return <Badge variant="destructive" className="bg-red-100 text-red-800">Failed</Badge>
+        return <Badge variant="destructive" className="bg-red-500/15 text-red-600">Failed</Badge>
       case 'pending':
-        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">Pending</Badge>
+        return <Badge variant="secondary" className="bg-amber-500/15 text-amber-600">Pending</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
     }
@@ -241,8 +241,8 @@ export default function EmergencyAlertsPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Emergency Alerts</h1>
-        <p className="text-gray-600">Monitor and manage emergency SOS alerts and notifications</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Emergency Alerts</h1>
+        <p className="text-muted-foreground">Monitor and manage emergency SOS alerts and notifications</p>
       </div>
 
       {/* Filters */}
@@ -258,7 +258,7 @@ export default function EmergencyAlertsPage() {
             <div>
               <Label htmlFor="search">Search</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="search"
                   placeholder="Search by name or email..."
@@ -349,9 +349,9 @@ export default function EmergencyAlertsPage() {
                         <div className="font-medium">
                           {alert.user.user_metadata?.full_name || 'Unknown User'}
                         </div>
-                        <div className="text-sm text-gray-500">{alert.user.email}</div>
+                        <div className="text-sm text-muted-foreground">{alert.user.email}</div>
                         {alert.user.user_metadata?.phone && (
-                          <div className="text-sm text-gray-500 flex items-center gap-1">
+                          <div className="text-sm text-muted-foreground flex items-center gap-1">
                             <Phone className="h-3 w-3" />
                             {alert.user.user_metadata.phone}
                           </div>
@@ -361,7 +361,7 @@ export default function EmergencyAlertsPage() {
                     <TableCell>
                       <div className="max-w-xs">
                         <div className="flex items-center gap-1 text-sm">
-                          <MapPin className="h-3 w-3 text-gray-400" />
+                          <MapPin className="h-3 w-3 text-muted-foreground" />
                           <span className="truncate">
                             {alert.location_address || 'Location not available'}
                           </span>
@@ -381,11 +381,11 @@ export default function EmergencyAlertsPage() {
                     <TableCell>
                       <div className="text-sm">
                         <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-gray-400" />
+                          <Clock className="h-3 w-3 text-muted-foreground" />
                           {new Date(alert.triggered_at).toLocaleString()}
                         </div>
                         {alert.resolved_at && (
-                          <div className="text-xs text-gray-500 mt-1">
+                          <div className="text-xs text-muted-foreground mt-1">
                             Resolved: {new Date(alert.resolved_at).toLocaleString()}
                           </div>
                         )}
@@ -401,9 +401,9 @@ export default function EmergencyAlertsPage() {
                             <span className="font-medium">
                               {notification.emergency_contact.contact.first_name} {notification.emergency_contact.contact.last_name}
                             </span>
-                            <span className="text-gray-400">•</span>
+                            <span className="text-muted-foreground">•</span>
                             <span className="capitalize">{notification.notification_type}</span>
-                            <span className="text-gray-400">•</span>
+                            <span className="text-muted-foreground">•</span>
                             {getNotificationStatusBadge(notification.status)}
                           </div>
                         ))}

@@ -10,8 +10,11 @@ import { useSupabase } from "@/components/providers/supabase-provider"
 import { useUserProfile } from "@/components/providers/user-profile-provider"
 import { Settings, User, Bell, Shield, Palette } from "lucide-react"
 import NotificationPermission from "@/components/notification-permission"
+import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
+import { useBrand } from "@repo/ui/brand-provider"
 
 export default function SettingsPage() {
+  const isSunset = useBrand() === "sunset"
   const { user, supabase } = useSupabase()
   const { refreshProfile } = useUserProfile()
   const [fullName, setFullName] = useState("")
@@ -73,7 +76,7 @@ export default function SettingsPage() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
         </div>
       </div>
     )
@@ -135,8 +138,11 @@ export default function SettingsPage() {
               Notifications
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <NotificationPermission />
+          <CardContent className="space-y-6">
+            <CheckInReminderToggle />
+            <div className="border-t border-border pt-6">
+              <NotificationPermission />
+            </div>
           </CardContent>
         </Card>
 
@@ -149,7 +155,7 @@ export default function SettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-muted-foreground">
               <p>• Your data is encrypted and secure</p>
               <p>• We never share your personal information</p>
               <p>• You can delete your account at any time</p>
@@ -172,8 +178,12 @@ export default function SettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="text-sm text-gray-600">
-              <p>Theme settings and customization options will be available soon.</p>
+            <div className="text-sm text-muted-foreground">
+              <p>
+                {isSunset
+                  ? "Sunset uses a calm dark theme designed for memorial work. Further theme customisation options will be available soon."
+                  : "Theme settings and customization options will be available soon."}
+              </p>
             </div>
             <Button variant="outline" className="w-full" disabled>
               Customize Theme

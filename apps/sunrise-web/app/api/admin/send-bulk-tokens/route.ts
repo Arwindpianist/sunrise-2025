@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
 import { sendComplimentaryTokens } from "@/lib/zoho-email"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 export const dynamic = "force-dynamic"
 
@@ -178,7 +179,8 @@ export async function POST(request: Request) {
               userName,
               tokens,
               newBalance,
-              message || ''
+              message || '',
+              await resolveEffectiveBrandId('sunrise')
             )
             
             if (emailSent) {

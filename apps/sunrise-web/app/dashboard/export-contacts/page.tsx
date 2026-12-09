@@ -12,6 +12,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert"
+import { useBrand } from "@repo/ui/brand-provider"
 
 interface Contact {
   id: string
@@ -26,6 +27,8 @@ interface Contact {
 }
 
 export default function ExportContactsPage() {
+  const isSunset = useBrand() === "sunset"
+  const productName = isSunset ? "Sunset" : "Sunrise"
   const router = useRouter()
   const { user } = useSupabase()
   const [contacts, setContacts] = useState<Contact[]>([])
@@ -183,7 +186,7 @@ export default function ExportContactsPage() {
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading contacts...</p>
+                <p className="text-muted-foreground">Loading contacts...</p>
               </div>
             </div>
           </CardContent>
@@ -223,24 +226,24 @@ export default function ExportContactsPage() {
           </Alert>
 
           {/* Contact Summary */}
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-muted/40 rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Users className="h-4 w-4 text-gray-600" />
-              <span className="font-medium text-gray-700">Contact Summary</span>
+              <Users className="h-4 w-4 text-muted-foreground" />
+              <span className="font-medium text-foreground">Contact Summary</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">Total Contacts:</span>
+                <span className="text-muted-foreground">Total Contacts:</span>
                 <span className="ml-2 font-medium">{contactCount}</span>
               </div>
               <div>
-                <span className="text-gray-600">With Email:</span>
+                <span className="text-muted-foreground">With Email:</span>
                 <span className="ml-2 font-medium">
                   {contacts.filter(c => c.email).length}
                 </span>
               </div>
               <div>
-                <span className="text-gray-600">With Phone:</span>
+                <span className="text-muted-foreground">With Phone:</span>
                 <span className="ml-2 font-medium">
                   {contacts.filter(c => c.phone).length}
                 </span>
@@ -260,7 +263,7 @@ export default function ExportContactsPage() {
                     <Download className="h-4 w-4 text-primary" />
                     <h4 className="font-medium">Simple CSV Format</h4>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4">
+                  <p className="text-sm text-muted-foreground mb-4">
                     Export contacts in a simple CSV format with basic fields. 
                     Good for general use and easy to read.
                   </p>
@@ -282,9 +285,9 @@ export default function ExportContactsPage() {
                     <Download className="h-4 w-4 text-blue-500" />
                     <h4 className="font-medium">Google Contacts Format</h4>
                   </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Export contacts in Google Contacts format. 
-                    Perfect for importing into Google Contacts or other Sunrise accounts.
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Export contacts in Google Contacts format.
+                    {` Perfect for importing into Google Contacts or other ${productName} accounts.`}
                   </p>
                   <Button 
                     onClick={exportToGoogleFormat}
@@ -300,10 +303,10 @@ export default function ExportContactsPage() {
           </div>
 
           {/* Export Instructions */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h4 className="font-medium text-blue-800 mb-2">How to Import Exported Contacts</h4>
-            <div className="text-sm text-blue-700 space-y-2">
-              <p><strong>For Sunrise Import:</strong> Use the "Simple CSV Format" export and import via the contacts page.</p>
+          <div className={isSunset ? "bg-primary/10 border border-primary/35 rounded-lg p-4" : "bg-blue-50 border border-blue-200 rounded-lg p-4"}>
+            <h4 className={`font-medium mb-2 ${isSunset ? "text-foreground" : "text-sky-600"}`}>How to Import Exported Contacts</h4>
+            <div className={`text-sm space-y-2 ${isSunset ? "text-muted-foreground" : "text-blue-700"}`}>
+              <p><strong>{`For ${productName} Import:`}</strong> Use the "Simple CSV Format" export and import via the contacts page.</p>
               <p><strong>For Google Contacts:</strong> Use the "Google Contacts Format" export and import into Google Contacts.</p>
               <p><strong>For Other Accounts:</strong> The exported CSV files can be imported into most contact management systems.</p>
             </div>

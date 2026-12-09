@@ -13,6 +13,8 @@ type AppUser = {
 
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
+  // Dual-brand Option A: one deploy serves sunrise-2025.com and sunset-2025.com.
+  trustHost: true,
   session: {
     strategy: "jwt",
   },

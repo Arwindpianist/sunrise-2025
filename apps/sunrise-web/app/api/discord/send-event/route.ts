@@ -1,6 +1,8 @@
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { resolveEffectiveBrandId } from '@/lib/request-brand'
+import { recordUsage, resolveEventBrandId } from '@/lib/record-usage'
 
 export async function POST(request: Request) {
   try {
@@ -95,9 +97,12 @@ export async function POST(request: Request) {
       if (event.discord_template) {
         discordPayload = JSON.parse(event.discord_template)
       } else {
-        // Fallback to a simple message if no template
+        // Fallback to a simple message if no template (wording follows the active brand)
+        const isSunset = (await resolveEffectiveBrandId('sunrise')) === 'sunset'
         discordPayload = {
-          content: `🎉 **${event.title}**\n\n${event.description || 'You\'re invited to an event!'}\n\n📅 **Date:** ${new Date(event.event_date).toLocaleDateString()}\n📍 **Location:** ${event.location || 'TBA'}\n\nBest regards,\nSunrise Events`
+          content: isSunset
+            ? `🕊️ **${event.title}**\n\n${event.description || 'We invite you to join us in remembrance.'}\n\n📅 **Date:** ${new Date(event.event_date).toLocaleDateString()}\n📍 **Location:** ${event.location || 'TBA'}\n\nWith gratitude,\nThe Family (via Sunset)`
+            : `🎉 **${event.title}**\n\n${event.description || 'You\'re invited to an event!'}\n\n📅 **Date:** ${new Date(event.event_date).toLocaleDateString()}\n📍 **Location:** ${event.location || 'TBA'}\n\nBest regards,\nSunrise Events`
         }
       }
     } catch (error) {
@@ -160,6 +165,7 @@ export async function POST(request: Request) {
         webhook_url: user.discord_webhook_url,
         message_content: JSON.stringify(discordPayload),
         status: 'sent',
+        event_id: eventId,
         created_at: new Date().toISOString()
       })
 
@@ -185,41 +191,19 @@ export async function POST(request: Request) {
       await Promise.all(updatePromises)
     }
 
-    // Create transaction record for Discord message (1 token cost)
-    const { error: transactionError } = await supabase
-      .from('transactions')
-      .insert({
-        user_id: session.user.id,
-        type: 'usage',
-        amount: -1, // Discord costs 1 token
+    try {
+      const fallbackBrand = await resolveEffectiveBrandId('sunrise')
+      const brandId = await resolveEventBrandId(eventId, fallbackBrand)
+      await recordUsage({
+        userId: session.user.id,
+        brandId,
+        channel: 'discord',
+        messageCount: 1,
+        eventId,
         description: `Discord message for event: ${event.title}`,
-        status: 'completed',
-        created_at: new Date().toISOString()
       })
-
-    if (transactionError) {
-      console.error('Error creating Discord transaction:', transactionError)
-    }
-
-    // Update user balance (deduct 1 token for Discord)
-    const { data: currentBalance, error: balanceFetchError } = await supabase
-      .from('user_balances')
-      .select('balance')
-      .eq('user_id', session.user.id)
-      .single()
-
-    if (!balanceFetchError && currentBalance) {
-      const { error: balanceError } = await supabase
-        .from('user_balances')
-        .update({ 
-          balance: currentBalance.balance - 1,
-          updated_at: new Date().toISOString()
-        })
-        .eq('user_id', session.user.id)
-
-      if (balanceError) {
-        console.error('Error updating user balance for Discord:', balanceError)
-      }
+    } catch (usageError) {
+      console.error('Error recording Discord usage:', usageError)
     }
 
     // Update event status to sent

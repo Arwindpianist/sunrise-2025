@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { getContactIdsForEventCategory } from "@/lib/event-contact-ids"
 import { fetchEventsRowsForUser } from "@/lib/events-list-query"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 export const dynamic = "force-dynamic"
 
@@ -92,15 +93,19 @@ export async function POST(request: Request) {
       categoryName = categoryResult.rows[0]?.name || "general"
     }
 
+    const brandId = await resolveEffectiveBrandId("sunrise")
+
     const eventResult = await db.query(
       `
       insert into events (
         id, user_id, title, description, event_date, location, category,
-        email_subject, email_template, send_email, status, scheduled_send_time, created_at
+        email_subject, email_template, send_email, status, scheduled_send_time, created_at,
+        brand_id
       )
       values (
         gen_random_uuid(), $1, $2, $3, $4, $5, $6,
-        $7, $8, $9, $10, $11, now()
+        $7, $8, $9, $10, $11, now(),
+        $12
       )
       returning *
       `,
@@ -116,6 +121,7 @@ export async function POST(request: Request) {
         sendEmail !== false,
         "draft",
         sendOption === "schedule" ? scheduledSendTime || null : null,
+        brandId,
       ],
     )
 

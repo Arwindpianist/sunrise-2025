@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { sendEmail, DEFAULT_FROM_EMAIL } from "@/lib/zoho-email"
+import { recordUsage, resolveEventBrandId } from "@/lib/record-usage"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 export const dynamic = "force-dynamic"
 
@@ -48,6 +50,7 @@ export async function POST(request: Request) {
     const rows = pendingResult.rows
     console.log(`Found ${rows.length} pending event contacts for event ${eventId}`)
 
+    let sentCount = 0
     for (const row of rows) {
       try {
         const emailTemplate = String(event.email_template || "")
@@ -79,6 +82,7 @@ export async function POST(request: Request) {
           `,
           [eventId, row.contact_id],
         )
+        sentCount += 1
       } catch (error) {
         console.error("Error sending email to contact:", error)
 
@@ -96,6 +100,19 @@ export async function POST(request: Request) {
           ],
         )
       }
+    }
+
+    if (sentCount > 0) {
+      const fallbackBrand = await resolveEffectiveBrandId("sunrise")
+      const brandId = await resolveEventBrandId(eventId, fallbackBrand)
+      await recordUsage({
+        userId,
+        brandId,
+        channel: "email",
+        messageCount: sentCount,
+        eventId,
+        description: `Email send for event: ${event.title} (${sentCount})`,
+      })
     }
 
     const pendingCountResult = await db.query<{ n: string }>(

@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Calendar, Users, MessageSquare, Clock, Star, ArrowRight, BookOpen, TrendingUp, Lightbulb, Heart } from "lucide-react"
 import Link from "next/link"
+import SunsetBlog from "@/components/public/sunset-blog"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface BlogPost {
   id: string
@@ -113,7 +115,10 @@ const categories = [
   { name: "Event Ideas", count: blogPosts.filter(post => post.category === "Event Ideas").length }
 ]
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  if (brand === "sunset") return <SunsetBlog />
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50">
       {/* Hero Section */}

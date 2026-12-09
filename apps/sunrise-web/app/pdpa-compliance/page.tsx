@@ -1,26 +1,29 @@
 import Link from "next/link"
 import { Database } from "lucide-react"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-export default function PDPACompliancePage() {
+export default async function PDPACompliancePage() {
+  const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50">
+    <div className={isSunset ? "min-h-screen bg-background" : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"}>
       <div className="container mx-auto py-16 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-gray-800 mb-4">PDPA Compliance Checklist</h1>
-            <p className="text-xl text-gray-600">
+            <h1 className="text-4xl font-bold text-foreground mb-4">PDPA Compliance Checklist</h1>
+            <p className="text-xl text-muted-foreground">
               Complete overview of our Personal Data Protection Act 2010 compliance measures
             </p>
           </div>
 
           <div className="space-y-8">
             {/* Data Collection Overview */}
-            <div className="bg-white/50 backdrop-blur-sm rounded-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">Data Collection Overview</h2>
+            <div className="bg-card/70 backdrop-blur-sm rounded-lg p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6">Data Collection Overview</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">Personal Data Collected</h3>
+                  <h3 className="font-semibold text-foreground">Personal Data Collected</h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start">
                       <span className="text-green-500 mr-2">✓</span>
@@ -46,7 +49,7 @@ export default function PDPACompliancePage() {
                 </div>
                 
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">Technical Data Collected</h3>
+                  <h3 className="font-semibold text-foreground">Technical Data Collected</h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start">
                       <span className="text-green-500 mr-2">✓</span>
@@ -70,13 +73,13 @@ export default function PDPACompliancePage() {
             </div>
 
             {/* PDPA Principles Compliance */}
-            <div className="bg-white/50 backdrop-blur-sm rounded-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">PDPA Principles Compliance</h2>
+            <div className="bg-card/70 backdrop-blur-sm rounded-lg p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6">PDPA Principles Compliance</h2>
               
               <div className="space-y-6">
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">1. General Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> Explicit consent collection during registration, clear purpose disclosure
                   </p>
@@ -84,7 +87,7 @@ export default function PDPACompliancePage() {
                 
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">2. Disclosure Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> Comprehensive privacy policy, data controller information, third-party disclosures
                   </p>
@@ -92,7 +95,7 @@ export default function PDPACompliancePage() {
                 
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">3. Security Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> HTTPS encryption, password hashing, database security, access controls
                   </p>
@@ -100,7 +103,7 @@ export default function PDPACompliancePage() {
                 
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">4. Retention Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> Defined retention periods, automatic deletion policies, data lifecycle management
                   </p>
@@ -108,7 +111,7 @@ export default function PDPACompliancePage() {
                 
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">5. Data Integrity Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> Data validation, correction mechanisms, accuracy monitoring
                   </p>
@@ -116,7 +119,7 @@ export default function PDPACompliancePage() {
                 
                 <div className="border-l-4 border-green-500 pl-4">
                   <h3 className="font-semibold text-green-800">6. Access Principle</h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     <strong>Status:</strong> ✅ Compliant<br/>
                     <strong>Implementation:</strong> Data management dashboard, export functionality, deletion requests
                   </p>
@@ -125,12 +128,12 @@ export default function PDPACompliancePage() {
             </div>
 
             {/* User Rights Implementation */}
-            <div className="bg-white/50 backdrop-blur-sm rounded-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">User Rights Implementation</h2>
+            <div className="bg-card/70 backdrop-blur-sm rounded-lg p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6">User Rights Implementation</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">Data Access Rights</h3>
+                  <h3 className="font-semibold text-foreground">Data Access Rights</h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start">
                       <span className="text-green-500 mr-2">✓</span>
@@ -148,7 +151,7 @@ export default function PDPACompliancePage() {
                 </div>
                 
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">Data Control Rights</h3>
+                  <h3 className="font-semibold text-foreground">Data Control Rights</h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start">
                       <span className="text-green-500 mr-2">✓</span>
@@ -169,8 +172,8 @@ export default function PDPACompliancePage() {
 
             {/* Data Management Access */}
             <div className="bg-gradient-to-r from-orange-50 to-rose-50 border border-orange-200 rounded-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">Exercise Your Data Rights</h2>
-              <p className="text-gray-600 mb-6">
+              <h2 className="text-2xl font-bold text-foreground mb-4">Exercise Your Data Rights</h2>
+              <p className="text-muted-foreground mb-6">
                 Access your personal data, manage consent settings, export your information, or request account deletion through our comprehensive Data Management Dashboard.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -191,12 +194,12 @@ export default function PDPACompliancePage() {
             </div>
 
             {/* Contact Information */}
-            <div className="bg-white/50 backdrop-blur-sm rounded-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">Contact Information & Complaints</h2>
+            <div className="bg-card/70 backdrop-blur-sm rounded-lg p-8">
+              <h2 className="text-2xl font-bold text-foreground mb-6">Contact Information & Complaints</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">Data Controller</h3>
+                  <h3 className="font-semibold text-foreground">Data Controller</h3>
                   <div className="text-sm space-y-1">
                     <p><strong>SUNRISE SUNSET SERVICES</strong></p>
                     <p>Business Registration: 202503184225 (CT0152300-K)</p>
@@ -206,7 +209,7 @@ export default function PDPACompliancePage() {
                 </div>
                 
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-700">PDPA Authority</h3>
+                  <h3 className="font-semibold text-foreground">PDPA Authority</h3>
                   <div className="text-sm space-y-1">
                     <p><strong>Personal Data Protection Department</strong></p>
                     <p>Address: Level 6, Setia Perkasa 2, Setia Perkasa Complex, Federal Government Administrative Centre, 62502 Putrajaya</p>

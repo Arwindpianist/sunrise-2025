@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Users, Calendar, MessageSquare, Clock, Star, ArrowRight, BookOpen, Heart, Zap, TrendingUp, Award, Target, Users2, CheckCircle } from "lucide-react"
 import Link from "next/link"
+import SunsetCaseStudies from "@/components/public/sunset-case-studies"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface CaseStudy {
   id: string
@@ -184,7 +186,10 @@ const categories = [
   { name: "Charity", count: caseStudies.filter(cs => cs.category === "Charity").length }
 ]
 
-export default function CaseStudiesPage() {
+export default async function CaseStudiesPage() {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  if (brand === "sunset") return <SunsetCaseStudies />
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50">
       {/* Hero Section */}
