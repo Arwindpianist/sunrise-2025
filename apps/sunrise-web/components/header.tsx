@@ -151,7 +151,7 @@ export default function Header() {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className={ctaClass}>
+                  <Button size="sm" className={ctaClass} aria-label="Get started free">
                     <span className="hidden sm:inline">Get Started</span>
                     <span className="sm:hidden">Start</span>
                   </Button>
@@ -162,8 +162,10 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className={`lg:hidden ${isSunset ? "text-muted-foreground hover:text-foreground" : ""}`}
+              className={`lg:hidden ${isSunset ? "text-foreground hover:text-foreground" : ""}`}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMobileMenuOpen}
             >
               <Menu className="h-5 w-5" />
             </Button>

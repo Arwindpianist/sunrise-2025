@@ -59,7 +59,7 @@ export default async function ContactPage() {
         <div className={isSunset ? "sunset-hero-glow-a absolute bottom-0 left-1/3 h-64 w-64 rounded-full blur-3xl" : "absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-amber-200/25 blur-3xl"} />
       </div>
 
-      <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="relative mx-auto max-w-5xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14">
         <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>

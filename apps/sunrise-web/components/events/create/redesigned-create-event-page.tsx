@@ -44,6 +44,7 @@ export default function RedesignedCreateEventPage() {
   const [categories, setCategories] = useState<ContactCategory[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
   const [form, setForm] = useState<CreateEventForm>(defaultForm)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!user) {
@@ -84,22 +85,34 @@ export default function RedesignedCreateEventPage() {
 
   const updateForm = <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => {
     setForm((prev) => ({ ...prev, [field]: nextValue }))
+    setFieldErrors((prev) => {
+      if (!prev[field as string]) return prev
+      const next = { ...prev }
+      delete next[field as string]
+      return next
+    })
   }
 
   const validateStep = () => {
-    if (step === 0 && (!form.title || !form.eventDate)) {
-      toast({
-        title: "Missing details",
-        description: "Please provide event title and date.",
-        variant: "destructive",
-      })
-      return false
+    const nextErrors: Record<string, string> = {}
+    const titleLabel = isSunset ? "notice title" : "event title"
+    const dateLabel = isSunset ? "service date" : "event date"
+
+    if (step === 0) {
+      if (!form.title.trim()) nextErrors.title = `Please enter a ${titleLabel}.`
+      if (!form.eventDate) nextErrors.eventDate = `Please choose a ${dateLabel} and time.`
     }
 
-    if (step === 2 && (!form.emailSubject || !form.emailTemplate)) {
+    if (step === 2) {
+      if (!form.emailSubject.trim()) nextErrors.emailSubject = "Email subject is required."
+      if (!form.emailTemplate.trim()) nextErrors.emailTemplate = "Email template is required."
+    }
+
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
       toast({
-        title: "Email content is required",
-        description: "Please fill email subject and template.",
+        title: "Missing details",
+        description: Object.values(nextErrors)[0],
         variant: "destructive",
       })
       return false
@@ -139,7 +152,7 @@ export default function RedesignedCreateEventPage() {
       router.push("/dashboard/events")
     } catch (error: any) {
       toast({
-        title: "Could not create event",
+        title: isSunset ? "Could not create memorial notice" : "Could not create event",
         description: error.message || "Please try again.",
         variant: "destructive",
       })
@@ -156,7 +169,9 @@ export default function RedesignedCreateEventPage() {
           <p className="text-sm text-muted-foreground">Step {step + 1} of {steps.length}: {steps[step]}</p>
         </CardHeader>
         <CardContent className="space-y-6">
-          {step === 0 ? <EventDetailsStep value={form} onChange={updateForm} /> : null}
+          {step === 0 ? (
+            <EventDetailsStep value={form} onChange={updateForm} errors={fieldErrors} />
+          ) : null}
           {step === 1 ? (
             <AudienceStep
               categories={categories}

@@ -258,7 +258,7 @@ export default function CheckInPage() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
                         isSunset
-                          ? "border-rose-500/30 bg-rose-500/15 text-rose-800 dark:text-rose-200"
+                          ? "border-rose-400/50 bg-card text-foreground shadow-sm"
                           : "border-amber-500/35 bg-amber-500/15 text-amber-900 dark:text-amber-200",
                       )}
                     >

@@ -175,7 +175,7 @@ export default async function BlogPage() {
           <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">Stay Updated with Event Planning Tips</h2>
           <p className="text-lg sm:text-xl mb-6 sm:mb-8 opacity-90 max-w-2xl mx-auto">
             Get the latest event planning insights, tips, and strategies delivered to your inbox. 
-            Join thousands of event organizers who trust our expert advice.
+            Practical guides for organisers who want clearer invites and smoother guest communication.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
             <input

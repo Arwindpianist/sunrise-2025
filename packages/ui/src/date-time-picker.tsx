@@ -61,9 +61,13 @@ function withCurrentIncluded(options: number[], current: number) {
   return [...options, current].sort((a, b) => a - b)
 }
 
-function TimePlaceholder() {
+function TimePlaceholder({ title = "Select a date first" }: { title?: string }) {
   return (
-    <div className="flex h-10 w-[5.5rem] items-center justify-center rounded-md border border-dashed border-input bg-muted/30 text-xs text-muted-foreground">
+    <div
+      title={title}
+      aria-label={title}
+      className="flex h-10 w-[5.5rem] items-center justify-center rounded-md border border-dashed border-input bg-muted/30 text-xs text-muted-foreground"
+    >
       --
     </div>
   )
@@ -306,7 +310,7 @@ export function DateTimeLocalPicker({
               </SelectContent>
             </Select>
           ) : (
-            <TimePlaceholder />
+            <TimePlaceholder title="Select a date first" />
           )}
         </div>
         <div className="grid w-[5.5rem] shrink-0 gap-2">
@@ -329,10 +333,13 @@ export function DateTimeLocalPicker({
               </SelectContent>
             </Select>
           ) : (
-            <TimePlaceholder />
+            <TimePlaceholder title="Select a date first" />
           )}
         </div>
       </div>
+      {!selected ? (
+        <p className="text-xs text-muted-foreground">Hour and minute unlock after you pick a date.</p>
+      ) : null}
       {selected ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">{format(selected, "EEEE, MMM d, yyyy 'at' h:mm a")}</p>

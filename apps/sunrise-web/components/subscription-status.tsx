@@ -164,7 +164,7 @@ export default function SubscriptionStatus() {
             tier={subscription.tier} 
             currentBalance={userBalance} 
             totalTokensPurchased={subscription.totalTokensPurchased}
-            onUpgrade={() => handleUpgradeClick('pro', 'Unlock unlimited tokens')}
+            onUpgrade={() => handleUpgradeClick('pro', 'Unlock a higher monthly token allocation')}
           />
 
           {/* Feature Status */}
@@ -265,7 +265,7 @@ export default function SubscriptionStatus() {
                     Basic Plan
                   </Button>
                   <Button
-                    onClick={() => handleUpgradeClick('pro', 'Upgrade to Pro for advanced features and unlimited tokens')}
+                    onClick={() => handleUpgradeClick('pro', 'Upgrade to Pro for advanced features and a higher monthly token allocation')}
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                   >
                     <Zap className="h-4 w-4 mr-2" />
@@ -288,7 +288,7 @@ export default function SubscriptionStatus() {
           {subscription.tier === 'basic' && (
             <div className="pt-4 border-t">
               <Button
-                onClick={() => handleUpgradeClick('pro', 'Upgrade to Pro for advanced features and unlimited tokens')}
+                onClick={() => handleUpgradeClick('pro', 'Upgrade to Pro for advanced features and a higher monthly token allocation')}
                 className={`w-full ${tierCtaClass[subscription.tier]}`}
               >
                 <ExternalLink className="h-4 w-4 mr-2" />

@@ -21,6 +21,7 @@ function LoginForm() {
   const { data: session, status } = useSession()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [emailError, setEmailError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE === "true"
 
@@ -62,9 +63,32 @@ function LoginForm() {
     e.preventDefault()
     setIsLoading(true)
 
+    const trimmedEmail = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      const message = "Enter a valid email address (for example, you@example.com)."
+      setEmailError(message)
+      toast({
+        title: "Invalid email",
+        description: message,
+        variant: "destructive",
+      })
+      setIsLoading(false)
+      return
+    }
+    setEmailError("")
+    if (!password) {
+      toast({
+        title: "Password required",
+        description: "Please enter your password.",
+        variant: "destructive",
+      })
+      setIsLoading(false)
+      return
+    }
+
     try {
       const result = await signIn("credentials", {
-        email,
+        email: trimmedEmail,
         password,
         redirect: false,
       })
@@ -158,7 +182,7 @@ function LoginForm() {
             )}
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -166,9 +190,19 @@ function LoginForm() {
                   type="email"
                   placeholder="your@email.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (emailError) setEmailError("")
+                  }}
                   required
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
+                {emailError ? (
+                  <p id="email-error" className="text-sm text-destructive" role="alert">
+                    {emailError}
+                  </p>
+                ) : null}
               </div>
 
               <PasswordInput

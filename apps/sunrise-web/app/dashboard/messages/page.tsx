@@ -169,7 +169,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per email
-        cost: 0.05
+        cost: 0.14
       }))
 
       // Process telegram logs into messages - each log entry represents one recipient
@@ -182,7 +182,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per telegram message
-        cost: 0.05
+        cost: 0.14
       }))
 
       // Process discord logs - webhook messages (not per contact)
@@ -195,7 +195,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.05
+        cost: 0.14
       }))
 
       // Process slack logs - webhook messages (not per contact)
@@ -208,7 +208,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.05
+        cost: 0.14
       }))
 
       // Combine all messages and sort by sent_at
@@ -341,14 +341,11 @@ export default function MessagesPage() {
   }
 
   const calculateStats = (messages: Message[]) => {
-    // Calculate savings based on subscription tier
-    const calculateSavings = (tokens: number) => {
-      // Assuming user has a subscription (Pro tier for 20% savings)
-      // Standard price: RM0.50 per token, Pro price: RM0.40 per token
-      const standardCost = tokens * 0.50
-      const discountedCost = tokens * 0.40
-      return standardCost - discountedCost
-    }
+    // Savings vs list price (RM0.20) at current effective rate (RM0.14).
+    const TOKEN_LIST_PRICE = 0.2
+    const TOKEN_EFFECTIVE_PRICE = 0.14
+    const calculateSavings = (tokens: number) =>
+      Math.max(0, tokens * (TOKEN_LIST_PRICE - TOKEN_EFFECTIVE_PRICE))
 
     const stats: MessageStats = {
       totalMessages: messages.length,

@@ -84,7 +84,7 @@ export function TokenLimitWarning({ tier, currentBalance, totalTokensPurchased =
           <Alert variant={getAlertVariant()}>
             <AlertDescription className="flex items-center justify-between">
               <span>
-                <strong>Recommended:</strong> Upgrade to {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} for {limitInfo.recommendedUpgrade === 'pro' ? 'unlimited' : 'more'} tokens
+                <strong>Recommended:</strong> Upgrade to {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} for {limitInfo.recommendedUpgrade === 'pro' ? 'a higher monthly allocation' : 'more'} tokens
               </span>
               {onUpgrade && (
                 <Button 
@@ -103,7 +103,7 @@ export function TokenLimitWarning({ tier, currentBalance, totalTokensPurchased =
           <p><strong>Current Plan:</strong> {tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : 'Unknown'}</p>
           <p><strong>Token Limit:</strong> {limitInfo.currentLimit} tokens</p>
           {limitInfo.recommendedUpgrade && (
-            <p><strong>Recommended:</strong> {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} ({limitInfo.recommendedUpgrade === 'pro' ? 'unlimited' : 'more'} tokens)</p>
+            <p><strong>Recommended:</strong> {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} ({limitInfo.recommendedUpgrade === 'pro' ? 'higher monthly allocation' : 'more'} tokens)</p>
           )}
         </div>
       </CardContent>
@@ -127,7 +127,10 @@ export function TokenLimitInfo({ tier, currentBalance, totalTokensPurchased = 0 
         <CardContent className="pt-6">
           <div className="flex items-center gap-2 text-sm text-green-600">
             <Zap className="h-4 w-4" />
-            <span>Unlimited tokens available</span>
+            <span>
+              High monthly allocation ({currentBalance.toLocaleString()} tokens in wallet). Messaging still
+              uses wallet tokens at your plan&apos;s channel rates.
+            </span>
           </div>
         </CardContent>
       </Card>
@@ -167,7 +170,7 @@ export function TokenLimitInfo({ tier, currentBalance, totalTokensPurchased = 0 
 
         {limitInfo.recommendedUpgrade && (
           <div className="text-xs text-muted-foreground">
-            <p>💡 Consider upgrading to {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} for {limitInfo.recommendedUpgrade === 'pro' ? 'unlimited' : 'more'} tokens</p>
+            <p>Consider upgrading to {limitInfo.recommendedUpgrade.charAt(0).toUpperCase() + limitInfo.recommendedUpgrade.slice(1)} for {limitInfo.recommendedUpgrade === 'pro' ? 'a higher monthly allocation' : 'more'} tokens</p>
           </div>
         )}
       </CardContent>

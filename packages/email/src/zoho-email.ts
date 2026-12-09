@@ -175,6 +175,23 @@ function brandShell(
       </div>`
 }
 
+/** Brand wrapper for bulk invitation HTML (logo header, footer, preferences link). */
+export function wrapInvitationEmailHtml(
+  brand: EmailBrandId,
+  opts: { eventTitle: string; bodyHtml: string },
+): string {
+  const meta = getEmailBrand(brand)
+  const site = brandSiteUrl(brand)
+  const safeTitle = escapeEmailHtml(opts.eventTitle)
+  const preferences = `${site}/dashboard/settings`
+  return brandShell(brand, {
+    title: brand === "sunset" ? "Memorial notice" : "You're invited",
+    subtitle: safeTitle,
+    bodyHtml: opts.bodyHtml,
+    reason: `You're receiving this because someone shared “${safeTitle}” via ${meta.name}. <a href="${preferences}" style="color: ${meta.accent};">Manage notification preferences</a>`,
+  })
+}
+
 function summaryBox(
   title: string,
   rows: Array<{ label: string; value: string }>,

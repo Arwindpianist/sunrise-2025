@@ -160,6 +160,40 @@ export default async function RootLayout({
         
         {/* Permissions Policy for PWA features */}
         <meta httpEquiv="Permissions-Policy" content="geolocation=(self), camera=(), microphone=()" />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "Sunrise Sunset Services",
+                  url: reg.siteOriginDefault,
+                  email: reg.supportEmail,
+                  brand: {
+                    "@type": "Brand",
+                    name: reg.displayName,
+                  },
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  name: reg.displayName,
+                  applicationCategory: "BusinessApplication",
+                  operatingSystem: "Web",
+                  url: reg.siteOriginDefault,
+                  description: reg.seoTagline,
+                  offers: {
+                    "@type": "Offer",
+                    price: "0",
+                    priceCurrency: "MYR",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
       </head>
       <body className={inter.className}>
         <BrandProvider brand={brand}>

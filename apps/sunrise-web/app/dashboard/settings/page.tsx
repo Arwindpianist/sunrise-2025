@@ -15,44 +15,52 @@ import { useBrand } from "@repo/ui/brand-provider"
 
 export default function SettingsPage() {
   const isSunset = useBrand() === "sunset"
-  const { user, supabase } = useSupabase()
-  const { refreshProfile } = useUserProfile()
+  const { user } = useSupabase()
+  const { profile, refreshProfile } = useUserProfile()
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    if (user) {
-      loadUserProfile()
-    }
-  }, [user])
-
-  const loadUserProfile = async () => {
-    try {
-      if (user?.user_metadata?.full_name) {
-        setFullName(user.user_metadata.full_name)
-      }
-      if (user?.email) {
-        setEmail(user.email)
-      }
-    } catch (error) {
-      console.error("Error loading user profile:", error)
-    } finally {
+    if (!user) return
+    setEmail(user.email || "")
+    if (profile?.full_name) {
+      setFullName(profile.full_name)
       setIsLoading(false)
+      return
     }
-  }
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch("/api/user/profile", { credentials: "include" })
+        if (res.ok) {
+          const data = (await res.json()) as { full_name: string | null }
+          if (!cancelled) setFullName(data.full_name || "")
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error)
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [user, profile?.full_name])
 
   const handleSaveProfile = async () => {
     try {
       setIsSaving(true)
-      
-      const { error } = await supabase.auth.updateUser({
-        data: { full_name: fullName }
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: fullName }),
       })
-
-      if (error) {
-        throw error
+      const data = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update profile.")
       }
 
       toast({

@@ -528,11 +528,11 @@ export default function AdminDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="enquiries" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="enquiries">User Enquiries</TabsTrigger>
-            <TabsTrigger value="activity">Recent Activity</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
+          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
+            <TabsTrigger value="enquiries" className="shrink-0">User Enquiries</TabsTrigger>
+            <TabsTrigger value="activity" className="shrink-0">Recent Activity</TabsTrigger>
+            <TabsTrigger value="analytics" className="shrink-0">Analytics</TabsTrigger>
+            <TabsTrigger value="subscriptions" className="shrink-0">Subscriptions</TabsTrigger>
           </TabsList>
 
                     <TabsContent value="enquiries" className="space-y-4">

@@ -55,9 +55,18 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
 
   const fetchEvent = async () => {
     try {
+      if (!id || id === "new" || id === "create") {
+        router.replace("/dashboard/events/create")
+        return
+      }
+
       const res = await fetch(`/api/events/${id}`, { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
+        return
+      }
+      if (res.status === 404) {
+        router.replace("/dashboard/events")
         return
       }
       if (!res.ok) {

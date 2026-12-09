@@ -253,7 +253,7 @@ export default function HomeRedesign() {
 
         <section className="rounded-3xl border border-orange-100 bg-white/80 p-6 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Explore by use case</h3>
+            <h2 className="text-xl font-semibold text-foreground">Explore by use case</h2>
             <div className="inline-flex rounded-full border border-orange-200 bg-orange-50 p-1 text-sm">
               {[
                 { key: "weddings", label: "Weddings" },
@@ -280,7 +280,7 @@ export default function HomeRedesign() {
             key={activeUseCase}
             className="mt-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-400 motion-safe:ease-out"
           >
-            <h4 className="text-lg font-semibold text-foreground">{useCaseContent.title}</h4>
+            <h3 className="text-lg font-semibold text-foreground">{useCaseContent.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-foreground sm:text-base">{useCaseContent.description}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {useCaseContent.bullets.map((bullet) => (
@@ -297,7 +297,7 @@ export default function HomeRedesign() {
 
         <section className="rounded-3xl border border-rose-100 bg-white/90 p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Interactive send estimator</h3>
+            <h2 className="text-xl font-semibold text-foreground">Interactive send estimator</h2>
             <p className="text-sm text-muted-foreground">Preview cost behavior as your invite volume grows.</p>
           </div>
 
@@ -385,7 +385,7 @@ export default function HomeRedesign() {
         </section>
 
         <div className="rounded-3xl border border-rose-100 bg-white/80 p-6 shadow-sm backdrop-blur">
-          <h3 className="text-xl font-semibold text-foreground">Why people choose Sunrise</h3>
+          <h2 className="text-xl font-semibold text-foreground">Why people choose Sunrise</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
               "\"Our invitations finally look consistent and professional.\"",

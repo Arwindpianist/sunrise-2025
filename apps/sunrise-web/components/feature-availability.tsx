@@ -169,7 +169,7 @@ export default function FeatureAvailability({
       {showPromoBanner ? (
         <div className="mb-4 flex items-center gap-3 rounded-lg bg-emerald-600 p-4 text-white dark:bg-emerald-600">
           <Zap className="h-5 w-5" />
-          <span className="font-semibold">Unlimited tokens available</span>
+          <span className="font-semibold">High monthly token allocation</span>
         </div>
       ) : null}
 

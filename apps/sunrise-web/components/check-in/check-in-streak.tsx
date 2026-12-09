@@ -32,7 +32,7 @@ export function CheckInStreak({
         )}
         aria-hidden
       />
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible sm:pb-0">
+      <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:grid sm:grid-cols-7 sm:overflow-visible sm:pb-0 sm:[mask-image:none]">
         {rewardSchedule.map((reward, index) => {
           const day = index + 1
           const completed = checkedInToday
@@ -45,7 +45,7 @@ export function CheckInStreak({
             <div
               key={day}
               className={cn(
-                "relative flex min-w-[4.25rem] flex-1 flex-col items-center rounded-2xl border px-2 py-3 text-center transition-all duration-200 sm:min-w-0",
+                "relative flex min-w-[4.25rem] flex-1 snap-start flex-col items-center rounded-2xl border px-2 py-3 text-center transition-all duration-200 sm:min-w-0",
                 completed &&
                   (isSunset
                     ? "border-rose-500/35 bg-gradient-to-b from-rose-500/20 to-indigo-500/10 shadow-sm"
@@ -73,7 +73,7 @@ export function CheckInStreak({
               ) : null}
 
               <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                D{day}
+                Day {day}
               </span>
 
               <div
@@ -112,7 +112,7 @@ export function CheckInStreak({
                   isMilestone && !completed && "text-amber-700 dark:text-amber-300",
                 )}
               >
-                +{reward}
+                {completed ? "Done" : `+${reward}`}
               </span>
 
               {isMilestone ? (
@@ -124,6 +124,7 @@ export function CheckInStreak({
           )
         })}
       </div>
+      <p className="mt-1 text-center text-[10px] text-muted-foreground sm:hidden">Swipe to see all 7 days</p>
     </div>
   )
 }

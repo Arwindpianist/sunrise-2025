@@ -207,8 +207,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>Email messages</Label>
+                <Label htmlFor="calc-email" className="text-sm font-medium text-foreground">Email messages</Label>
                 <Input
+                  id="calc-email"
                   type="number"
                   min={0}
                   value={emailVolume}
@@ -218,8 +219,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>WhatsApp utility messages</Label>
+                <Label htmlFor="calc-wa-utility" className="text-sm font-medium text-foreground">WhatsApp utility messages</Label>
                 <Input
+                  id="calc-wa-utility"
                   type="number"
                   min={0}
                   value={whatsappUtilityVolume}
@@ -229,8 +231,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>WhatsApp marketing messages</Label>
+                <Label htmlFor="calc-wa-marketing" className="text-sm font-medium text-foreground">WhatsApp marketing messages</Label>
                 <Input
+                  id="calc-wa-marketing"
                   type="number"
                   min={0}
                   value={whatsappMarketingVolume}

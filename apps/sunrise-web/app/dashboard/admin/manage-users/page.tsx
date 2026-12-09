@@ -531,10 +531,10 @@ export default function ManageUsersPage() {
       </div>
 
       <Tabs defaultValue="user-management" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="user-management">User Management</TabsTrigger>
-          <TabsTrigger value="bulk-operations">Bulk Operations</TabsTrigger>
-          <TabsTrigger value="test-notifications">Test Notifications</TabsTrigger>
+        <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
+          <TabsTrigger value="user-management" className="shrink-0">User Management</TabsTrigger>
+          <TabsTrigger value="bulk-operations" className="shrink-0">Bulk Operations</TabsTrigger>
+          <TabsTrigger value="test-notifications" className="shrink-0">Test Notifications</TabsTrigger>
         </TabsList>
 
         <TabsContent value="user-management" className="space-y-6">

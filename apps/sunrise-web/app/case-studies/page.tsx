@@ -344,7 +344,7 @@ export default async function CaseStudiesPage() {
             Ready to Create Your Success Story?
           </h2>
           <p className="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8">
-            Join thousands of users who have transformed their event planning experience with Sunrise-2025.
+            See how organisers use Sunrise-2025 to coordinate invites, reminders, and guest updates.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/register">

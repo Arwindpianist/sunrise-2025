@@ -117,7 +117,8 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="text-muted-foreground hover:text-foreground"
+                className="text-foreground hover:text-foreground"
+                aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
               </Button>
@@ -239,7 +240,8 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               variant="ghost" 
               size="icon" 
               onClick={onClose}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-foreground hover:text-foreground"
+              aria-label="Close menu"
             >
               <X className="h-5 w-5" />
             </Button>

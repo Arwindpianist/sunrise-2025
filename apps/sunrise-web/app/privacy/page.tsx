@@ -27,7 +27,7 @@ export default async function PrivacyPage() {
           <div className={meta}>
             <strong>Effective Date:</strong> July 19, 2025
             <br />
-            <strong>Last Updated:</strong> January 2025
+            <strong>Last Updated:</strong> December 10, 2026
           </div>
           
           <p className={body}>

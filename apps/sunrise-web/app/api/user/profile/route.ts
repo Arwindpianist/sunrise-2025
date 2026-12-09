@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
-import { unstable_cache } from "next/cache"
+import { revalidateTag, unstable_cache } from "next/cache"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 
@@ -33,6 +33,33 @@ export async function GET() {
     })
   } catch (error) {
     console.error("Error fetching user profile:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const body = (await request.json()) as { full_name?: string }
+    const fullName = typeof body.full_name === "string" ? body.full_name.trim() : ""
+    if (!fullName || fullName.length > 120) {
+      return NextResponse.json({ error: "Full name is required (max 120 characters)." }, { status: 400 })
+    }
+
+    const userId = session.user.id
+    await db.query(`update users set full_name = $2, updated_at = now() where id = $1`, [
+      userId,
+      fullName,
+    ])
+    revalidateTag(`user-profile-${userId}`)
+
+    return NextResponse.json({ full_name: fullName })
+  } catch (error) {
+    console.error("Error updating user profile:", error)
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
