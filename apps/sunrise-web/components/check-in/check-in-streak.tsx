@@ -1,5 +1,7 @@
 "use client"
 
+import { Check, Crown, Sparkles } from "lucide-react"
+import { useBrand } from "@repo/ui/brand-provider"
 import { cn } from "@/lib/utils"
 import { CHECK_IN_REWARDS } from "@/lib/check-in"
 
@@ -17,38 +19,111 @@ export function CheckInStreak({
   nextStreakDay,
   rewardSchedule = CHECK_IN_REWARDS,
 }: CheckInStreakProps) {
+  const isSunset = useBrand() === "sunset"
+
   return (
-    <div className="grid grid-cols-7 gap-2">
-      {rewardSchedule.map((reward, index) => {
-        const day = index + 1
-        const completed = checkedInToday
-          ? day <= currentStreakDay
-          : day < nextStreakDay
-        const isNext = !checkedInToday && day === nextStreakDay
-        return (
-          <div
-            key={day}
-            className={cn(
-              "flex flex-col items-center rounded-xl border px-1 py-3 text-center transition-colors",
-              completed && "border-primary/40 bg-primary/10",
-              isNext && "border-primary bg-primary/15 shadow-sm",
-              !completed && !isNext && "border-border/80 bg-card",
-            )}
-          >
-            <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              D{day}
-            </span>
-            <span
+    <div className="relative">
+      <div
+        className={cn(
+          "pointer-events-none absolute left-[6%] right-[6%] top-[42%] hidden h-0.5 sm:block",
+          isSunset
+            ? "bg-gradient-to-r from-rose-500/25 via-orange-400/30 to-indigo-500/35"
+            : "bg-gradient-to-r from-amber-400/30 via-orange-400/35 to-amber-500/30",
+        )}
+        aria-hidden
+      />
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible sm:pb-0">
+        {rewardSchedule.map((reward, index) => {
+          const day = index + 1
+          const completed = checkedInToday
+            ? day <= currentStreakDay
+            : day < nextStreakDay
+          const isNext = !checkedInToday && day === nextStreakDay
+          const isMilestone = day === 7
+
+          return (
+            <div
+              key={day}
               className={cn(
-                "mt-1 text-sm font-semibold",
-                completed || isNext ? "text-primary" : "text-muted-foreground",
+                "relative flex min-w-[4.25rem] flex-1 flex-col items-center rounded-2xl border px-2 py-3 text-center transition-all duration-200 sm:min-w-0",
+                completed &&
+                  (isSunset
+                    ? "border-rose-500/35 bg-gradient-to-b from-rose-500/20 to-indigo-500/10 shadow-sm"
+                    : "border-amber-500/40 bg-gradient-to-b from-amber-400/25 to-orange-500/10 shadow-sm"),
+                isNext &&
+                  (isSunset
+                    ? "z-10 scale-[1.03] border-2 border-rose-500/70 bg-gradient-to-b from-rose-500/25 to-card shadow-[0_0_0_4px_rgba(244,63,94,0.12)]"
+                    : "z-10 scale-[1.03] border-2 border-amber-500 bg-gradient-to-b from-amber-400/30 to-card shadow-[0_0_0_4px_rgba(245,158,11,0.15)]"),
+                !completed &&
+                  !isNext &&
+                  (isSunset
+                    ? "border-border/70 bg-card/80"
+                    : "border-black/5 bg-white/90 dark:border-border/70 dark:bg-card/80"),
+                isMilestone && !completed && !isNext && "ring-1 ring-amber-400/40",
               )}
             >
-              +{reward}
-            </span>
-          </div>
-        )
-      })}
+              {isNext ? (
+                <span
+                  className={cn(
+                    "absolute -top-1 right-2 size-2 animate-pulse rounded-full",
+                    isSunset ? "bg-rose-500" : "bg-amber-500",
+                  )}
+                  aria-hidden
+                />
+              ) : null}
+
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                D{day}
+              </span>
+
+              <div
+                className={cn(
+                  "mt-2 flex size-8 items-center justify-center rounded-full transition-all duration-200",
+                  completed &&
+                    (isSunset
+                      ? "bg-gradient-to-br from-rose-500 to-orange-500 text-white"
+                      : "bg-gradient-to-br from-amber-500 to-orange-500 text-white"),
+                  isNext &&
+                    (isSunset
+                      ? "bg-rose-500/15 text-rose-600 dark:text-rose-300"
+                      : "bg-amber-500/20 text-amber-700 dark:text-amber-300"),
+                  !completed && !isNext && "bg-muted/60 text-muted-foreground",
+                )}
+              >
+                {completed ? (
+                  <Check className="size-4" strokeWidth={2.5} />
+                ) : isMilestone ? (
+                  <Crown className="size-4" />
+                ) : isNext ? (
+                  <Sparkles className="size-3.5" />
+                ) : (
+                  <span className="text-[11px] font-semibold tabular-nums">+{reward}</span>
+                )}
+              </div>
+
+              <span
+                className={cn(
+                  "mt-2 text-xs font-semibold tabular-nums",
+                  completed || isNext
+                    ? isSunset
+                      ? "text-rose-700 dark:text-rose-300"
+                      : "text-amber-700 dark:text-amber-300"
+                    : "text-muted-foreground",
+                  isMilestone && !completed && "text-amber-700 dark:text-amber-300",
+                )}
+              >
+                +{reward}
+              </span>
+
+              {isMilestone ? (
+                <span className="mt-1 text-[9px] font-medium uppercase tracking-wider text-amber-600/90 dark:text-amber-400/90">
+                  Peak
+                </span>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

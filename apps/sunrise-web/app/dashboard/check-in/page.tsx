@@ -1,23 +1,26 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useBrand } from "@repo/ui/brand-provider"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "@/components/ui/use-toast"
 import { CheckInStreak } from "@/components/check-in/check-in-streak"
 import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
 import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
+import { CHECK_IN_TIMEZONE } from "@/lib/check-in"
+import { cn } from "@/lib/utils"
 import {
   ArrowLeft,
   CalendarCheck,
-  CheckCircle,
+  CheckCircle2,
   Coins,
   Flame,
   Gift,
+  Loader2,
+  Sparkles,
 } from "lucide-react"
 
 type CheckInStatus = {
@@ -32,6 +35,41 @@ type CheckInStatus = {
   recent: Array<{ checkInDate: string; streakDay: number; tokensAwarded: number }>
 }
 
+function msUntilNextMytMidnight(now = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: CHECK_IN_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now)
+
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value ?? "0")
+
+  const y = get("year")
+  const m = get("month")
+  const d = get("day")
+  const h = get("hour")
+  const min = get("minute")
+  const s = get("second")
+
+  const msIntoDay = ((h * 60 + min) * 60 + s) * 1000
+  const dayMs = 24 * 60 * 60 * 1000
+  return dayMs - msIntoDay
+}
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000))
+  const h = Math.floor(totalSec / 3600)
+  const m = Math.floor((totalSec % 3600) / 60)
+  const s = totalSec % 60
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+}
+
 export default function CheckInPage() {
   const brand = useBrand()
   const isSunset = brand === "sunset"
@@ -42,9 +80,18 @@ export default function CheckInPage() {
   const [status, setStatus] = useState<CheckInStatus | null>(null)
   const [loading, setLoading] = useState(true)
   const [claiming, setClaiming] = useState(false)
+  const [burst, setBurst] = useState<{ id: number; amount: number } | null>(null)
+  const [countdownMs, setCountdownMs] = useState(0)
 
   useEffect(() => {
     setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    const tick = () => setCountdownMs(msUntilNextMytMidnight())
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
   }, [])
 
   const fetchStatus = useCallback(async () => {
@@ -80,6 +127,12 @@ export default function CheckInPage() {
     void syncCheckInReminderOnVisit(appName)
   }, [user, router, fetchStatus, appName])
 
+  const streakProgress = useMemo(() => {
+    if (!status) return 0
+    const day = status.checkedInToday ? status.currentStreakDay : Math.max(0, status.nextStreakDay - 1)
+    return Math.min(7, Math.max(0, day)) / 7
+  }, [status])
+
   const handleClaim = async () => {
     if (claiming || status?.checkedInToday) return
     setClaiming(true)
@@ -107,9 +160,12 @@ export default function CheckInPage() {
         throw new Error(data.error || "Check-in failed")
       }
       setStatus(data)
+      const awarded = Number(data.tokensAwarded) || status?.nextReward || 1
+      setBurst({ id: Date.now(), amount: awarded })
+      window.setTimeout(() => setBurst(null), 1400)
       toast({
         title: isSunset ? "Checked in" : "Nice! Checked in",
-        description: `+${data.tokensAwarded} token${data.tokensAwarded === 1 ? "" : "s"} added to your wallet.`,
+        description: `+${awarded} token${awarded === 1 ? "" : "s"} added to your wallet.`,
       })
     } catch (error) {
       console.error(error)
@@ -125,157 +181,383 @@ export default function CheckInPage() {
 
   if (!mounted || !user) return null
 
+  const claimLabel = status
+    ? `Claim +${status.nextReward} token${status.nextReward === 1 ? "" : "s"}`
+    : "Claim reward"
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
-      <div className="container mx-auto px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-6 sm:mb-8">
-          <div className="mb-4 flex items-center gap-4">
-            <Link href="/dashboard" className="w-full sm:w-auto">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full text-muted-foreground transition-colors hover:text-primary sm:w-auto"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Dashboard
-              </Button>
-            </Link>
+    <div
+      className={cn(
+        "relative min-h-screen",
+        isSunset
+          ? "bg-[radial-gradient(ellipse_at_top,_rgba(244,63,94,0.08),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(79,70,229,0.08),_transparent_50%),var(--background)]"
+          : "bg-[radial-gradient(ellipse_at_top,_rgba(251,146,60,0.12),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(245,158,11,0.08),_transparent_50%),var(--background)]",
+      )}
+    >
+      <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-5">
+          <Link href="/dashboard" className="inline-flex">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Dashboard
+            </Button>
+          </Link>
+        </div>
+
+        {loading || !status ? (
+          <div className="flex justify-center py-20">
+            <div
+              className={cn(
+                "size-8 animate-spin rounded-full border-2 border-transparent border-t-current",
+                isSunset ? "text-rose-500" : "text-amber-500",
+              )}
+            />
           </div>
-          <Card className="border border-border/80 bg-card shadow-lg">
-            <CardContent className="pb-4 pt-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h1 className="mb-2 text-2xl font-bold text-foreground sm:text-3xl">
-                    {isSunset ? "Daily check-in" : "Daily check-in"}
+        ) : (
+          <div className="flex flex-col gap-6 sm:gap-8">
+            {/* Hero */}
+            <section
+              className={cn(
+                "relative overflow-hidden rounded-3xl border p-5 shadow-sm sm:p-7",
+                isSunset
+                  ? "border-rose-500/20 bg-gradient-to-br from-rose-500/15 via-card to-indigo-500/10"
+                  : "border-amber-500/25 bg-gradient-to-br from-amber-400/20 via-orange-50/80 to-card dark:from-amber-500/15 dark:via-card dark:to-orange-500/10",
+              )}
+            >
+              <div
+                className={cn(
+                  "pointer-events-none absolute -right-8 -top-10 size-40 rounded-full blur-3xl",
+                  isSunset ? "bg-rose-400/20" : "bg-amber-400/25",
+                )}
+                aria-hidden
+              />
+              <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+                        isSunset
+                          ? "border-rose-500/30 bg-rose-500/15 text-rose-800 dark:text-rose-200"
+                          : "border-amber-500/35 bg-amber-500/15 text-amber-900 dark:text-amber-200",
+                      )}
+                    >
+                      <Flame className="size-3.5" />
+                      {status.checkedInToday
+                        ? `Day ${status.currentStreakDay} streak`
+                        : `Day ${status.nextStreakDay} ready`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/60 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur">
+                      <CalendarCheck className="size-3.5" />
+                      MYT calendar day
+                    </span>
+                  </div>
+                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    Daily check-in
                   </h1>
-                  <p className="text-sm text-muted-foreground sm:text-base">
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {isSunset
                       ? `Visit ${appName} each day for a small token gift. Build a gentle 7-day streak for larger rewards.`
                       : `Check in every day to earn free tokens. Keep your streak for bigger rewards — up to +3 on day 7!`}
                   </p>
                 </div>
-                <CalendarCheck className="hidden h-8 w-8 text-primary sm:block" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
 
-        {loading || !status ? (
-          <div className="flex justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-foreground" />
-          </div>
-        ) : (
-          <>
-            <div className="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:grid-cols-3 sm:gap-6">
-              <Card className="border border-border/80 bg-card">
-                <CardContent className="p-4 sm:p-6">
-                  <div className="mb-2 flex items-center justify-between">
-                    <Flame className="h-5 w-5 text-primary" />
-                  </div>
-                  <p className="text-2xl font-bold text-primary sm:text-3xl">
-                    {status.checkedInToday
-                      ? status.currentStreakDay
-                      : status.nextStreakDay}
-                    <span className="text-base font-medium text-muted-foreground">
-                      /7
-                    </span>
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {status.checkedInToday ? "Streak day today" : "Next streak day"}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border border-border/80 bg-card">
-                <CardContent className="p-4 sm:p-6">
-                  <div className="mb-2 flex items-center justify-between">
-                    <Gift className="h-5 w-5 text-primary" />
-                  </div>
-                  <p className="text-2xl font-bold text-primary sm:text-3xl">
-                    +{status.checkedInToday ? status.latest?.tokensAwarded ?? 0 : status.nextReward}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {status.checkedInToday ? "Claimed today" : "Ready to claim"}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="border border-border/80 bg-card">
-                <CardContent className="p-4 sm:p-6">
-                  <div className="mb-2 flex items-center justify-between">
-                    <Coins className="h-5 w-5 text-primary" />
-                  </div>
-                  <p className="text-2xl font-bold text-primary sm:text-3xl">
-                    {status.tokensEarnedTotal}
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground">Tokens from check-ins</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card className="mb-6 border border-border/80 bg-card shadow-lg sm:mb-8">
-              <CardHeader>
-                <CardTitle className="text-foreground">7-day streak</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <CheckInStreak
-                  currentStreakDay={status.currentStreakDay}
-                  checkedInToday={status.checkedInToday}
-                  nextStreakDay={status.nextStreakDay}
-                  rewardSchedule={status.rewardSchedule}
-                />
-                {status.checkedInToday ? (
-                  <div className="flex flex-col items-start gap-3 rounded-xl border border-border/80 bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-2 text-sm text-foreground">
-                      <CheckCircle className="h-5 w-5 text-green-600" />
-                      {isSunset
-                        ? "You have checked in for today. Come back tomorrow for the next gift."
-                        : "You're all set for today. Come back tomorrow to keep the streak going!"}
+                <div className="relative w-full shrink-0 lg:w-auto lg:min-w-[16rem]">
+                  {status.checkedInToday ? (
+                    <div
+                      className={cn(
+                        "rounded-2xl border px-4 py-4",
+                        isSunset
+                          ? "border-emerald-500/30 bg-emerald-500/10"
+                          : "border-emerald-500/35 bg-emerald-500/10",
+                      )}
+                    >
+                      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
+                        Claimed for today
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Next reset in{" "}
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {formatCountdown(countdownMs)}
+                        </span>{" "}
+                        (MYT midnight)
+                      </p>
+                      <Button variant="outline" size="sm" className="mt-3 w-full" asChild>
+                        <Link href="/dashboard/balance">View balance</Link>
+                      </Button>
                     </div>
-                    <Button variant="outline" asChild>
-                      <Link href="/dashboard/balance">View balance</Link>
+                  ) : (
+                    <Button
+                      size="lg"
+                      disabled={claiming}
+                      onClick={() => void handleClaim()}
+                      className={cn(
+                        "relative w-full overflow-hidden text-base font-semibold shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]",
+                        isSunset
+                          ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600"
+                          : "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600",
+                        !claiming &&
+                          (isSunset
+                            ? "animate-[pulse_2.4s_ease-in-out_infinite] shadow-rose-500/25"
+                            : "animate-[pulse_2.4s_ease-in-out_infinite] shadow-amber-500/30"),
+                      )}
+                    >
+                      {claiming ? (
+                        <>
+                          <Loader2 className="mr-2 size-4 animate-spin" />
+                          Claiming…
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="mr-2 size-4" />
+                          {claimLabel}
+                        </>
+                      )}
                     </Button>
+                  )}
+
+                  {burst ? (
+                    <div
+                      key={burst.id}
+                      className={cn(
+                        "pointer-events-none absolute inset-x-0 -top-2 flex justify-center",
+                        "animate-in fade-in slide-in-from-bottom-2 duration-300",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "rounded-full px-3 py-1 text-sm font-bold tabular-nums text-white shadow-lg",
+                          isSunset
+                            ? "bg-gradient-to-r from-rose-500 to-orange-500"
+                            : "bg-gradient-to-r from-amber-500 to-orange-500",
+                        )}
+                      >
+                        +{burst.amount} Token{burst.amount === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
+            {/* KPI row */}
+            <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+              <div
+                className={cn(
+                  "rounded-2xl border bg-card/90 p-4 shadow-sm transition-all duration-200 sm:p-5",
+                  isSunset ? "border-rose-500/15" : "border-black/5 dark:border-border/70",
+                )}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <div
+                    className={cn(
+                      "flex size-10 items-center justify-center rounded-xl",
+                      isSunset ? "bg-rose-500/15 text-rose-600" : "bg-amber-500/15 text-amber-600",
+                    )}
+                  >
+                    <Flame className="size-5" />
                   </div>
-                ) : (
+                  <span className="text-xs font-medium text-muted-foreground">Streak</span>
+                </div>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  {status.checkedInToday ? status.currentStreakDay : status.nextStreakDay}
+                  <span className="text-base font-medium text-muted-foreground">/7</span>
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {status.checkedInToday ? "Streak day today" : "Next streak day"}
+                </p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-300",
+                      isSunset
+                        ? "bg-gradient-to-r from-rose-500 to-orange-500"
+                        : "bg-gradient-to-r from-amber-500 to-orange-500",
+                    )}
+                    style={{ width: `${streakProgress * 100}%` }}
+                  />
+                </div>
+              </div>
+
+              <div
+                className={cn(
+                  "rounded-2xl border bg-card/90 p-4 shadow-sm transition-all duration-200 sm:p-5",
+                  isSunset ? "border-rose-500/15" : "border-black/5 dark:border-border/70",
+                )}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <div
+                    className={cn(
+                      "flex size-10 items-center justify-center rounded-xl",
+                      isSunset
+                        ? "bg-indigo-500/15 text-indigo-600"
+                        : "bg-orange-500/15 text-orange-600",
+                    )}
+                  >
+                    <Gift className="size-5" />
+                  </div>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                      status.checkedInToday
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                    )}
+                  >
+                    {status.checkedInToday ? "Claimed" : "Available now"}
+                  </span>
+                </div>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  +
+                  {status.checkedInToday
+                    ? status.latest?.tokensAwarded ?? 0
+                    : status.nextReward}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {status.checkedInToday ? "Claimed today" : "Ready to claim"}
+                </p>
+              </div>
+
+              <div
+                className={cn(
+                  "rounded-2xl border bg-card/90 p-4 shadow-sm transition-all duration-200 sm:p-5",
+                  isSunset ? "border-rose-500/15" : "border-black/5 dark:border-border/70",
+                )}
+              >
+                <div className="mb-3 flex items-center justify-between">
+                  <div
+                    className={cn(
+                      "flex size-10 items-center justify-center rounded-xl",
+                      isSunset
+                        ? "bg-orange-500/15 text-orange-600"
+                        : "bg-amber-500/15 text-amber-700",
+                    )}
+                  >
+                    <Coins className="size-5" />
+                  </div>
+                  <span className="text-xs font-medium text-muted-foreground">Lifetime</span>
+                </div>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  {status.tokensEarnedTotal}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">Tokens from check-ins</p>
+              </div>
+            </section>
+
+            {/* Streak centerpiece */}
+            <section
+              className={cn(
+                "rounded-3xl border bg-card/95 p-5 shadow-sm sm:p-6",
+                isSunset ? "border-rose-500/15" : "border-black/5 dark:border-border/70",
+              )}
+            >
+              <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    7-day streak
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Complete consecutive MYT days. Miss one and you restart at day 1.
+                  </p>
+                </div>
+                {!status.checkedInToday ? (
                   <Button
-                    size="lg"
-                    className="w-full sm:w-auto"
+                    size="sm"
                     disabled={claiming}
                     onClick={() => void handleClaim()}
+                    className={cn(
+                      "mt-2 hidden sm:inline-flex",
+                      isSunset
+                        ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600"
+                        : "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600",
+                    )}
                   >
-                    {claiming
-                      ? "Claiming…"
-                      : `Claim +${status.nextReward} token${status.nextReward === 1 ? "" : "s"}`}
+                    {claiming ? (
+                      <>
+                        <Loader2 className="mr-2 size-3.5 animate-spin" />
+                        Claiming…
+                      </>
+                    ) : (
+                      claimLabel
+                    )}
                   </Button>
+                ) : null}
+              </div>
+
+              <CheckInStreak
+                currentStreakDay={status.currentStreakDay}
+                checkedInToday={status.checkedInToday}
+                nextStreakDay={status.nextStreakDay}
+                rewardSchedule={status.rewardSchedule}
+              />
+
+              {!status.checkedInToday ? (
+                <Button
+                  size="lg"
+                  disabled={claiming}
+                  onClick={() => void handleClaim()}
+                  className={cn(
+                    "mt-5 w-full sm:hidden",
+                    isSunset
+                      ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white"
+                      : "bg-gradient-to-r from-amber-500 to-orange-500 text-white",
+                  )}
+                >
+                  {claiming ? "Claiming…" : claimLabel}
+                </Button>
+              ) : null}
+
+              <div
+                className={cn(
+                  "mt-5 flex flex-col gap-3 rounded-2xl border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4",
+                  isSunset
+                    ? "border-indigo-500/20 bg-indigo-500/5"
+                    : "border-amber-500/20 bg-amber-500/5",
                 )}
-                <p className="text-xs text-muted-foreground">
-                  Check-in days use Malaysia time (MYT). Miss a day and your streak starts over at day 1.
+              >
+                <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-md">
+                  Check-in days use Malaysia time (MYT). Next day starts in{" "}
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {formatCountdown(countdownMs)}
+                  </span>
+                  .
                 </p>
                 <CheckInReminderToggle compact />
-              </CardContent>
-            </Card>
+              </div>
+            </section>
 
-            {status.recent.length > 0 && (
-              <Card className="border border-border/80 bg-card shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-foreground">Recent check-ins</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ul className="divide-y divide-border">
-                    {status.recent.map((row) => (
-                      <li
-                        key={row.checkInDate}
-                        className="flex items-center justify-between py-3 text-sm"
-                      >
-                        <span className="text-muted-foreground">{row.checkInDate}</span>
-                        <span className="font-medium text-foreground">
-                          Day {row.streakDay} · +{row.tokensAwarded}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            )}
-          </>
+            {/* Recent */}
+            {status.recent.length > 0 ? (
+              <section
+                className={cn(
+                  "rounded-3xl border bg-card/95 p-5 shadow-sm sm:p-6",
+                  isSunset ? "border-rose-500/15" : "border-black/5 dark:border-border/70",
+                )}
+              >
+                <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">
+                  Recent check-ins
+                </h2>
+                <ul className="divide-y divide-border/70">
+                  {status.recent.map((row) => (
+                    <li
+                      key={row.checkInDate}
+                      className="flex items-center justify-between py-3 text-sm"
+                    >
+                      <span className="tabular-nums text-muted-foreground">{row.checkInDate}</span>
+                      <span className="font-medium tabular-nums text-foreground">
+                        Day {row.streakDay} · +{row.tokensAwarded}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
         )}
       </div>
     </div>

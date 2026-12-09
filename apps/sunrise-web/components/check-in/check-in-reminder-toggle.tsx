@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Bell, BellOff, Check } from "lucide-react"
 import { useBrand } from "@repo/ui/brand-provider"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -11,7 +12,7 @@ import {
   isReminderEnabled,
   supportsNotificationTriggers,
 } from "@/lib/check-in-reminder"
-import { Bell, BellOff } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 type CheckInReminderToggleProps = {
   /** Compact layout for check-in page prompt */
@@ -76,24 +77,40 @@ export function CheckInReminderToggle({ compact = false }: CheckInReminderToggle
   }
 
   if (compact) {
-    if (enabled) return null
     return (
-      <div className="rounded-xl border border-border/80 bg-muted/20 p-4">
-        <p className="mb-3 text-sm text-muted-foreground">
-          {isSunset
-            ? "Get a quiet reminder around 2pm local time so you do not miss today's gift."
-            : "Turn on a 2pm local reminder so you never miss free tokens."}
-        </p>
-        <Button size="sm" disabled={busy} onClick={() => void handleEnable()}>
-          <Bell className="mr-2 h-4 w-4" />
-          Remind me at 2pm
-        </Button>
-      </div>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => void (enabled ? handleDisable() : handleEnable())}
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all duration-200",
+          enabled
+            ? isSunset
+              ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200"
+              : "border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+            : isSunset
+              ? "border-rose-500/30 bg-rose-500/10 text-foreground hover:bg-rose-500/15"
+              : "border-amber-500/35 bg-amber-500/10 text-foreground hover:bg-amber-500/15",
+          busy && "opacity-70",
+        )}
+      >
+        {enabled ? (
+          <>
+            <Check className="size-3.5 shrink-0" />
+            2:00 PM reminder active
+          </>
+        ) : (
+          <>
+            <Bell className="size-3.5 shrink-0" />
+            Remind me at 2pm
+          </>
+        )}
+      </button>
     )
   }
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <Label className="text-base">Daily check-in reminder</Label>
