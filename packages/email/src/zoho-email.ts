@@ -5,6 +5,8 @@ interface EmailOptions {
   subject: string
   html: string
   from?: string
+  /** Extra SMTP headers (e.g. List-Unsubscribe for bulk invites). */
+  headers?: Record<string, string>
 }
 
 const DEFAULT_FROM_EMAIL =
@@ -32,6 +34,7 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
       to: options.to,
       subject: options.subject,
       html: options.html,
+      headers: options.headers,
     })
     console.log("Email sent successfully:", info.messageId)
     return true

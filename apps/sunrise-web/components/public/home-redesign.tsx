@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import {
@@ -22,10 +23,26 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/use-toast"
 import { estimateMonthlyMessageSpend } from "@/lib/financial-model"
 import { featureFlags } from "@/lib/feature-flags"
-import SunriseFlowDemo from "@/components/public/demo/sunrise-flow-demo"
-import MessageChannelPreviewSection from "@/components/public/demo/message-channel-preview"
-import ContactBoardDemo from "@/components/public/demo/contact-board-demo"
-import ContactLinkFormDemo from "@/components/public/demo/contact-link-form-demo"
+
+const SunriseFlowDemo = dynamic(() => import("@/components/public/demo/sunrise-flow-demo"), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
+const MessageChannelPreviewSection = dynamic(
+  () => import("@/components/public/demo/message-channel-preview"),
+  {
+    ssr: false,
+    loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+  },
+)
+const ContactBoardDemo = dynamic(() => import("@/components/public/demo/contact-board-demo"), {
+  ssr: false,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
+const ContactLinkFormDemo = dynamic(() => import("@/components/public/demo/contact-link-form-demo"), {
+  ssr: false,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
 
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL || "https://sunset-2025.com"
 
@@ -267,7 +284,7 @@ export default function HomeRedesign() {
                   className={`rounded-full px-3 py-1.5 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out ${
                     activeUseCase === item.key
                       ? "scale-[1.02] bg-white text-orange-700 shadow-sm"
-                      : "text-orange-600 hover:scale-[1.02] hover:text-orange-700"
+                      : "text-orange-800 hover:scale-[1.02] hover:text-orange-900"
                   }`}
                 >
                   {item.label}
@@ -304,7 +321,7 @@ export default function HomeRedesign() {
           <div className="mt-5 grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="invite-count" className="text-sm font-medium text-foreground">
-                Estimated invites per month: <span className="text-orange-600">{inviteCount}</span>
+                Estimated invites per month: <span className="text-orange-800">{inviteCount}</span>
               </label>
               <input
                 id="invite-count"
@@ -328,7 +345,7 @@ export default function HomeRedesign() {
                 <span>2000</span>
               </div>
               <label htmlFor="whatsapp-share" className="mt-4 block text-sm font-medium text-foreground">
-                WhatsApp mix: <span className="text-orange-600">{whatsappShare}%</span>
+                WhatsApp mix: <span className="text-orange-800">{whatsappShare}%</span>
               </label>
               <input
                 id="whatsapp-share"

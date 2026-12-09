@@ -48,8 +48,11 @@ export async function middleware(request: NextRequest) {
     if (pathname === '/manifest.json') {
       return NextResponse.rewrite(new URL('/manifest-sunset.json', request.url))
     }
-    if (pathname === '/favicon.ico' || pathname === '/favicon.svg') {
+    if (pathname === '/favicon.svg') {
       return NextResponse.rewrite(new URL('/favicon-sunset.svg', request.url))
+    }
+    if (pathname === '/favicon.ico') {
+      return NextResponse.rewrite(new URL('/apple-touch-icon-sunset.png', request.url))
     }
     if (pathname === '/apple-touch-icon.png') {
       return NextResponse.rewrite(new URL('/apple-touch-icon-sunset.png', request.url))

@@ -19,7 +19,8 @@
     --color-secondary: oklch(0.36 0.038 286);
     --color-secondary-foreground: oklch(0.97 0.01 106);
     --color-muted: oklch(0.36 0.038 286);
-    --color-muted-foreground: oklch(0.62 0.06 286);
+    /* Slightly brighter than Dracula “comment” for WCAG body contrast on dark surfaces */
+    --color-muted-foreground: oklch(0.74 0.04 286);
     --color-accent: oklch(0.34 0.042 286);
     --color-accent-foreground: oklch(0.97 0.01 106);
     --color-destructive: oklch(0.63 0.22 25);

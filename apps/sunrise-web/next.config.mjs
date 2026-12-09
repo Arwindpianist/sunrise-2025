@@ -85,8 +85,9 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        // PNG is more widely accepted than SVG for legacy /favicon.ico requests.
         source: "/favicon.ico",
-        destination: "/favicon.svg",
+        destination: "/apple-touch-icon-sunrise.png",
       },
       {
         // Brand-aware apple-touch is handled in middleware; this is the Sunrise fallback.

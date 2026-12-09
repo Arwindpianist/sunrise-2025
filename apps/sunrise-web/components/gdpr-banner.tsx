@@ -128,10 +128,11 @@ export default function GDPRBanner() {
                     "underline underline-offset-2",
                     isSunset
                       ? "text-primary hover:text-primary/80"
-                      : "text-orange-500 hover:text-orange-600",
+                      : "text-orange-800 hover:text-orange-900",
                   )}
+                  aria-label="Learn more about our cookie policy"
                 >
-                  Learn more
+                  Learn more about cookies
                 </Link>
               </p>
             </div>

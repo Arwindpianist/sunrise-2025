@@ -2,7 +2,12 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { sendEmail, DEFAULT_FROM_EMAIL, wrapInvitationEmailHtml } from "@/lib/zoho-email"
+import {
+  sendEmail,
+  DEFAULT_FROM_EMAIL,
+  wrapInvitationEmailHtml,
+  getEmailBrand,
+} from "@/lib/zoho-email"
 import { recordUsage, resolveEventBrandId } from "@/lib/record-usage"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 import type { EmailBrandId } from "@/lib/zoho-email"
@@ -67,11 +72,16 @@ export async function POST(request: Request) {
             .replace("{{eventLocation}}", event.location || ""),
         })
 
+        const brandMeta = getEmailBrand(brandId)
         const sent = await sendEmail({
           from: DEFAULT_FROM_EMAIL,
           to: row.email,
           subject: event.email_subject,
           html: emailTemplate,
+          headers: {
+            "List-Unsubscribe": `<mailto:${brandMeta.supportEmail}?subject=Unsubscribe>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
         })
         if (!sent) {
           throw new Error("Failed to send email via Zoho SMTP")
