@@ -16,15 +16,12 @@ import {
   Users, 
   Crown, 
   Coins, 
-  Settings, 
   User, 
-  Mail, 
-  Calendar,
   CreditCard,
   Gift,
   AlertTriangle,
-  CheckCircle,
-  Loader2
+  Loader2,
+  BellRing,
 } from "lucide-react"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
@@ -75,6 +72,90 @@ export default function ManageUsersPage() {
   const [newTier, setNewTier] = useState("")
   const [stripeSubscriptionId, setStripeSubscriptionId] = useState("")
   const [newTokenBalance, setNewTokenBalance] = useState("")
+
+  // Test notifications
+  const [notifyUserIds, setNotifyUserIds] = useState<string[]>([])
+  const [notifyChannels, setNotifyChannels] = useState<string[]>(["email", "in_app"])
+  const [notifyTitle, setNotifyTitle] = useState("Test notification")
+  const [notifyMessage, setNotifyMessage] = useState(
+    "This is a test notification from the admin console.",
+  )
+  const [isSendingNotify, setIsSendingNotify] = useState(false)
+  const [notifyResults, setNotifyResults] = useState<string | null>(null)
+
+  const NOTIFY_CHANNELS = [
+    { id: "email", label: "Email" },
+    { id: "push", label: "Web push" },
+    { id: "in_app", label: "In-app" },
+    { id: "discord", label: "Discord" },
+    { id: "slack", label: "Slack" },
+  ] as const
+
+  const toggleNotifyUser = (userId: string) => {
+    setNotifyUserIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId],
+    )
+  }
+
+  const toggleNotifyChannel = (channel: string) => {
+    setNotifyChannels((prev) =>
+      prev.includes(channel) ? prev.filter((c) => c !== channel) : [...prev, channel],
+    )
+  }
+
+  const sendTestNotifications = async () => {
+    if (notifyUserIds.length === 0 || notifyChannels.length === 0) {
+      toast({
+        title: "Missing selection",
+        description: "Choose at least one user and one channel.",
+        variant: "destructive",
+      })
+      return
+    }
+    if (!notifyTitle.trim() || !notifyMessage.trim()) {
+      toast({
+        title: "Missing content",
+        description: "Title and message are required.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    try {
+      setIsSendingNotify(true)
+      setNotifyResults(null)
+      const response = await fetch("/api/admin/test-notifications", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userIds: notifyUserIds,
+          channels: notifyChannels,
+          title: notifyTitle.trim(),
+          message: notifyMessage.trim(),
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send test notifications")
+      }
+
+      const summary = `Sent across ${data.totals?.users || 0} user(s): ${data.totals?.successes || 0} ok, ${data.totals?.failures || 0} failed.`
+      setNotifyResults(summary)
+      toast({
+        title: "Test notifications sent",
+        description: summary,
+      })
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send test notifications",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSendingNotify(false)
+    }
+  }
 
   useEffect(() => {
     const checkAdminStatus = async () => {
@@ -265,7 +346,9 @@ export default function ManageUsersPage() {
 
       toast({
         title: "Success",
-        description: "Token balance updated successfully",
+        description: data.emailSent
+          ? "Token balance updated and the user was emailed."
+          : "Token balance updated successfully.",
       })
 
       // Refresh user details
@@ -439,6 +522,7 @@ export default function ManageUsersPage() {
         <TabsList>
           <TabsTrigger value="user-management">User Management</TabsTrigger>
           <TabsTrigger value="bulk-operations">Bulk Operations</TabsTrigger>
+          <TabsTrigger value="test-notifications">Test Notifications</TabsTrigger>
         </TabsList>
 
         <TabsContent value="user-management" className="space-y-6">
@@ -770,6 +854,151 @@ export default function ManageUsersPage() {
                   <>
                     <Coins className="h-4 w-4 mr-2" />
                     Deduct from All Users
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="test-notifications" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <BellRing className="h-5 w-5" />
+                <span>Send test notifications</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <Alert>
+                <BellRing className="h-4 w-4" />
+                <AlertDescription>
+                  Send a branded test message to selected users over email, web push, in-app
+                  notifications, Discord, and Slack (when those channels are configured for the user).
+                </AlertDescription>
+              </Alert>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label>Recipients</Label>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setNotifyUserIds(users.map((u) => u.id))}
+                    >
+                      Select all
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setNotifyUserIds([])}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                </div>
+                <div className="max-h-64 overflow-y-auto rounded-lg border border-border p-3 space-y-2">
+                  {users.map((u) => {
+                    const checked = notifyUserIds.includes(u.id)
+                    return (
+                      <label
+                        key={u.id}
+                        className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 accent-primary"
+                          checked={checked}
+                          onChange={() => toggleNotifyUser(u.id)}
+                        />
+                        <span className="text-sm flex-1 truncate">{u.email}</span>
+                        {u.full_name ? (
+                          <Badge variant="secondary" className="shrink-0">
+                            {u.full_name}
+                          </Badge>
+                        ) : null}
+                      </label>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {notifyUserIds.length} user{notifyUserIds.length === 1 ? "" : "s"} selected
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Channels</Label>
+                <div className="flex flex-wrap gap-3">
+                  {NOTIFY_CHANNELS.map((channel) => {
+                    const checked = notifyChannels.includes(channel.id)
+                    return (
+                      <label
+                        key={channel.id}
+                        className="flex items-center gap-2 rounded-md border border-border px-3 py-2 cursor-pointer hover:bg-muted/40"
+                      >
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 accent-primary"
+                          checked={checked}
+                          onChange={() => toggleNotifyChannel(channel.id)}
+                        />
+                        <span className="text-sm">{channel.label}</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="notify-title">Title</Label>
+                <Input
+                  id="notify-title"
+                  value={notifyTitle}
+                  onChange={(e) => setNotifyTitle(e.target.value)}
+                  placeholder="Test notification"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="notify-message">Message</Label>
+                <Textarea
+                  id="notify-message"
+                  value={notifyMessage}
+                  onChange={(e) => setNotifyMessage(e.target.value)}
+                  rows={4}
+                  placeholder="This is a test notification from the admin console."
+                />
+              </div>
+
+              {notifyResults ? (
+                <Alert>
+                  <AlertDescription>{notifyResults}</AlertDescription>
+                </Alert>
+              ) : null}
+
+              <Button
+                onClick={sendTestNotifications}
+                disabled={
+                  isSendingNotify ||
+                  notifyUserIds.length === 0 ||
+                  notifyChannels.length === 0 ||
+                  !notifyTitle.trim() ||
+                  !notifyMessage.trim()
+                }
+                className="w-full"
+              >
+                {isSendingNotify ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Sending test notifications...
+                  </>
+                ) : (
+                  <>
+                    <BellRing className="h-4 w-4 mr-2" />
+                    Send test to selected users
                   </>
                 )}
               </Button>
