@@ -40,9 +40,10 @@ export async function middleware(request: NextRequest) {
   }
 
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET })
+  const isDeleted = Boolean((token as { deleted?: boolean } | null)?.deleted)
 
   // Check if user is disabled (deleted account)
-  if ((token as any)?.deleted) {
+  if (isDeleted) {
     console.log(`[ACCOUNT DELETION] Blocked access for deleted user: ${token?.sub}`)
 
     // Redirect to home page with deletion message
@@ -60,13 +61,27 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl)
   }
 
+  // Logged-in users should land in the app shell, not the public marketing chrome.
+  if (token && !isDeleted) {
+    const accountDeletedNotice =
+      pathname === '/' && request.nextUrl.searchParams.get('message') === 'account_deleted'
+    if (
+      !accountDeletedNotice &&
+      (pathname === '/' || pathname === '/login' || pathname === '/register')
+    ) {
+      return NextResponse.redirect(new URL('/dashboard', request.url))
+    }
+  }
+
   return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    // Match dashboard routes and subscription API routes
+    '/',
+    '/login',
+    '/register',
     '/dashboard/:path*',
     '/api/subscription/:path*',
   ],
-} 
+}

@@ -82,6 +82,7 @@ export default function ManageUsersPage() {
   )
   const [isSendingNotify, setIsSendingNotify] = useState(false)
   const [notifyResults, setNotifyResults] = useState<string | null>(null)
+  const [notifyDetails, setNotifyDetails] = useState<string[]>([])
 
   const NOTIFY_CHANNELS = [
     { id: "email", label: "Email" },
@@ -124,6 +125,7 @@ export default function ManageUsersPage() {
     try {
       setIsSendingNotify(true)
       setNotifyResults(null)
+      setNotifyDetails([])
       const response = await fetch("/api/admin/test-notifications", {
         method: "POST",
         credentials: "include",
@@ -141,7 +143,16 @@ export default function ManageUsersPage() {
       }
 
       const summary = `Sent across ${data.totals?.users || 0} user(s): ${data.totals?.successes || 0} ok, ${data.totals?.failures || 0} failed.`
+      const details: string[] = Array.isArray(data.results)
+        ? data.results.flatMap((userResult: any) =>
+            (userResult.channels || []).map(
+              (channel: any) =>
+                `${userResult.email || userResult.userId}: ${channel.channel} — ${channel.ok ? "ok" : "failed"} (${channel.detail})`,
+            ),
+          )
+        : []
       setNotifyResults(summary)
+      setNotifyDetails(details)
       toast({
         title: "Test notifications sent",
         description: summary,
@@ -975,7 +986,16 @@ export default function ManageUsersPage() {
 
               {notifyResults ? (
                 <Alert>
-                  <AlertDescription>{notifyResults}</AlertDescription>
+                  <AlertDescription>
+                    <p>{notifyResults}</p>
+                    {notifyDetails.length > 0 ? (
+                      <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs text-muted-foreground">
+                        {notifyDetails.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </AlertDescription>
                 </Alert>
               ) : null}
 

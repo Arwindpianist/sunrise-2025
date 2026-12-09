@@ -260,24 +260,51 @@ export default function NotificationPermission({
     )
   }
 
-  if (permission === 'granted') {
+  if (permission === 'granted' && subscriptionStatus === 'active') {
     return (
       <Card className="border border-emerald-500/35 bg-emerald-500/10">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             <div>
-              <p className="text-sm font-medium text-foreground">Notifications enabled</p>
+              <p className="text-sm font-medium text-foreground">Push notifications enabled</p>
               <p className="text-xs text-muted-foreground">
-                You'll receive push notifications for important updates.
-                {isInstalled && " App is also installed for better experience."}
-                {subscriptionStatus === 'active' && " Push subscription is active."}
-                {subscriptionStatus === 'none' && " No active push subscription found."}
-                {subscriptionStatus === 'checking' && " Checking subscription status..."}
-                {subscriptionStatus === 'error' && " Error checking subscription status."}
+                This device will receive push alerts for important updates.
+                {isInstalled ? " App is installed for better delivery." : " On iPhone, install to Home Screen for reliable push."}
               </p>
             </div>
           </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (permission === 'granted' && (subscriptionStatus === 'none' || subscriptionStatus === 'error' || subscriptionStatus === 'checking')) {
+    return (
+      <Card className="border border-amber-500/35 bg-amber-500/10">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-foreground">Finish enabling push on this device</p>
+              <p className="text-xs text-muted-foreground">
+                Browser permission is granted, but this device is not registered for push yet.
+                {subscriptionStatus === 'checking' ? " Checking subscription..." : " Tap below to register this phone or browser."}
+              </p>
+            </div>
+          </div>
+          <Button
+            onClick={handlePermissionRequest}
+            disabled={isSubscribing || subscriptionStatus === 'checking'}
+            className="w-full"
+          >
+            {isSubscribing ? 'Enabling...' : 'Enable push on this device'}
+          </Button>
+          {!isInstalled && (
+            <p className="text-xs text-muted-foreground">
+              iPhone tip: Add {appName} to your Home Screen, open it from there, then enable push.
+            </p>
+          )}
         </CardContent>
       </Card>
     )

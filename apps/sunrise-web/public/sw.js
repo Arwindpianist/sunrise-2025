@@ -23,7 +23,13 @@ self.addEventListener('push', function(event) {
       icon: data.icon || BRAND_ICON,
       badge: data.badge || BRAND_ICON,
       vibrate: [200, 100, 200],
-      data: data.data || {},
+      // Keep top-level type/url available to notificationclick handlers.
+      data: {
+        ...(data.data || {}),
+        type: (data.data && data.data.type) || data.type,
+        url: (data.data && data.data.url) || data.url,
+        priority: data.priority,
+      },
       actions: data.actions || [],
       requireInteraction: data.priority === 'high' || data.priority === 'urgent',
       tag: data.tag || (IS_SUNSET_SCOPE ? 'sunset-notification' : 'sunrise-notification'),
@@ -216,9 +222,9 @@ self.addEventListener('notificationclick', function(event) {
         clients.openWindow(data.url || '/dashboard/check-in')
       );
     } else {
-      // For other notifications, open the notifications page
+      const targetUrl = (data && data.url) || '/dashboard/notifications'
       event.waitUntil(
-        clients.openWindow('/dashboard/notifications')
+        clients.openWindow(targetUrl)
       );
     }
   } else if (event.action === 'acknowledge') {

@@ -193,7 +193,13 @@ export async function POST(request: Request) {
                     type: "admin_test",
                     priority: "normal",
                     tag: `admin-test-${Date.now()}`,
-                    data: { url: `${site}/dashboard/notifications`, brand },
+                    url: "/dashboard/notifications",
+                    data: {
+                      type: "admin_test",
+                      url: "/dashboard/notifications",
+                      brand,
+                      site,
+                    },
                     timestamp: Date.now(),
                   }),
                 )

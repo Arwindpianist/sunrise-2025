@@ -4,7 +4,8 @@ const isEnabled = (value: string | undefined, defaultValue: boolean) => {
 }
 
 export const featureFlags = {
-  enablePwaGlobal: isEnabled(process.env.NEXT_PUBLIC_ENABLE_PWA_GLOBAL, false),
+  // Default on so web push / SW work in production without a missing env flag.
+  enablePwaGlobal: isEnabled(process.env.NEXT_PUBLIC_ENABLE_PWA_GLOBAL, true),
   enableGlobalFloatingSos: isEnabled(
     process.env.NEXT_PUBLIC_ENABLE_GLOBAL_FLOATING_SOS,
     false,

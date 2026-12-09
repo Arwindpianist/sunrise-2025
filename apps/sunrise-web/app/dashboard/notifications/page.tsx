@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "@/components/ui/use-toast"
 import { useSupabase } from "@/components/providers/supabase-provider"
+import NotificationPermission from "@/components/notification-permission"
 import {
   Bell,
   AlertTriangle,
@@ -86,11 +87,6 @@ export default function NotificationsPage() {
             : notification,
         ),
       )
-
-      toast({
-        title: "Success",
-        description: "Notification marked as read",
-      })
     } catch (error: any) {
       console.error("Error marking notification as read:", error)
       toast({
@@ -113,11 +109,6 @@ export default function NotificationsPage() {
       }
 
       setNotifications((prev) => prev.filter((notification) => notification.id !== notificationId))
-
-      toast({
-        title: "Success",
-        description: "Notification deleted",
-      })
     } catch (error: any) {
       console.error("Error deleting notification:", error)
       toast({
@@ -187,8 +178,8 @@ export default function NotificationsPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex min-h-[400px] items-center justify-center">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">
+        <div className="flex min-h-[280px] items-center justify-center">
           <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
         </div>
       </div>
@@ -198,23 +189,34 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.is_read).length
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="mb-2 text-3xl font-bold text-foreground">Notifications</h1>
-        <p className="text-muted-foreground">Stay updated with important alerts and messages.</p>
+    <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:space-y-6 sm:py-8">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Notifications
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+          Stay updated with important alerts and messages.
+        </p>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Badge variant="secondary" className="text-sm">
+      <NotificationPermission />
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary" className="text-xs sm:text-sm">
             {unreadCount} unread
           </Badge>
-          <Badge variant="outline" className="text-sm">
+          <Badge variant="outline" className="text-xs sm:text-sm">
             {notifications.length} total
           </Badge>
         </div>
         {unreadCount > 0 && (
-          <Button onClick={() => void markAllAsRead()} variant="outline" size="sm">
+          <Button
+            onClick={() => void markAllAsRead()}
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+          >
             Mark all as read
           </Button>
         )}
@@ -226,100 +228,108 @@ export default function NotificationsPage() {
             <Bell className="mx-auto mb-4 h-12 w-12 text-muted-foreground/40" />
             <p className="text-muted-foreground">No notifications yet</p>
             <p className="text-sm text-muted-foreground">
-              You'll see important alerts and messages here
+              You&apos;ll see important alerts and messages here
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {notifications.map((notification) => (
             <Card
               key={notification.id}
               className={cn(
-                "transition-all duration-200",
-                !notification.is_read && "border-l-4 border-l-primary bg-primary/10",
+                "overflow-hidden transition-colors",
+                !notification.is_read && "border-l-4 border-l-primary bg-primary/5",
               )}
             >
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex flex-1 items-start gap-4">
-                    <div className="mt-1 flex-shrink-0">
-                      {getNotificationIcon(notification.type)}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-2 flex items-center gap-2">
-                        <h3 className="font-semibold text-foreground">{notification.title}</h3>
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 shrink-0">
+                    {getNotificationIcon(notification.type)}
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="space-y-1.5">
+                      <h3 className="text-base font-semibold leading-snug text-foreground">
+                        {notification.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Badge
                           variant="secondary"
-                          className={cn("text-xs", getPriorityColor(notification.priority))}
+                          className={cn("text-[11px]", getPriorityColor(notification.priority))}
                         >
                           {notification.priority}
                         </Badge>
                         {!notification.is_read && (
                           <Badge
                             variant="default"
-                            className="bg-primary text-xs text-primary-foreground"
+                            className="bg-primary text-[11px] text-primary-foreground"
                           >
                             New
                           </Badge>
                         )}
                       </div>
-                      <p className="mb-3 text-muted-foreground">{notification.message}</p>
+                    </div>
 
-                      {notification.type === "sos_alert" && notification.data && (
-                        <div className="mb-3 rounded-lg border border-destructive/35 bg-destructive/10 p-3">
-                          <div className="space-y-2 text-sm">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {notification.message}
+                    </p>
+
+                    {notification.type === "sos_alert" && notification.data && (
+                      <div className="rounded-lg border border-destructive/35 bg-destructive/10 p-3">
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-red-600" />
+                            <span className="font-medium text-red-800">
+                              {notification.data.user_name}
+                            </span>
+                          </div>
+                          {notification.data.location && (
                             <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-red-600" />
-                              <span className="font-medium text-red-800">
-                                {notification.data.user_name}
-                              </span>
+                              <MapPin className="h-4 w-4 text-red-600" />
+                              <span className="text-red-700">{notification.data.location}</span>
                             </div>
-                            {notification.data.location && (
-                              <div className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4 text-red-600" />
-                                <span className="text-red-700">{notification.data.location}</span>
-                              </div>
-                            )}
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-red-600" />
-                              <span className="text-red-700">
-                                {new Date(notification.data.triggered_at).toLocaleString()}
-                              </span>
-                            </div>
+                          )}
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-red-600" />
+                            <span className="text-red-700">
+                              {new Date(notification.data.triggered_at).toLocaleString()}
+                            </span>
                           </div>
                         </div>
-                      )}
-
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>{new Date(notification.created_at).toLocaleString()}</span>
-                        {notification.read_at && (
-                          <span className="flex items-center gap-1">
-                            <CheckCircle className="h-3 w-3" />
-                            Read {new Date(notification.read_at).toLocaleString()}
-                          </span>
-                        )}
                       </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span>{new Date(notification.created_at).toLocaleString()}</span>
+                      {notification.read_at && (
+                        <span className="flex items-center gap-1">
+                          <CheckCircle className="h-3 w-3" />
+                          Read {new Date(notification.read_at).toLocaleString()}
+                        </span>
+                      )}
                     </div>
-                  </div>
-                  <div className="ml-4 flex items-center gap-2">
-                    {!notification.is_read && (
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {!notification.is_read && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 sm:flex-none"
+                          onClick={() => void markAsRead(notification.id)}
+                        >
+                          Mark as read
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        variant="outline"
-                        onClick={() => void markAsRead(notification.id)}
+                        variant="ghost"
+                        onClick={() => void deleteNotification(notification.id)}
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        aria-label="Delete notification"
                       >
-                        Mark as read
+                        <Trash2 className="h-4 w-4" />
                       </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => void deleteNotification(notification.id)}
-                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
