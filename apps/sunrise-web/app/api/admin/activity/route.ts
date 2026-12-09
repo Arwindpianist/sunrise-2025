@@ -1,154 +1,149 @@
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { NextResponse } from "next/server"
+import { db } from "@/lib/db"
+import { requireDashboardAdmin } from "@/lib/dashboard-admin"
+
+export const dynamic = "force-dynamic"
+
+type ActivityItem = {
+  id: string
+  type: "user_signup" | "subscription" | "message_sent" | "event_created"
+  user_email: string
+  description: string
+  created_at: string
+}
 
 export async function GET() {
+  const gate = await requireDashboardAdmin()
+  if (!gate.ok) {
+    return NextResponse.json({ error: gate.error }, { status: gate.status })
+  }
+
   try {
-    const supabase = createRouteHandlerClient({ cookies })
-    
-    // Check if user is authenticated and is admin
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) {
-      return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
-    }
+    const activities: ActivityItem[] = []
 
-    // Check if user is admin
-    const { data: userProfile, error: userError } = await supabase
-      .from('users')
-      .select('subscription_plan')
-      .eq('id', session.user.id)
-      .single()
-
-    if (userError || userProfile?.subscription_plan !== 'admin') {
-      return new NextResponse(JSON.stringify({ error: 'Forbidden' }), { status: 403 })
-    }
-
-    // Get recent user signups
-    const { data: recentUsers } = await supabase
-      .from('users')
-      .select('id, email, created_at')
-      .order('created_at', { ascending: false })
-      .limit(5)
-
-    // Get recent subscriptions with user emails
-    const { data: recentSubscriptions } = await supabase
-      .from('user_subscriptions')
-      .select(`
-        user_id,
-        tier,
-        created_at,
-        users!inner(email)
-      `)
-      .order('created_at', { ascending: false })
-      .limit(5)
-
-    // Get recent messages with user emails
-    const { data: recentEmails } = await supabase
-      .from('email_logs')
-      .select(`
-        user_id,
-        created_at,
-        users!inner(email)
-      `)
-      .order('created_at', { ascending: false })
-      .limit(5)
-
-    const { data: recentTelegram } = await supabase
-      .from('telegram_logs')
-      .select(`
-        user_id,
-        created_at,
-        users!inner(email)
-      `)
-      .order('created_at', { ascending: false })
-      .limit(5)
-
-    // Get recent events with user emails
-    const { data: recentEvents } = await supabase
-      .from('events')
-      .select(`
-        user_id,
-        title,
-        created_at,
-        users!inner(email)
-      `)
-      .order('created_at', { ascending: false })
-      .limit(5)
-
-    // Combine and format activity data
-    const activities: any[] = []
-
-    // Add user signups
-    recentUsers?.forEach(user => {
+    const usersRes = await db.query<{ id: string; email: string; created_at: string }>(
+      `
+      select id, email, created_at::text
+      from users
+      where coalesce(deleted, false) = false
+      order by created_at desc nulls last
+      limit 5
+      `,
+    )
+    for (const user of usersRes.rows) {
       activities.push({
         id: `user_${user.id}`,
-        type: 'user_signup' as const,
+        type: "user_signup",
         user_email: user.email,
-        description: 'New user signed up',
-        created_at: user.created_at
+        description: "New user signed up",
+        created_at: user.created_at,
       })
-    })
+    }
 
-    // Add subscriptions
-    recentSubscriptions?.forEach(sub => {
+    const subsRes = await db.query<{
+      user_id: string
+      tier: string
+      created_at: string
+      email: string | null
+    }>(
+      `
+      select s.user_id, coalesce(s.tier, s.plan_id) as tier, s.created_at::text, u.email
+      from user_subscriptions s
+      left join users u on u.id = s.user_id
+      order by s.created_at desc nulls last
+      limit 5
+      `,
+    )
+    for (const sub of subsRes.rows) {
       activities.push({
         id: `sub_${sub.user_id}_${sub.created_at}`,
-        type: 'subscription' as const,
-        user_email: (sub.users as any)?.email || 'Unknown',
+        type: "subscription",
+        user_email: sub.email || "Unknown",
         description: `Upgraded to ${sub.tier} plan`,
-        created_at: sub.created_at
+        created_at: sub.created_at,
       })
-    })
+    }
 
-    // Add email messages
-    recentEmails?.forEach(email => {
+    // email_logs / telegram_logs use sent_at and join users via events
+    const emailRes = await db.query<{
+      id: string
+      sent_at: string
+      email: string | null
+    }>(
+      `
+      select el.id, el.sent_at::text, u.email
+      from email_logs el
+      join events e on e.id = el.event_id
+      left join users u on u.id = e.user_id
+      order by el.sent_at desc nulls last
+      limit 5
+      `,
+    )
+    for (const row of emailRes.rows) {
       activities.push({
-        id: `email_${email.user_id}_${email.created_at}`,
-        type: 'message_sent' as const,
-        user_email: (email.users as any)?.email || 'Unknown',
-        description: 'Sent email message',
-        created_at: email.created_at
+        id: `email_${row.id}`,
+        type: "message_sent",
+        user_email: row.email || "Unknown",
+        description: "Sent email message",
+        created_at: row.sent_at,
       })
-    })
+    }
 
-    // Add telegram messages
-    recentTelegram?.forEach(tg => {
+    const telegramRes = await db.query<{
+      id: string
+      sent_at: string
+      email: string | null
+    }>(
+      `
+      select tl.id, tl.sent_at::text, u.email
+      from telegram_logs tl
+      join events e on e.id = tl.event_id
+      left join users u on u.id = e.user_id
+      order by tl.sent_at desc nulls last
+      limit 5
+      `,
+    )
+    for (const row of telegramRes.rows) {
       activities.push({
-        id: `telegram_${tg.user_id}_${tg.created_at}`,
-        type: 'message_sent' as const,
-        user_email: (tg.users as any)?.email || 'Unknown',
-        description: 'Sent Telegram message',
-        created_at: tg.created_at
+        id: `telegram_${row.id}`,
+        type: "message_sent",
+        user_email: row.email || "Unknown",
+        description: "Sent Telegram message",
+        created_at: row.sent_at,
       })
-    })
+    }
 
-    // Add events
-    recentEvents?.forEach(event => {
+    const eventsRes = await db.query<{
+      id: string
+      title: string
+      created_at: string
+      email: string | null
+    }>(
+      `
+      select e.id, e.title, e.created_at::text, u.email
+      from events e
+      left join users u on u.id = e.user_id
+      order by e.created_at desc nulls last
+      limit 5
+      `,
+    )
+    for (const event of eventsRes.rows) {
       activities.push({
-        id: `event_${event.user_id}_${event.created_at}`,
-        type: 'event_created' as const,
-        user_email: (event.users as any)?.email || 'Unknown',
+        id: `event_${event.id}`,
+        type: "event_created",
+        user_email: event.email || "Unknown",
         description: `Created event: ${event.title}`,
-        created_at: event.created_at
+        created_at: event.created_at,
       })
-    })
+    }
 
-    // Sort by created_at and limit to 20 most recent
-    const sortedActivities = activities
+    const sorted = activities
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, 20)
 
-    return new NextResponse(JSON.stringify(sortedActivities), {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-
+    return NextResponse.json(sorted)
   } catch (error) {
-    console.error('Error fetching activity:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    )
+    console.error("Error fetching activity:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
-} 
+}
