@@ -63,7 +63,7 @@ export async function recordUsage(params: {
       )
     } else {
       await client.query(
-        `insert into user_balances (user_id, balance, updated_at) values ($1, $2, now())`,
+        `insert into user_balances (id, user_id, balance, updated_at) values (gen_random_uuid(), $1, $2, now())`,
         [params.userId, newBalance],
       )
     }

@@ -46,8 +46,8 @@ export async function POST(request: Request) {
 
       await db.query(
         `
-        insert into user_balances (user_id, balance, created_at, updated_at)
-        values ($1, 15, $2, $2)
+        insert into user_balances (id, user_id, balance, created_at, updated_at)
+        values (gen_random_uuid(), $1, 15, $2, $2)
         on conflict (user_id) do nothing
         `,
         [userId, now],
