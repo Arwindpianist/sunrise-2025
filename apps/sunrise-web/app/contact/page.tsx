@@ -22,10 +22,28 @@ import { getBrandRegistry } from "@repo/config"
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await resolveEffectiveBrandId("sunrise")
   const reg = getBrandRegistry(brand)
+  const ogImagePath =
+    brand === "sunset" ? "/og-image-sunset.png?v=20260709" : "/og-image-sunrise-v2.png"
+  const title = `Contact | ${reg.displayName}`
+  const description = `Reach the ${reg.displayName} team for account, billing, and product support.`
   return {
-    title: `Contact | ${reg.displayName}`,
-    description: `Reach the ${reg.displayName} team for account, billing, and product support.`,
+    title,
+    description,
     alternates: { canonical: "/contact" },
+    openGraph: {
+      title,
+      description,
+      url: "/contact",
+      siteName: reg.displayName,
+      images: [{ url: ogImagePath, width: 1200, height: 630, alt: title }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImagePath],
+    },
   }
 }
 

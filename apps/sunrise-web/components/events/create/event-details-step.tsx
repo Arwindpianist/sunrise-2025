@@ -71,11 +71,6 @@ export default function EventDetailsStep({ value, onChange, errors = {} }: Props
             onChange={(next) => onChange("eventDate", next)}
             allowClear
           />
-          {!value.eventDate ? (
-            <p className="text-xs text-muted-foreground">
-              Pick a date first. Hour and minute become available after a date is selected.
-            </p>
-          ) : null}
           {errors.eventDate ? (
             <p id="event-date-error" className="text-sm text-destructive" role="alert">
               {errors.eventDate}

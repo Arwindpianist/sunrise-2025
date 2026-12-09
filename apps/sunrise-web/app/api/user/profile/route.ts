@@ -55,7 +55,7 @@ export async function PATCH(request: Request) {
       userId,
       fullName,
     ])
-    revalidateTag(`user-profile-${userId}`)
+    revalidateTag(`user-profile-${userId}`, "max")
 
     return NextResponse.json({ full_name: fullName })
   } catch (error) {

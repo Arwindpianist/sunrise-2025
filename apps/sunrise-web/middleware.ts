@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
-import { refererMatchesAllowedHosts } from '@repo/config'
+import { getEffectiveBrandId, refererMatchesAllowedHosts } from '@repo/config'
 
 export async function middleware(request: NextRequest) {
   // Subscription security check
   const { pathname } = request.nextUrl
+
+  // Static /manifest.json is Sunrise-branded; rewrite on Sunset hosts.
+  if (pathname === '/manifest.json') {
+    const host = request.headers.get('host')
+    if (getEffectiveBrandId('sunrise', host) === 'sunset') {
+      return NextResponse.rewrite(new URL('/manifest-sunset.json', request.url))
+    }
+  }
   if (pathname.startsWith('/api/subscription/upgrade') || 
       pathname.startsWith('/api/subscription/downgrade') ||
       pathname.startsWith('/api/subscription/cancel')) {
@@ -81,6 +89,7 @@ export const config = {
     '/',
     '/login',
     '/register',
+    '/manifest.json',
     '/dashboard/:path*',
     '/api/subscription/:path*',
   ],

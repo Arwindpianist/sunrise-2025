@@ -3,8 +3,12 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Calendar, Clock, User, Share2, BookOpen, Heart, MessageSquare } from "lucide-react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { permanentRedirect } from "next/navigation"
+import type { Metadata } from "next"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+/** Unknown slugs get a framework 404 (not a soft 200). */
+export const dynamicParams = false
 
 interface BlogPost {
   id: string
@@ -428,22 +432,44 @@ const blogPosts: Record<string, BlogPost> = {
   }
 }
 
+export function generateStaticParams() {
+  return Object.keys(blogPosts).map((slug) => ({ slug }))
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const { slug } = await Promise.resolve(params)
+  if (brand === "sunset" || !blogPosts[slug]) {
+    return { robots: { index: false, follow: false }, title: "Not found" }
+  }
+  const post = blogPosts[slug]
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
+  }
+}
+
 export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }> | { slug: string }
 }) {
   const brand = await resolveEffectiveBrandId("sunrise")
-  // Sunset does not yet have memorial article bodies; return a real 404 instead of the index.
+  // Sunset has no memorial article bodies yet; hard redirect avoids soft-200 not-found.
   if (brand === "sunset") {
-    notFound()
+    permanentRedirect("/blog")
   }
 
   const { slug } = await Promise.resolve(params)
   const post = blogPosts[slug]
 
   if (!post) {
-    notFound()
+    permanentRedirect("/blog")
   }
 
   return (

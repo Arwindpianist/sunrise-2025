@@ -61,3 +61,8 @@ db_cluster*/
 .env*.backup
 xjahtacchdamjafbbfud.storage.zip
 .env*
+
+# Internal QA / review notes (do not publish)
+/sunrise-sunset-*-brief.md
+/pr1-review.md
+/*-fix-brief.md

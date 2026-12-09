@@ -27,6 +27,7 @@ const PUBLIC_STATIC_PATHS = [
 const EXISTING_BLOG_SLUGS = [
   "ultimate-event-planning-guide",
   "digital-invitation-strategies",
+  "contact-management-best-practices",
 ] as const
 
 const EXISTING_CASE_STUDY_SLUGS = [

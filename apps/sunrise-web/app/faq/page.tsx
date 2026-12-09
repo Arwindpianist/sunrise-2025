@@ -39,7 +39,7 @@ const faqData: FAQItem[] = [
   // Limits & Usage
   {
     question: "How does the token system work?",
-    answer: "Tokens are used to send messages across channels. Free users get 15 trial tokens. Paid plans include a monthly token allocation plus top-ups. Messaging still draws from your wallet at your plan's channel rates (current effective rate around RM0.14 per token after plan discounts).",
+    answer: "Tokens are used to send messages across channels. Free users get 15 trial tokens. Paid plans include a monthly token allocation plus top-ups. Messaging draws from your wallet at your plan's token rate (Free RM0.50, Basic RM0.22, Pro RM0.18, Enterprise RM0.14).",
     category: "limits"
   },
   {

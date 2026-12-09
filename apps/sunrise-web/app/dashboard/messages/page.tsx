@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSupabase } from "@/components/providers/supabase-provider"
+import { useSubscription } from "@/components/providers/subscription-provider"
+import { SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -117,6 +119,12 @@ export default function MessagesPage() {
   })
   const [loading, setLoading] = useState(true)
   const [resending, setResending] = useState<string | null>(null)
+  const { subscription } = useSubscription()
+  const tokenPrice =
+    subscription?.features?.tokenPrice ??
+    SUBSCRIPTION_FEATURES[subscription?.tier ?? "free"]?.tokenPrice ??
+    SUBSCRIPTION_FEATURES.free.tokenPrice
+  const listTokenPrice = SUBSCRIPTION_FEATURES.free.tokenPrice
 
   useEffect(() => {
     setMounted(true)
@@ -128,7 +136,7 @@ export default function MessagesPage() {
     } else {
       fetchMessages()
     }
-  }, [user, router])
+  }, [user, router, tokenPrice])
 
   const fetchMessages = async () => {
     try {
@@ -169,7 +177,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per email
-        cost: 0.14
+        cost: tokenPrice,
       }))
 
       // Process telegram logs into messages - each log entry represents one recipient
@@ -182,7 +190,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per telegram message
-        cost: 0.14
+        cost: tokenPrice,
       }))
 
       // Process discord logs - webhook messages (not per contact)
@@ -195,7 +203,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.14
+        cost: tokenPrice,
       }))
 
       // Process slack logs - webhook messages (not per contact)
@@ -208,7 +216,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.14
+        cost: tokenPrice,
       }))
 
       // Combine all messages and sort by sent_at
@@ -341,11 +349,9 @@ export default function MessagesPage() {
   }
 
   const calculateStats = (messages: Message[]) => {
-    // Savings vs list price (RM0.20) at current effective rate (RM0.14).
-    const TOKEN_LIST_PRICE = 0.2
-    const TOKEN_EFFECTIVE_PRICE = 0.14
+    // Savings vs Free list price at the user's plan token rate from billing.
     const calculateSavings = (tokens: number) =>
-      Math.max(0, tokens * (TOKEN_LIST_PRICE - TOKEN_EFFECTIVE_PRICE))
+      Math.max(0, tokens * (listTokenPrice - tokenPrice))
 
     const stats: MessageStats = {
       totalMessages: messages.length,

@@ -106,7 +106,11 @@ export function MemorialFlowDemo({ compact, className }: Props) {
 
   const eventDatePretty = useMemo(() => {
     try {
-      return format(new Date(form.eventDate), "EEEE, MMMM do yyyy, h:mm a")
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(form.eventDate)
+      if (!match) return form.eventDate
+      const [, y, m, d, hh, mm] = match
+      const local = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm))
+      return format(local, "EEEE, MMMM do yyyy, h:mm a")
     } catch {
       return form.eventDate
     }

@@ -94,7 +94,7 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
   return (
     <Card
       className={cn(
-        "fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-lg border-2 border-border bg-card/95 shadow-lg backdrop-blur-sm sm:left-auto",
+        "fixed bottom-24 left-4 right-4 z-30 mx-auto max-w-lg border-2 border-border bg-card/95 shadow-lg backdrop-blur-sm sm:bottom-4 sm:left-auto",
         isBrave ? "border-amber-500/35" : "border-primary/35",
         className,
       )}

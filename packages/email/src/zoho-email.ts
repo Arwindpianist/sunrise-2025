@@ -129,8 +129,12 @@ function footerNote(brand: EmailBrandId, reason: string): string {
 
 function brandHeader(brand: EmailBrandId, title: string, subtitle?: string): string {
   const meta = getEmailBrand(brand)
+  const site = brandSiteUrl(brand)
+  const logoUrl =
+    brand === "sunset" ? `${site}/favicon-sunset.svg` : `${site}/favicon.svg`
   return `
         <div style="background: ${meta.headerGradient}; padding: 32px 28px; text-align: center; color: #ffffff;">
+          <img src="${logoUrl}" alt="${meta.name}" width="40" height="40" style="display:inline-block;margin:0 0 12px 0;border:0;" />
           <p style="margin: 0 0 8px 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.92; font-family: Arial, sans-serif;">
             ${meta.name}${meta.welcomeMark}
           </p>
@@ -175,20 +179,19 @@ function brandShell(
       </div>`
 }
 
-/** Brand wrapper for bulk invitation HTML (logo header, footer, preferences link). */
+/** Brand wrapper for bulk invitation HTML (logo header + recipient-facing footer). */
 export function wrapInvitationEmailHtml(
   brand: EmailBrandId,
   opts: { eventTitle: string; bodyHtml: string },
 ): string {
   const meta = getEmailBrand(brand)
-  const site = brandSiteUrl(brand)
   const safeTitle = escapeEmailHtml(opts.eventTitle)
-  const preferences = `${site}/dashboard/settings`
+  // Recipients are contacts, not account holders — point opt-out at support, not /dashboard/settings.
   return brandShell(brand, {
     title: brand === "sunset" ? "Memorial notice" : "You're invited",
     subtitle: safeTitle,
     bodyHtml: opts.bodyHtml,
-    reason: `You're receiving this because someone shared “${safeTitle}” via ${meta.name}. <a href="${preferences}" style="color: ${meta.accent};">Manage notification preferences</a>`,
+    reason: `You're receiving this because someone shared “${safeTitle}” via ${meta.name}. To stop receiving messages like this, reply to this email or contact <a href="mailto:${meta.supportEmail}" style="color: ${meta.accent};">${meta.supportEmail}</a> with subject “Unsubscribe”.`,
   })
 }
 

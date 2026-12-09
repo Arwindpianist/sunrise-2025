@@ -97,7 +97,9 @@ export function CheckInStreak({
                 ) : isNext ? (
                   <Sparkles className="size-3.5" />
                 ) : (
-                  <span className="text-[11px] font-semibold tabular-nums">+{reward}</span>
+                  <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+                    ·
+                  </span>
                 )}
               </div>
 

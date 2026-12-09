@@ -40,6 +40,16 @@ const blogPosts: BlogPost[] = [
     author: "Sunrise Team",
     tags: ["Digital Marketing", "Invitations", "Strategy"]
   },
+  {
+    id: "contact-management-best-practices",
+    title: "Contact Management Best Practices for Event Organizers",
+    excerpt: "Organize, segment, and engage your guest list so invitations reach the right people and attendance stays high.",
+    category: "Event Planning",
+    readTime: "7 min read",
+    date: "January 8, 2025",
+    author: "Sunrise Team",
+    tags: ["Contacts", "Organization", "Best Practices"]
+  },
 ]
 
 const categories = [
