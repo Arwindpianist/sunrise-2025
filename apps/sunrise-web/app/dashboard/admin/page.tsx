@@ -118,6 +118,7 @@ export default function AdminDashboard() {
     try {
       if (status === 'loading') return
       if (!session) {
+        setLoading(false)
         router.push('/login')
         return
       }
@@ -126,20 +127,23 @@ export default function AdminDashboard() {
         credentials: 'include',
       })
       if (!adminCheckResponse.ok) {
+        setLoading(false)
         router.push('/dashboard')
         return
       }
       const userProfile = await adminCheckResponse.json()
 
       if (!userProfile?.isAdmin) {
+        setLoading(false)
         router.push('/dashboard')
         return
       }
 
       setUser(session.user)
-      fetchAdminData()
+      await fetchAdminData()
     } catch (error) {
       console.error('Error checking user:', error)
+      setLoading(false)
       router.push('/login')
     }
   }
@@ -371,7 +375,7 @@ export default function AdminDashboard() {
           <CardContent>
                 <div className="text-2xl font-bold">{stats.totalUsers.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-                  {stats.activeUsers} active this month
+                  {stats.activeUsers.toLocaleString()} new signups this month
             </p>
           </CardContent>
         </Card>
@@ -439,7 +443,20 @@ export default function AdminDashboard() {
           <CardContent>
                 <div className="text-2xl font-bold">{stats.totalEvents.toLocaleString()}</div>
                 <p className="text-xs text-muted-foreground">
-                  {stats.totalContacts.toLocaleString()} total contacts
+                  Platform events created
+                </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Contacts</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+                <div className="text-2xl font-bold">{stats.totalContacts.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Across all user address books
                 </p>
           </CardContent>
         </Card>

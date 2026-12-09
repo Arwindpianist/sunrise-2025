@@ -20,6 +20,7 @@ import SubscriptionStatus from "@/components/subscription-status"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
 import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
+import { featureFlags } from "@/lib/feature-flags"
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -159,16 +160,18 @@ export default function DashboardPage() {
               </Link>
             </Button>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Need help fast?{" "}
-            <button
-              type="button"
-              onClick={() => router.push("/dashboard/sos")}
-              className="font-medium text-destructive underline-offset-4 hover:underline"
-            >
-              Emergency SOS
-            </button>
-          </p>
+          {featureFlags.enableSos ? (
+            <p className="mt-4 text-xs text-muted-foreground">
+              Need help fast?{" "}
+              <button
+                type="button"
+                onClick={() => router.push("/dashboard/sos")}
+                className="font-medium text-destructive underline-offset-4 hover:underline"
+              >
+                Emergency SOS
+              </button>
+            </p>
+          ) : null}
         </section>
 
         <section className="mb-10">

@@ -23,7 +23,11 @@ const inter = Inter({ subsets: ["latin"] })
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await resolveEffectiveBrandId("sunrise")
   const reg = getBrandRegistry(brand)
-  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? reg.siteOriginDefault
+  // Prefer the brand registry origin so Sunset never inherits Sunrise's SITE_URL.
+  const siteOrigin =
+    brand === "sunset"
+      ? reg.siteOriginDefault
+      : process.env.NEXT_PUBLIC_SITE_URL ?? reg.siteOriginDefault
   const metadataBase = new URL(siteOrigin)
   const faviconPath = brand === "sunset" ? "/favicon-sunset.svg" : "/favicon.svg"
   const ogImagePath =

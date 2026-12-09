@@ -2,6 +2,8 @@ import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 export default async function PrivacyPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const adminEmail = `admin@${domain}`
   const pageBg = isSunset
     ? "sunset-marketing min-h-screen bg-background text-foreground"
     : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"
@@ -42,8 +44,8 @@ export default async function PrivacyPage() {
               <p><strong className={isSunset ? "text-foreground" : ""}>Data Controller:</strong> Sunrise Sunset Services</p>
               <p><strong>Business Registration No:</strong> 202503184225 (CT0152300-K)</p>
               <p><strong>Business Type:</strong> Sole Proprietorship</p>
-              <p><strong>Email:</strong> <a href="mailto:admin@sunrise-2025.com" className={link}>admin@sunrise-2025.com</a></p>
-              <p><strong>Data Protection Officer:</strong> admin@sunrise-2025.com</p>
+              <p><strong>Email:</strong> <a href={`mailto:${adminEmail}`} className={link}>{adminEmail}</a></p>
+              <p><strong>Data Protection Officer:</strong> {adminEmail}</p>
             </div>
           </div>
 
@@ -197,7 +199,7 @@ export default async function PrivacyPage() {
                 <p className={`${body} text-sm mb-2`}>You can exercise these rights by:</p>
                 <ul className={`list-disc list-inside text-sm space-y-1 ml-4 ${body}`}>
                   <li>Using our <a href="/dashboard/data-management" className={link}>Data Management Dashboard</a></li>
-                  <li>Emailing us at <a href="mailto:admin@sunrise-2025.com" className={link}>admin@sunrise-2025.com</a></li>
+                  <li>Emailing us at <a href={`mailto:${adminEmail}`} className={link}>{adminEmail}</a></li>
                   <li>Contacting our Data Protection Officer</li>
             </ul>
                 <p className={`${body} text-sm mt-2`}>
@@ -302,7 +304,7 @@ export default async function PrivacyPage() {
                 <h3 className="font-semibold text-red-800 mb-2">Filing a Complaint</h3>
                 <p className="text-red-700 text-sm mb-2">If you have concerns about our data processing, you can:</p>
                 <ul className="list-disc list-inside text-red-700 text-sm space-y-1 ml-4">
-                  <li>Contact us first at <a href="mailto:admin@sunrise-2025.com" className={link}>admin@sunrise-2025.com</a></li>
+                  <li>Contact us first at <a href={`mailto:${adminEmail}`} className={link}>{adminEmail}</a></li>
                   <li>File a complaint with the Personal Data Protection Department</li>
                 </ul>
               </div>
@@ -326,8 +328,8 @@ export default async function PrivacyPage() {
               <p>Business Registration No: 202503184225 (CT0152300-K)</p>
               <p>Business Type: Sole Proprietorship</p>
               <p>Business Start Date: 6 July 2025</p>
-              <p>Email: <a href="mailto:admin@sunrise-2025.com" className={link}>admin@sunrise-2025.com</a></p>
-              <p>Data Protection Officer: <a href="mailto:admin@sunrise-2025.com" className={link}>admin@sunrise-2025.com</a></p>
+              <p>Email: <a href={`mailto:${adminEmail}`} className={link}>{adminEmail}</a></p>
+              <p>Data Protection Officer: <a href={`mailto:${adminEmail}`} className={link}>{adminEmail}</a></p>
             </div>
           </div>
         </div>

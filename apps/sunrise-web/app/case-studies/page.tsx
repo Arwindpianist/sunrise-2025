@@ -104,86 +104,12 @@ const caseStudies: CaseStudy[] = [
     featured: true,
     tags: ["Corporate", "Conference", "Large Scale", "Multi-Location"]
   },
-  {
-    id: "birthday-celebration",
-    title: "Perfect 50th Birthday: Family Celebration Success",
-    subtitle: "Creating a memorable milestone celebration for 75 guests",
-    description: "A family wanted to create a special 50th birthday celebration that would bring together family and friends from across the country. They needed help managing RSVPs, coordinating travel arrangements, and creating a personalized experience.",
-    category: "Birthday",
-    client: "Sunrise Team",
-    eventType: "50th Birthday Celebration",
-    attendees: 75,
-    duration: "4 months",
-    challenges: [
-      "Coordinating guests from 8 different states",
-      "Managing travel arrangements and accommodations",
-      "Creating personalized experiences for different guest groups",
-      "Ensuring smooth day-of coordination"
-    ],
-    solutions: [
-      "Used Sunrise-2025's contact categorization to group guests by location",
-      "Created automated travel reminder sequences",
-      "Implemented personalized messaging for different guest segments",
-      "Utilized the platform's scheduling features for day-of coordination"
-    ],
-    results: [
-      "100% of invited guests attended",
-      "Reduced coordination time by 50%",
-      "Guests praised the personalized communication",
-      "Created lasting memories for the entire family"
-    ],
-    metrics: {
-      attendanceRate: "100%",
-      timeSaved: "50%",
-      costReduction: "20%",
-      satisfactionScore: "5.0/5"
-    },
-    tags: ["Birthday", "Milestone", "Family", "Multi-State"]
-  },
-  {
-    id: "charity-fundraiser",
-    title: "Fundraising Success: Charity Gala Excellence",
-    subtitle: "Organizing a 300-person charity gala that exceeded fundraising goals",
-    description: "A charity foundation needed to organize their annual fundraising gala, which was their primary source of funding for the year. They required a solution that would help them manage guest lists, track donations, and create an engaging experience.",
-    category: "Charity",
-    client: "Sunrise Team",
-    eventType: "Charity Gala",
-    attendees: 300,
-    duration: "8 months",
-    challenges: [
-      "Managing VIP guest lists and donor relationships",
-      "Tracking RSVPs and donation commitments",
-      "Coordinating with multiple sponsors and vendors",
-      "Ensuring smooth check-in and donation collection"
-    ],
-    solutions: [
-      "Implemented Sunrise-2025's contact management for donor tracking",
-      "Created automated follow-up sequences for donation reminders",
-      "Used multi-channel communication for VIP guests",
-      "Leveraged the platform's analytics for donor engagement"
-    ],
-    results: [
-      "Exceeded fundraising goal by 25%",
-      "Increased donor retention by 40%",
-      "Reduced administrative costs by 35%",
-      "Improved guest experience and engagement"
-    ],
-    metrics: {
-      attendanceRate: "92%",
-      timeSaved: "45%",
-      costReduction: "35%",
-      satisfactionScore: "4.8/5"
-    },
-    tags: ["Charity", "Fundraising", "VIP", "Donor Management"]
-  }
 ]
 
 const categories = [
   { name: "All", count: caseStudies.length },
   { name: "Wedding", count: caseStudies.filter(cs => cs.category === "Wedding").length },
   { name: "Corporate", count: caseStudies.filter(cs => cs.category === "Corporate").length },
-  { name: "Birthday", count: caseStudies.filter(cs => cs.category === "Birthday").length },
-  { name: "Charity", count: caseStudies.filter(cs => cs.category === "Charity").length }
 ]
 
 export default async function CaseStudiesPage() {

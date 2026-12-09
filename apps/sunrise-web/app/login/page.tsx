@@ -22,7 +22,7 @@ function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE !== "false"
+  const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE === "true"
 
   useEffect(() => {
     const checkSession = async () => {
@@ -70,8 +70,8 @@ function LoginForm() {
       })
       if (result?.error) {
         toast({
-          title: "Error",
-          description: "Invalid credentials",
+          title: "Sign in failed",
+          description: "Invalid email or password. Please try again or reset your password.",
           variant: "destructive",
         })
         return
@@ -79,11 +79,17 @@ function LoginForm() {
       if (result?.ok) {
         const redirectTo = searchParams.get('redirectedFrom') || '/dashboard'
         router.replace(redirectTo)
+        return
       }
+      toast({
+        title: "Sign in failed",
+        description: "Invalid email or password. Please try again.",
+        variant: "destructive",
+      })
     } catch (error) {
       toast({
-        title: "Error",
-        description: "An unexpected error occurred",
+        title: "Sign in failed",
+        description: "Invalid email or password. Please try again.",
         variant: "destructive",
       })
     } finally {

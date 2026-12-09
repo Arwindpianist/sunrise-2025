@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Users, Calendar, Clock, Star, ArrowRight, CheckCircle, TrendingUp, Target, Award } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import SunsetCaseStudies from "@/components/public/sunset-case-studies"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface CaseStudy {
@@ -339,12 +338,20 @@ const caseStudies: Record<string, CaseStudy> = {
   }
 }
 
-export default async function CaseStudyPage({ params }: { params: { slug: string } }) {
+export default async function CaseStudyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}) {
   const brand = await resolveEffectiveBrandId("sunrise")
-  if (brand === "sunset") return <SunsetCaseStudies />
+  // Sunset does not yet have memorial case-study bodies; return a real 404 instead of the index.
+  if (brand === "sunset") {
+    notFound()
+  }
 
-  const caseStudy = caseStudies[params.slug]
-  
+  const { slug } = await Promise.resolve(params)
+  const caseStudy = caseStudies[slug]
+
   if (!caseStudy) {
     notFound()
   }

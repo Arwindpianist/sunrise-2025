@@ -7,4 +7,7 @@ Disallow: /contact-form/
 Disallow: /onboarding/
 Disallow: /auth/
 
+# Brand-specific sitemap URLs are emitted by app/robots.ts at request time.
+# Keep this static file as a safe fallback for crawlers that ignore the dynamic route.
 Sitemap: https://sunrise-2025.com/sitemap.xml
+Sitemap: https://sunset-2025.com/sitemap.xml

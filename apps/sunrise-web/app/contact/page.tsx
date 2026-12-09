@@ -16,9 +16,18 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import type { Metadata } from "next"
+import { getBrandRegistry } from "@repo/config"
 
-const ADMIN_EMAIL = "admin@sunrise-2025.com"
-const SUPPORT_EMAIL = "support@sunrise-2025.com"
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+  return {
+    title: `Contact | ${reg.displayName}`,
+    description: `Reach the ${reg.displayName} team for account, billing, and product support.`,
+    alternates: { canonical: "/contact" },
+  }
+}
 
 const brandPrimaryButton =
   "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm hover:from-orange-600 hover:to-rose-600 focus-visible:ring-orange-400/40 border-0"
@@ -38,6 +47,9 @@ export default async function ContactPage() {
   const brand = await resolveEffectiveBrandId("sunrise")
   const isSunset = brand === "sunset"
   const brandName = isSunset ? "Sunset" : "Sunrise"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const ADMIN_EMAIL = `admin@${domain}`
+  const SUPPORT_EMAIL = `support@${domain}`
 
   return (
     <div className={isSunset ? "sunset-marketing relative min-h-[calc(100dvh-4rem)] overflow-hidden border-t border-border bg-background" : "relative min-h-[calc(100dvh-4rem)] overflow-hidden border-t border-orange-100/90 bg-gradient-to-b from-orange-50 via-white to-rose-50"}>

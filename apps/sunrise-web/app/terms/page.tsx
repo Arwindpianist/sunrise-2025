@@ -5,6 +5,8 @@ const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL ?? "https://sunset-2025.co
 
 export default async function TermsPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const adminEmail = `admin@${domain}`
   const pageBg = isSunset
     ? "sunset-marketing min-h-screen bg-background text-foreground"
     : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"
@@ -108,8 +110,8 @@ export default async function TermsPage() {
             <div className={`${body} space-y-1`}>
               <p>
                 Email:{" "}
-                <a href="mailto:admin@sunrise-2025.com" className={link}>
-                  admin@sunrise-2025.com
+                <a href={`mailto:${adminEmail}`} className={link}>
+                  {adminEmail}
                 </a>
               </p>
               <p>

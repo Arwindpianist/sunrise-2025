@@ -72,6 +72,7 @@ export default function ManageUsersPage() {
   const [newTier, setNewTier] = useState("")
   const [stripeSubscriptionId, setStripeSubscriptionId] = useState("")
   const [newTokenBalance, setNewTokenBalance] = useState("")
+  const [userSearch, setUserSearch] = useState("")
 
   // Test notifications
   const [notifyUserIds, setNotifyUserIds] = useState<string[]>([])
@@ -546,25 +547,54 @@ export default function ManageUsersPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="user-search">Search users</Label>
+                  <Input
+                    id="user-search"
+                    placeholder="Filter by email or name..."
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                  />
+                </div>
                 <div>
                   <Label htmlFor="user-select">Choose a user to manage</Label>
-                  <Select value={selectedUserId} onValueChange={handleUserSelect}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a user..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          <div className="flex items-center space-x-2">
-                            <span>{user.email}</span>
-                            {user.full_name && (
-                              <Badge variant="secondary">{user.full_name}</Badge>
-                            )}
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {users.length === 0 ? (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      No users loaded yet. Refresh the page or check admin API access.
+                    </p>
+                  ) : (
+                    <Select value={selectedUserId || undefined} onValueChange={handleUserSelect}>
+                      <SelectTrigger id="user-select">
+                        <SelectValue placeholder="Select a user..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {users
+                          .filter((user) => {
+                            const q = userSearch.trim().toLowerCase()
+                            if (!q) return true
+                            return (
+                              user.email.toLowerCase().includes(q) ||
+                              (user.full_name || "").toLowerCase().includes(q)
+                            )
+                          })
+                          .slice(0, 200)
+                          .map((user) => (
+                            <SelectItem key={user.id} value={user.id}>
+                              <div className="flex items-center space-x-2">
+                                <span>{user.email}</span>
+                                {user.full_name && (
+                                  <Badge variant="secondary">{user.full_name}</Badge>
+                                )}
+                              </div>
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {users.length} user{users.length === 1 ? "" : "s"} available
+                    {userSearch.trim() ? " (filtered)" : ""}
+                  </p>
                 </div>
 
                 {selectedUser && (

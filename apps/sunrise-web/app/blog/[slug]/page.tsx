@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Calendar, Clock, User, Share2, BookOpen, Heart, MessageSquare } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import SunsetBlog from "@/components/public/sunset-blog"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 interface BlogPost {
@@ -429,12 +428,20 @@ const blogPosts: Record<string, BlogPost> = {
   }
 }
 
-export default async function BlogPostPage({ params }: { params: { slug: string } }) {
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}) {
   const brand = await resolveEffectiveBrandId("sunrise")
-  if (brand === "sunset") return <SunsetBlog />
+  // Sunset does not yet have memorial article bodies; return a real 404 instead of the index.
+  if (brand === "sunset") {
+    notFound()
+  }
 
-  const post = blogPosts[params.slug]
-  
+  const { slug } = await Promise.resolve(params)
+  const post = blogPosts[slug]
+
   if (!post) {
     notFound()
   }

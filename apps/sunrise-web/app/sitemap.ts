@@ -1,253 +1,70 @@
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from "next"
+import { getBrandRegistry } from "@repo/config"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+/** Only list public URLs that resolve to real content (no auth-gated dashboard paths). */
+const PUBLIC_STATIC_PATHS = [
+  "",
+  "/about",
+  "/features",
+  "/pricing",
+  "/blog",
+  "/resources",
+  "/case-studies",
+  "/faq",
+  "/help",
+  "/contact",
+  "/contact-info",
+  "/login",
+  "/register",
+  "/privacy",
+  "/terms",
+  "/cookie-policy",
+  "/pdpa-compliance",
+] as const
+
+/** Detail pages that have real content modules today. */
+const EXISTING_BLOG_SLUGS = [
+  "ultimate-event-planning-guide",
+  "digital-invitation-strategies",
+] as const
+
+const EXISTING_CASE_STUDY_SLUGS = [
+  "wedding-success-story",
+  "corporate-conference",
+] as const
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://sunrise-2025.com'
-  const currentDate = new Date()
-  
-  // Static pages with SEO optimization
-  const staticPages = [
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/features`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/pricing`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/resources`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/case-studies`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/faq`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/help`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/register`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/cookie-policy`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/pdpa-compliance`,
-      lastModified: currentDate,
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/contact-info`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.4,
-    },
-  ]
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const baseUrl = getBrandRegistry(brand).siteOriginDefault.replace(/\/$/, "")
+  // Stable lastModified avoids "request time" churn; bump when content ships.
+  const lastModified = new Date("2026-12-10T00:00:00.000Z")
 
-  // Blog posts
-  const blogPosts = [
-    {
-      url: `${baseUrl}/blog/ultimate-event-planning-guide`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/digital-invitation-strategies`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/contact-management-best-practices`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/multi-channel-communication`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/event-automation-tools`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/wedding-planning-tips`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/corporate-event-success`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blog/seasonal-event-ideas`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-  ]
+  const staticPages: MetadataRoute.Sitemap = PUBLIC_STATIC_PATHS.map((path) => ({
+    url: path ? `${baseUrl}${path}` : baseUrl,
+    lastModified,
+    changeFrequency: path === "" ? "weekly" : "monthly",
+    priority: path === "" ? 1 : path === "/pricing" ? 0.9 : 0.7,
+  }))
 
-  // Case studies
-  const caseStudies = [
-    {
-      url: `${baseUrl}/case-studies/wedding-success-story`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/case-studies/corporate-conference`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/case-studies/birthday-celebration`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/case-studies/charity-fundraiser`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    },
-  ]
+  // Sunset marketing content for blog/case studies is index-only for now.
+  if (brand === "sunset") {
+    return staticPages
+  }
 
-  // Dashboard pages (public landing pages)
-  const dashboardPages = [
-    {
-      url: `${baseUrl}/dashboard`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dashboard/contacts`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dashboard/events`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dashboard/balance`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dashboard/messages`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/dashboard/email-logs`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/dashboard/telegram-logs`,
-      lastModified: currentDate,
-      changeFrequency: 'daily' as const,
-      priority: 0.5,
-    },
-  ]
+  const blogPosts: MetadataRoute.Sitemap = EXISTING_BLOG_SLUGS.map((slug) => ({
+    url: `${baseUrl}/blog/${slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }))
 
-  // Event creation pages
-  const eventPages = [
-    {
-      url: `${baseUrl}/dashboard/events/create`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
-  ]
+  const caseStudies: MetadataRoute.Sitemap = EXISTING_CASE_STUDY_SLUGS.map((slug) => ({
+    url: `${baseUrl}/case-studies/${slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }))
 
-  // Combine all pages
-  const allPages = [...staticPages, ...blogPosts, ...caseStudies, ...dashboardPages, ...eventPages]
-
-  return allPages
-} 
+  return [...staticPages, ...blogPosts, ...caseStudies]
+}

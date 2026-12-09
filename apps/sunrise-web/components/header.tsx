@@ -10,6 +10,7 @@ import { LogOut, User, Menu, AlertTriangle } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useState } from "react"
 import MobileMenu from "./mobile-menu"
+import { featureFlags } from "@/lib/feature-flags"
 
 export default function Header() {
   const brand = useBrand()
@@ -127,12 +128,14 @@ export default function Header() {
                   </Button>
                 </Link>
 
-                <Link href="/dashboard/sos">
-                  <Button variant="ghost" size="sm" className={sosClass}>
-                    <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">SOS</span>
-                  </Button>
-                </Link>
+                {featureFlags.enableSos ? (
+                  <Link href="/dashboard/sos">
+                    <Button variant="ghost" size="sm" className={sosClass}>
+                      <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">SOS</span>
+                    </Button>
+                  </Link>
+                ) : null}
 
                 <Button variant="ghost" size="sm" onClick={handleSignOut} className={ghostAuth}>
                   <LogOut className="h-4 w-4 mr-1 sm:mr-2" />
