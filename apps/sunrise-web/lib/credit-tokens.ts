@@ -76,16 +76,18 @@ async function creditWithClient(
     )
   }
 
+  // amount is double precision; tokens is numeric — bind separately so Postgres
+  // does not infer a single conflicting type for one parameter.
   await client.query(
     `
     insert into transactions (
       id, user_id, type, amount, description, status, created_at, tokens
     )
     values (
-      gen_random_uuid(), $1, $2, $3, $4, 'completed', now(), $3
+      gen_random_uuid(), $1, $2, $3::float8, $4, 'completed', now(), $5::numeric
     )
     `,
-    [userId, type, amount, description],
+    [userId, type, amount, description, amount],
   )
 
   return { newBalance }

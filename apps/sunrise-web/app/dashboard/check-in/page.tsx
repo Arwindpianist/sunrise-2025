@@ -20,11 +20,15 @@ import {
   Flame,
   Gift,
   Loader2,
+  Lock,
   Sparkles,
 } from "lucide-react"
 
 type CheckInStatus = {
   today: string
+  eligible?: boolean
+  locked?: boolean
+  tier?: string
   checkedInToday: boolean
   currentStreakDay: number
   nextStreakDay: number
@@ -134,7 +138,7 @@ export default function CheckInPage() {
   }, [status])
 
   const handleClaim = async () => {
-    if (claiming || status?.checkedInToday) return
+    if (claiming || status?.checkedInToday || status?.locked) return
     setClaiming(true)
     try {
       const res = await fetch("/api/check-in", {
@@ -144,6 +148,17 @@ export default function CheckInPage() {
       const data = await res.json()
       if (res.status === 401) {
         router.push("/login")
+        return
+      }
+      if (res.status === 403) {
+        setStatus(data)
+        toast({
+          title: "Paid plan required",
+          description: isSunset
+            ? "Daily check-in rewards are included with Basic and above."
+            : "Upgrade to Basic or higher to claim daily check-in tokens.",
+          variant: "destructive",
+        })
         return
       }
       if (res.status === 409) {
@@ -184,6 +199,7 @@ export default function CheckInPage() {
   const claimLabel = status
     ? `Claim +${status.nextReward} token${status.nextReward === 1 ? "" : "s"}`
     : "Claim reward"
+  const isLocked = Boolean(status?.locked)
 
   return (
     <div
@@ -267,7 +283,27 @@ export default function CheckInPage() {
                 </div>
 
                 <div className="relative w-full shrink-0 lg:w-auto lg:min-w-[16rem]">
-                  {status.checkedInToday ? (
+                  {isLocked ? (
+                    <div
+                      className={cn(
+                        "rounded-2xl border px-4 py-4",
+                        isSunset
+                          ? "border-rose-500/30 bg-rose-500/10"
+                          : "border-amber-500/35 bg-amber-500/10",
+                      )}
+                    >
+                      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <Lock className="size-5" />
+                        Locked on Free
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Daily check-in rewards unlock on Basic and above.
+                      </p>
+                      <Button size="sm" className="mt-3 w-full" asChild>
+                        <Link href="/dashboard/plan">Upgrade plan</Link>
+                      </Button>
+                    </div>
+                  ) : status.checkedInToday ? (
                     <div
                       className={cn(
                         "rounded-2xl border px-4 py-4",
@@ -404,12 +440,14 @@ export default function CheckInPage() {
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                      status.checkedInToday
+                      isLocked
                         ? "bg-muted text-muted-foreground"
-                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+                        : status.checkedInToday
+                          ? "bg-muted text-muted-foreground"
+                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
                     )}
                   >
-                    {status.checkedInToday ? "Claimed" : "Available now"}
+                    {isLocked ? "Locked" : status.checkedInToday ? "Claimed" : "Available now"}
                   </span>
                 </div>
                 <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
@@ -465,7 +503,7 @@ export default function CheckInPage() {
                     Complete consecutive MYT days. Miss one and you restart at day 1.
                   </p>
                 </div>
-                {!status.checkedInToday ? (
+                {!isLocked && !status.checkedInToday ? (
                   <Button
                     size="sm"
                     disabled={claiming}
@@ -489,14 +527,36 @@ export default function CheckInPage() {
                 ) : null}
               </div>
 
-              <CheckInStreak
-                currentStreakDay={status.currentStreakDay}
-                checkedInToday={status.checkedInToday}
-                nextStreakDay={status.nextStreakDay}
-                rewardSchedule={status.rewardSchedule}
-              />
+              <div className={cn(isLocked && "pointer-events-none opacity-55")}>
+                <CheckInStreak
+                  currentStreakDay={status.currentStreakDay}
+                  checkedInToday={status.checkedInToday}
+                  nextStreakDay={status.nextStreakDay}
+                  rewardSchedule={status.rewardSchedule}
+                />
+              </div>
 
-              {!status.checkedInToday ? (
+              {isLocked ? (
+                <div
+                  className={cn(
+                    "mt-5 flex flex-col gap-3 rounded-2xl border px-4 py-4 sm:flex-row sm:items-center sm:justify-between",
+                    isSunset
+                      ? "border-rose-500/30 bg-rose-500/10"
+                      : "border-amber-500/35 bg-amber-500/10",
+                  )}
+                >
+                  <div className="flex items-start gap-2 text-sm text-foreground">
+                    <Lock className="mt-0.5 size-4 shrink-0" />
+                    <p>
+                      Free plans can browse the streak, but claiming daily tokens requires Basic or
+                      higher.
+                    </p>
+                  </div>
+                  <Button size="sm" className="shrink-0" asChild>
+                    <Link href="/dashboard/plan">View plans</Link>
+                  </Button>
+                </div>
+              ) : !status.checkedInToday ? (
                 <Button
                   size="lg"
                   disabled={claiming}

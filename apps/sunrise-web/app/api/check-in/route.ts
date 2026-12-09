@@ -13,8 +13,28 @@ import {
 
 export const dynamic = "force-dynamic"
 
+async function getSubscriptionTier(userId: string): Promise<string> {
+  const { rows } = await db.query<{ tier: string | null }>(
+    `
+    select tier
+    from user_subscriptions
+    where user_id = $1::uuid
+    order by created_at desc nulls last
+    limit 1
+    `,
+    [userId],
+  )
+  return (rows[0]?.tier || "free").toLowerCase()
+}
+
+function isPaidTier(tier: string): boolean {
+  return tier !== "free"
+}
+
 async function buildStatusPayload(userId: string) {
   const today = mytDateString()
+  const tier = await getSubscriptionTier(userId)
+  const eligible = isPaidTier(tier)
 
   const latestRes = await db.query<CheckInRow>(
     `
@@ -53,6 +73,9 @@ async function buildStatusPayload(userId: string) {
 
   return {
     today,
+    eligible,
+    tier,
+    locked: !eligible,
     checkedInToday: alreadyCheckedIn,
     /** Streak day completed today; 0 if not checked in today. */
     currentStreakDay: alreadyCheckedIn ? streakDay : 0,
@@ -97,6 +120,18 @@ export async function POST() {
   }
 
   const userId = session.user.id
+  const tier = await getSubscriptionTier(userId)
+  if (!isPaidTier(tier)) {
+    const status = await buildStatusPayload(userId)
+    return NextResponse.json(
+      {
+        error: "Daily check-in is available on paid plans",
+        ...status,
+      },
+      { status: 403 },
+    )
+  }
+
   const today = mytDateString()
   const client = await db.connect()
 
