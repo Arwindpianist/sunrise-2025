@@ -46,6 +46,7 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 import { useBrand } from "@repo/ui/brand-provider"
+import { DASHBOARD_ADMIN_EMAIL } from "@/lib/dashboard-admin-constants"
 
 function NavLink({
   href,
@@ -86,29 +87,10 @@ export function DashboardNav() {
   const [isSwitchingBrand, setIsSwitchingBrand] = useState(false)
 
   useEffect(() => {
-    const checkAdminStatus = async () => {
-      if (!user) {
-        setIsAdmin(false)
-        setIsLoading(false)
-        return
-      }
-
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession()
-        const userEmail = session?.user?.email
-        setIsAdmin(userEmail === "[redacted]")
-      } catch (error) {
-        console.error("Error checking admin status:", error)
-        setIsAdmin(false)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    checkAdminStatus()
-  }, [user, supabase])
+    // Compat supabase.auth.getSession() always returns null; use NextAuth user from provider.
+    setIsAdmin(user?.email === DASHBOARD_ADMIN_EMAIL)
+    setIsLoading(false)
+  }, [user])
 
   useEffect(() => {
     const onLogsRoute =

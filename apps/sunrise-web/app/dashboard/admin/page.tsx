@@ -122,7 +122,9 @@ export default function AdminDashboard() {
         return
       }
 
-      const adminCheckResponse = await fetch('/api/admin/check-user')
+      const adminCheckResponse = await fetch('/api/admin/check-user', {
+        credentials: 'include',
+      })
       if (!adminCheckResponse.ok) {
         router.push('/dashboard')
         return
@@ -131,16 +133,16 @@ export default function AdminDashboard() {
 
       if (!userProfile?.isAdmin) {
         router.push('/dashboard')
-          return
-        }
+        return
+      }
 
       setUser(session.user)
       fetchAdminData()
-      } catch (error) {
+    } catch (error) {
       console.error('Error checking user:', error)
       router.push('/login')
-      }
     }
+  }
 
   const fetchAdminData = async () => {
     try {
