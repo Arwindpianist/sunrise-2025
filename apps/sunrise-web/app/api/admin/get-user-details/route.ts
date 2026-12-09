@@ -23,15 +23,19 @@ export async function GET(request: Request) {
       )
     }
 
-    // Check if user is admin
-    const userEmail = session.user.email
-    if (userEmail !== "[redacted]") {
+    const { data: adminProfile, error: adminError } = await supabase
+      .from("users")
+      .select("subscription_plan")
+      .eq("id", session.user.id)
+      .single()
+
+    if (adminError || adminProfile?.subscription_plan !== "admin") {
       return new NextResponse(
-        JSON.stringify({ error: 'Admin access required' }),
-        { 
+        JSON.stringify({ error: "Admin access required" }),
+        {
           status: 403,
-          headers: { 'Content-Type': 'application/json' },
-        }
+          headers: { "Content-Type": "application/json" },
+        },
       )
     }
 

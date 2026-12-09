@@ -3,9 +3,15 @@ import "server-only"
 import type { Session } from "next-auth"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { DASHBOARD_ADMIN_EMAIL } from "@/lib/dashboard-admin-constants"
+import { db } from "@/lib/db"
 
-export { DASHBOARD_ADMIN_EMAIL }
+export async function isDashboardAdminUserId(userId: string): Promise<boolean> {
+  const { rows } = await db.query<{ subscription_plan: string | null }>(
+    `select subscription_plan from users where id = $1::uuid limit 1`,
+    [userId],
+  )
+  return rows[0]?.subscription_plan === "admin"
+}
 
 export async function requireDashboardAdmin(): Promise<
   | { ok: true; session: Session }
@@ -15,7 +21,8 @@ export async function requireDashboardAdmin(): Promise<
   if (!session?.user?.id) {
     return { ok: false, status: 401, error: "Unauthorized" }
   }
-  if (session.user.email !== DASHBOARD_ADMIN_EMAIL) {
+  const isAdmin = await isDashboardAdminUserId(session.user.id)
+  if (!isAdmin) {
     return { ok: false, status: 403, error: "Forbidden" }
   }
   return { ok: true, session }

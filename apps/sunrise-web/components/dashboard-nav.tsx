@@ -46,7 +46,6 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 import { useBrand } from "@repo/ui/brand-provider"
-import { DASHBOARD_ADMIN_EMAIL } from "@/lib/dashboard-admin-constants"
 
 function NavLink({
   href,
@@ -87,9 +86,29 @@ export function DashboardNav() {
   const [isSwitchingBrand, setIsSwitchingBrand] = useState(false)
 
   useEffect(() => {
-    // Compat supabase.auth.getSession() always returns null; use NextAuth user from provider.
-    setIsAdmin(user?.email === DASHBOARD_ADMIN_EMAIL)
-    setIsLoading(false)
+    let cancelled = false
+    const checkAdminStatus = async () => {
+      if (!user) {
+        if (!cancelled) {
+          setIsAdmin(false)
+          setIsLoading(false)
+        }
+        return
+      }
+      try {
+        const res = await fetch("/api/admin/check-user", { credentials: "include" })
+        const payload = await res.json().catch(() => ({}))
+        if (!cancelled) setIsAdmin(Boolean(res.ok && payload?.isAdmin))
+      } catch {
+        if (!cancelled) setIsAdmin(false)
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
+    }
+    void checkAdminStatus()
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useEffect(() => {

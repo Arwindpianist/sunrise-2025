@@ -28,7 +28,6 @@ import {
 } from "lucide-react"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
-import { DASHBOARD_ADMIN_EMAIL } from "@/lib/dashboard-admin-constants"
 import { toast } from "@/components/ui/use-toast"
 
 interface User {
@@ -88,19 +87,20 @@ export default function ManageUsersPage() {
       }
 
       try {
-        const userEmail = session?.user?.email
-        const isUserAdmin = userEmail === DASHBOARD_ADMIN_EMAIL
+        const res = await fetch("/api/admin/check-user", { credentials: "include" })
+        const payload = await res.json().catch(() => ({}))
+        const isUserAdmin = Boolean(res.ok && payload?.isAdmin)
         setIsAdmin(isUserAdmin)
-        
+
         if (!isUserAdmin) {
-          router.push('/dashboard')
+          router.push("/dashboard")
           return
         }
 
         await fetchUsers()
       } catch (error) {
         console.error("Error checking admin status:", error)
-        router.push('/dashboard')
+        router.push("/dashboard")
       } finally {
         setIsLoading(false)
       }

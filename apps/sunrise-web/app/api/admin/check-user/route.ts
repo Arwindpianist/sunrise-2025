@@ -1,29 +1,22 @@
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
-import { DASHBOARD_ADMIN_EMAIL } from "@/lib/dashboard-admin-constants"
+import { requireDashboardAdmin } from "@/lib/dashboard-admin"
 
 export const dynamic = "force-dynamic"
 
-/** Admin gate used by /dashboard/admin — returns { isAdmin }. */
+/** Admin gate used by dashboard UI — returns { isAdmin }. */
 export async function GET() {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user?.id) {
-      return NextResponse.json({ isAdmin: false, error: "Unauthorized" }, { status: 401 })
-    }
-
-    const email = session.user.email ?? ""
-    const isAdmin = email === DASHBOARD_ADMIN_EMAIL
-
-    if (!isAdmin) {
-      return NextResponse.json({ isAdmin: false, error: "Forbidden" }, { status: 403 })
+    const gate = await requireDashboardAdmin()
+    if (!gate.ok) {
+      return NextResponse.json(
+        { isAdmin: false, error: gate.error },
+        { status: gate.status },
+      )
     }
 
     return NextResponse.json({
       isAdmin: true,
-      email,
-      userId: session.user.id,
+      userId: gate.session.user.id,
     })
   } catch (error) {
     console.error("Error checking admin user:", error)
