@@ -4,14 +4,12 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Download, 
-  X, 
-  Smartphone, 
-  Bell, 
+import {
+  Download,
+  X,
+  Smartphone,
   Shield,
   AlertTriangle,
-  CheckCircle
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useBrand } from "@repo/ui/brand-provider"
@@ -20,6 +18,8 @@ interface PWAInstallBannerProps {
   className?: string
 }
 
+const DISMISS_KEY = "pwa-banner-dismissed"
+
 export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
   const brand = useBrand()
   const appName = brand === "sunset" ? "Sunset" : "Sunrise"
@@ -27,89 +27,91 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
   const [isInstalled, setIsInstalled] = useState(false)
   const [isBrave, setIsBrave] = useState(false)
-  const [hasShownBanner, setHasShownBanner] = useState(false)
 
   useEffect(() => {
-    // Check if Brave browser
-    const brave = navigator.userAgent.includes('Brave') || (navigator as any).brave
-    setIsBrave(brave)
+    const brave = navigator.userAgent.includes("Brave") || (navigator as any).brave
+    setIsBrave(Boolean(brave))
 
-    // Check if already installed
-    const checkInstallation = () => {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-      const isInApp = (window.navigator as any).standalone === true
-      const installed = isStandalone || isInApp
-      setIsInstalled(installed)
-      
-      if (installed) {
-        setShowBanner(false)
-      }
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+    const isInApp = (window.navigator as any).standalone === true
+    const installed = isStandalone || isInApp
+    setIsInstalled(installed)
+    if (installed) return
+
+    if (localStorage.getItem(DISMISS_KEY) === "true") {
+      return
     }
 
-    checkInstallation()
+    const hasCookieConsent = () => {
+      try {
+        if (localStorage.getItem("cookie-consent")) return true
+      } catch {
+        // ignore
+      }
+      return /(?:^|; )cookie-consent=/.test(document.cookie)
+    }
 
-    // Listen for beforeinstallprompt event
+    let pendingPrompt: any = null
+    let showTimer: number | undefined
+
+    const tryShow = () => {
+      if (localStorage.getItem(DISMISS_KEY) === "true") return
+      if (!hasCookieConsent()) return
+      if (!pendingPrompt) return
+      setShowBanner(true)
+    }
+
     const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault()
+      pendingPrompt = e
       setDeferredPrompt(e)
-      
-      // Show banner after a delay for better UX
-      setTimeout(() => {
-        if (!hasShownBanner) {
-          setShowBanner(true)
-          setHasShownBanner(true)
-        }
-      }, 3000) // Show after 3 seconds
+      if (localStorage.getItem(DISMISS_KEY) === "true") return
+      window.clearTimeout(showTimer)
+      showTimer = window.setTimeout(tryShow, 3000)
     }
 
-    // Listen for appinstalled event
     const handleAppInstalled = () => {
       setIsInstalled(true)
       setShowBanner(false)
       setDeferredPrompt(null)
+      pendingPrompt = null
     }
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
-    window.addEventListener('appinstalled', handleAppInstalled)
-
-    // Check if user has previously dismissed the banner
-    const dismissed = localStorage.getItem('pwa-banner-dismissed')
-    if (dismissed) {
-      setShowBanner(false)
+    const handleConsent = () => {
+      window.clearTimeout(showTimer)
+      showTimer = window.setTimeout(tryShow, 500)
     }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
+    window.addEventListener("appinstalled", handleAppInstalled)
+    window.addEventListener("cookie-consent-updated", handleConsent)
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
-      window.removeEventListener('appinstalled', handleAppInstalled)
+      window.clearTimeout(showTimer)
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt)
+      window.removeEventListener("appinstalled", handleAppInstalled)
+      window.removeEventListener("cookie-consent-updated", handleConsent)
     }
-  }, [hasShownBanner])
+  }, [])
 
   const handleInstall = async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt()
-      const { outcome } = await deferredPrompt.userChoice
-      
-      if (outcome === 'accepted') {
-        console.log('User accepted the install prompt')
-      } else {
-        console.log('User dismissed the install prompt')
-      }
-      
+      await deferredPrompt.userChoice
       setDeferredPrompt(null)
-    } else {
-      // Fallback for browsers that don't support beforeinstallprompt
-      console.log('Install prompt not available, showing manual instructions')
+      setShowBanner(false)
+      return
     }
+    window.dispatchEvent(new CustomEvent("show-pwa-guide"))
   }
 
   const handleDismiss = () => {
     setShowBanner(false)
-    localStorage.setItem('pwa-banner-dismissed', 'true')
+    localStorage.setItem(DISMISS_KEY, "true")
   }
 
   const handleShowGuide = () => {
-    // This will be handled by the parent component
-    window.dispatchEvent(new CustomEvent('show-pwa-guide'))
+    window.dispatchEvent(new CustomEvent("show-pwa-guide"))
   }
 
   if (!showBanner || isInstalled) {
@@ -119,18 +121,20 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
   return (
     <Card
       className={cn(
-        "fixed left-4 right-4 top-4 z-50 border-2 border-border bg-card/95 shadow-lg backdrop-blur-sm",
+        "fixed bottom-24 left-4 right-4 z-30 mx-auto max-w-lg border-2 border-border bg-card/95 shadow-lg backdrop-blur-sm sm:bottom-4 sm:left-auto",
         isBrave ? "border-amber-500/35" : "border-primary/35",
-        className
+        className,
       )}
+      role="dialog"
+      aria-label={`Install ${appName} app`}
     >
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3 flex-1">
+          <div className="flex flex-1 items-start gap-3">
             <div
               className={cn(
                 "rounded-full p-2",
-                isBrave ? "bg-amber-500/15" : "bg-primary/15"
+                isBrave ? "bg-amber-500/15" : "bg-primary/15",
               )}
             >
               {isBrave ? (
@@ -139,9 +143,9 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
                 <Download className="h-5 w-5 text-primary" />
               )}
             </div>
-            
+
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
+              <div className="mb-1 flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-foreground">
                   {isBrave ? "Install for Brave Browser" : `Install ${appName} app`}
                 </h3>
@@ -151,21 +155,21 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
                   </Badge>
                 )}
               </div>
-              
+
               <p className="mb-3 text-xs text-muted-foreground">
                 {isBrave ? (
                   <>
-                    Install as PWA for better push notifications and emergency alerts in Brave browser.
+                    Install as PWA for better push notifications in Brave.
                     <br />
                     <span className="font-medium text-amber-700 dark:text-amber-300">
-                      Essential for emergency features to work properly
+                      Essential for reliable alerts on this browser
                     </span>
                   </>
                 ) : (
-                  `Install ${appName} as a mobile app for the best experience and offline access.`
+                  `Install ${appName} for a better mobile experience and offline access.`
                 )}
               </p>
-              
+
               <div className="flex items-center gap-2">
                 <Button
                   onClick={handleInstall}
@@ -174,36 +178,37 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
                     "text-xs",
                     isBrave
                       ? "bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-600"
-                      : ""
+                      : "",
                   )}
                 >
-                  <Download className="h-3 w-3 mr-1" />
+                  <Download className="mr-1 h-3 w-3" />
                   Install Now
                 </Button>
-                
-                <Button 
+
+                <Button
                   onClick={handleShowGuide}
                   variant="outline"
                   size="sm"
                   className="text-xs"
                 >
-                  <Smartphone className="h-3 w-3 mr-1" />
+                  <Smartphone className="mr-1 h-3 w-3" />
                   Manual Guide
                 </Button>
               </div>
             </div>
           </div>
-          
+
           <Button
             variant="ghost"
             size="sm"
             onClick={handleDismiss}
             className="p-1 text-muted-foreground hover:text-foreground"
+            aria-label="Dismiss install prompt"
           >
             <X className="h-4 w-4" />
           </Button>
         </div>
-        
+
         {isBrave && (
           <div className="mt-3 rounded-md border border-amber-500/35 bg-amber-500/10 p-2">
             <div className="flex items-start gap-2">
@@ -211,8 +216,8 @@ export default function PWAInstallBanner({ className }: PWAInstallBannerProps) {
               <div className="text-xs text-muted-foreground">
                 <p className="mb-1 font-medium text-foreground">Brave Browser Tips:</p>
                 <ul className="space-y-1 text-xs">
-                  <li>• Ensure Brave Shields is set to "Standard" or "Allow all"</li>
-                  <li>• Install as PWA for push notifications to work properly</li>
+                  <li>• Set Brave Shields to Standard or Allow all</li>
+                  <li>• Install as PWA for push notifications</li>
                   <li>• Check notification permissions in Brave settings</li>
                 </ul>
               </div>

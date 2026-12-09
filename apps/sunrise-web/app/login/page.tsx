@@ -21,8 +21,10 @@ function LoginForm() {
   const { data: session, status } = useSession()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [emailError, setEmailError] = useState("")
+  const [formError, setFormError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE !== "false"
+  const showUpgradeNotice = process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE === "true"
 
   useEffect(() => {
     const checkSession = async () => {
@@ -62,16 +64,45 @@ function LoginForm() {
     e.preventDefault()
     setIsLoading(true)
 
+    const trimmedEmail = email.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      const message = "Enter a valid email address (for example, you@example.com)."
+      setEmailError(message)
+      toast({
+        title: "Invalid email",
+        description: message,
+        variant: "destructive",
+      })
+      setIsLoading(false)
+      return
+    }
+    setEmailError("")
+    setFormError("")
+    if (!password) {
+      const message = "Please enter your password."
+      setFormError(message)
+      toast({
+        title: "Password required",
+        description: message,
+        variant: "destructive",
+      })
+      setIsLoading(false)
+      return
+    }
+
     try {
       const result = await signIn("credentials", {
-        email,
+        email: trimmedEmail,
         password,
         redirect: false,
       })
+      const failMessage =
+        "Invalid email or password. Please try again or reset your password."
       if (result?.error) {
+        setFormError(failMessage)
         toast({
-          title: "Error",
-          description: "Invalid credentials",
+          title: "Sign in failed",
+          description: failMessage,
           variant: "destructive",
         })
         return
@@ -79,11 +110,20 @@ function LoginForm() {
       if (result?.ok) {
         const redirectTo = searchParams.get('redirectedFrom') || '/dashboard'
         router.replace(redirectTo)
+        return
       }
-    } catch (error) {
+      setFormError(failMessage)
       toast({
-        title: "Error",
-        description: "An unexpected error occurred",
+        title: "Sign in failed",
+        description: failMessage,
+        variant: "destructive",
+      })
+    } catch (error) {
+      const failMessage = "Invalid email or password. Please try again."
+      setFormError(failMessage)
+      toast({
+        title: "Sign in failed",
+        description: failMessage,
         variant: "destructive",
       })
     } finally {
@@ -152,7 +192,7 @@ function LoginForm() {
             )}
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -160,9 +200,19 @@ function LoginForm() {
                   type="email"
                   placeholder="your@email.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    if (emailError) setEmailError("")
+                  }}
                   required
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? "email-error" : undefined}
                 />
+                {emailError ? (
+                  <p id="email-error" className="text-sm text-destructive" role="alert">
+                    {emailError}
+                  </p>
+                ) : null}
               </div>
 
               <PasswordInput
@@ -170,9 +220,21 @@ function LoginForm() {
                 label="Password"
                 placeholder="Enter your password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (formError) setFormError("")
+                }}
                 required
               />
+
+              {formError ? (
+                <p
+                  className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                  role="alert"
+                >
+                  {formError}
+                </p>
+              ) : null}
 
               <div className="flex items-center justify-between">
                 <Link href="/forgot-password" className={isSunset ? "text-sm text-primary hover:underline" : "text-sm text-orange-500 hover:underline"}>

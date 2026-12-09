@@ -26,7 +26,7 @@ const sunrise: BrandThemeTokens = {
 const sunset: BrandThemeTokens = {
   displayName: "Sunset",
   siteOriginDefault: "https://sunset-2025.com",
-  supportEmail: "support@sunrise-2025.com",
+  supportEmail: "support@sunset-2025.com",
   motionIntensity: "subtle",
   seoTagline: "Memorials & remembrance",
   seoDescription:

@@ -416,7 +416,7 @@ export default function BalancePage() {
             <CardContent>
               <div className="text-center">
                 <p className="text-4xl font-bold text-primary">
-                  {userBalance} tokens
+                  {userBalance.toLocaleString()} tokens
                 </p>
                 <p className="text-muted-foreground mt-2">
                   Each email costs 1 token

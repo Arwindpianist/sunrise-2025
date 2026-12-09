@@ -1,10 +1,22 @@
+import type { Metadata } from "next"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 
 const SUNRISE_URL = process.env.NEXT_PUBLIC_SUNRISE_URL ?? "https://sunrise-2025.com"
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL ?? "https://sunset-2025.com"
 
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/cookie-policy",
+    title: "Cookie Policy",
+    description: "How we use cookies and how you can manage your preferences.",
+  })
+}
+
 export default async function CookiePolicyPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const adminEmail = `admin@${domain}`
   const pageBg = isSunset
     ? "sunset-marketing min-h-screen bg-background text-foreground"
     : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"
@@ -244,8 +256,8 @@ export default async function CookiePolicyPage() {
             <div className={`${body} space-y-1`}>
               <p>
                 Email:{" "}
-                <a href="mailto:admin@sunrise-2025.com" className={link}>
-                  admin@sunrise-2025.com
+                <a href={`mailto:${adminEmail}`} className={link}>
+                  {adminEmail}
                 </a>
               </p>
               <p>

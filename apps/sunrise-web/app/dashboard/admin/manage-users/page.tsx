@@ -1,12 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 
@@ -22,6 +24,8 @@ import {
   AlertTriangle,
   Loader2,
   BellRing,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
@@ -52,12 +56,15 @@ interface UserBalance {
   updated_at: string
 }
 
+const USER_PAGE_SIZE = 20
+
 export default function ManageUsersPage() {
   const router = useRouter()
   const { data: session, status: sessionStatus } = useSession()
   const { user } = useSupabase()
   const [isAdmin, setIsAdmin] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [usersLoading, setUsersLoading] = useState(true)
   const [users, setUsers] = useState<User[]>([])
   const [selectedUserId, setSelectedUserId] = useState<string>("")
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -72,6 +79,8 @@ export default function ManageUsersPage() {
   const [newTier, setNewTier] = useState("")
   const [stripeSubscriptionId, setStripeSubscriptionId] = useState("")
   const [newTokenBalance, setNewTokenBalance] = useState("")
+  const [userSearch, setUserSearch] = useState("")
+  const [userListPage, setUserListPage] = useState(1)
 
   // Test notifications
   const [notifyUserIds, setNotifyUserIds] = useState<string[]>([])
@@ -189,7 +198,7 @@ export default function ManageUsersPage() {
           return
         }
 
-        await fetchUsers()
+        void fetchUsers()
       } catch (error) {
         console.error("Error checking admin status:", error)
         router.push("/dashboard")
@@ -201,7 +210,36 @@ export default function ManageUsersPage() {
     checkAdminStatus()
   }, [user, router, session, sessionStatus])
 
+  const filteredUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase()
+    if (!q) return users
+    return users.filter(
+      (entry) =>
+        entry.email.toLowerCase().includes(q) ||
+        (entry.full_name || "").toLowerCase().includes(q),
+    )
+  }, [users, userSearch])
+
+  const totalUserPages = Math.max(1, Math.ceil(filteredUsers.length / USER_PAGE_SIZE))
+
+  const paginatedUsers = useMemo(() => {
+    const safePage = Math.min(userListPage, totalUserPages)
+    const start = (safePage - 1) * USER_PAGE_SIZE
+    return filteredUsers.slice(start, start + USER_PAGE_SIZE)
+  }, [filteredUsers, userListPage, totalUserPages])
+
+  useEffect(() => {
+    setUserListPage(1)
+  }, [userSearch])
+
+  useEffect(() => {
+    if (userListPage > totalUserPages) {
+      setUserListPage(totalUserPages)
+    }
+  }, [userListPage, totalUserPages])
+
   const fetchUsers = async () => {
+    setUsersLoading(true)
     try {
       const res = await fetch("/api/admin/users", { credentials: "include" })
       if (!res.ok) {
@@ -218,6 +256,8 @@ export default function ManageUsersPage() {
       setUsers(Array.isArray(usersData) ? usersData : [])
     } catch (error) {
       console.error('Error fetching users:', error)
+    } finally {
+      setUsersLoading(false)
     }
   }
 
@@ -530,10 +570,10 @@ export default function ManageUsersPage() {
       </div>
 
       <Tabs defaultValue="user-management" className="space-y-6">
-        <TabsList>
-          <TabsTrigger value="user-management">User Management</TabsTrigger>
-          <TabsTrigger value="bulk-operations">Bulk Operations</TabsTrigger>
-          <TabsTrigger value="test-notifications">Test Notifications</TabsTrigger>
+        <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
+          <TabsTrigger value="user-management" className="shrink-0">User Management</TabsTrigger>
+          <TabsTrigger value="bulk-operations" className="shrink-0">Bulk Operations</TabsTrigger>
+          <TabsTrigger value="test-notifications" className="shrink-0">Test Notifications</TabsTrigger>
         </TabsList>
 
         <TabsContent value="user-management" className="space-y-6">
@@ -546,25 +586,126 @@ export default function ManageUsersPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div>
-                  <Label htmlFor="user-select">Choose a user to manage</Label>
-                  <Select value={selectedUserId} onValueChange={handleUserSelect}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a user..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          <div className="flex items-center space-x-2">
-                            <span>{user.email}</span>
-                            {user.full_name && (
-                              <Badge variant="secondary">{user.full_name}</Badge>
-                            )}
-                          </div>
-                        </SelectItem>
+                <div className="space-y-2">
+                  <Label htmlFor="user-search">Search users</Label>
+                  <Input
+                    id="user-search"
+                    placeholder="Filter by email or name..."
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-3">
+                  <Label id="user-list-label">Choose a user to manage</Label>
+                  {usersLoading ? (
+                    <div className="space-y-2" aria-busy="true" aria-labelledby="user-list-label">
+                      {Array.from({ length: 6 }).map((_, index) => (
+                        <Skeleton key={index} className="h-10 w-full rounded-md" />
                       ))}
-                    </SelectContent>
-                  </Select>
+                    </div>
+                  ) : filteredUsers.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      {users.length === 0
+                        ? "No users found. Refresh the page or check admin API access."
+                        : "No users match your search."}
+                    </p>
+                  ) : (
+                    <>
+                      <div className="rounded-lg border border-border overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Email</TableHead>
+                              <TableHead>Name</TableHead>
+                              <TableHead className="hidden sm:table-cell">Joined</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {paginatedUsers.map((entry) => {
+                              const isSelected = entry.id === selectedUserId
+                              return (
+                                <TableRow
+                                  key={entry.id}
+                                  data-state={isSelected ? "selected" : undefined}
+                                  className="cursor-pointer"
+                                  onClick={() => handleUserSelect(entry.id)}
+                                >
+                                  <TableCell className="font-medium">{entry.email}</TableCell>
+                                  <TableCell>
+                                    {entry.full_name ? (
+                                      <Badge variant="secondary">{entry.full_name}</Badge>
+                                    ) : (
+                                      <span className="text-muted-foreground text-sm">—</span>
+                                    )}
+                                  </TableCell>
+                                  <TableCell className="hidden text-muted-foreground text-sm sm:table-cell">
+                                    {new Date(entry.created_at).toLocaleDateString()}
+                                  </TableCell>
+                                </TableRow>
+                              )
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs text-muted-foreground">
+                          Showing {(userListPage - 1) * USER_PAGE_SIZE + 1}–
+                          {Math.min(userListPage * USER_PAGE_SIZE, filteredUsers.length)} of{" "}
+                          {filteredUsers.length} user{filteredUsers.length === 1 ? "" : "s"}
+                          {userSearch.trim() ? " (filtered)" : ""}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={userListPage <= 1}
+                            onClick={() => setUserListPage((page) => Math.max(1, page - 1))}
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                            Previous
+                          </Button>
+                          <span className="text-xs text-muted-foreground">
+                            Page {userListPage} of {totalUserPages}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={userListPage >= totalUserPages}
+                            onClick={() =>
+                              setUserListPage((page) => Math.min(totalUserPages, page + 1))
+                            }
+                          >
+                            Next
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="sm:hidden">
+                        <Label htmlFor="user-select-mobile" className="sr-only">
+                          Quick select user
+                        </Label>
+                        <Select value={selectedUserId || undefined} onValueChange={handleUserSelect}>
+                          <SelectTrigger id="user-select-mobile">
+                            <SelectValue placeholder="Or pick from list..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {filteredUsers.slice(0, 200).map((entry) => (
+                              <SelectItem key={entry.id} value={entry.id}>
+                                {entry.email}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </>
+                  )}
+                  {!usersLoading ? (
+                    <p className="text-xs text-muted-foreground">
+                      {users.length} user{users.length === 1 ? "" : "s"} loaded total
+                    </p>
+                  ) : null}
                 </div>
 
                 {selectedUser && (

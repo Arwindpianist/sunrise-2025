@@ -3,9 +3,12 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ArrowLeft, Users, Calendar, Clock, Star, ArrowRight, CheckCircle, TrendingUp, Target, Award } from "lucide-react"
 import Link from "next/link"
-import { notFound } from "next/navigation"
-import SunsetCaseStudies from "@/components/public/sunset-case-studies"
+import { permanentRedirect } from "next/navigation"
+import type { Metadata } from "next"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+/** Unknown slugs get a framework 404 (not a soft 200). */
+export const dynamicParams = false
 
 interface CaseStudy {
   id: string
@@ -339,14 +342,51 @@ const caseStudies: Record<string, CaseStudy> = {
   }
 }
 
-export default async function CaseStudyPage({ params }: { params: { slug: string } }) {
-  const brand = await resolveEffectiveBrandId("sunrise")
-  if (brand === "sunset") return <SunsetCaseStudies />
+export function generateStaticParams() {
+  return Object.keys(caseStudies).map((slug) => ({ slug }))
+}
 
-  const caseStudy = caseStudies[params.slug]
-  
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const { slug } = await Promise.resolve(params)
+  if (brand === "sunset" || !caseStudies[slug]) {
+    return { robots: { index: false, follow: false }, title: "Not found" }
+  }
+  const study = caseStudies[slug]
+  const canonical = `/case-studies/${slug}`
+  return {
+    title: study.title,
+    description: study.description,
+    alternates: { canonical },
+    openGraph: {
+      title: study.title,
+      description: study.description,
+      url: canonical,
+      type: "article",
+    },
+  }
+}
+
+export default async function CaseStudyPage({
+  params,
+}: {
+  params: Promise<{ slug: string }> | { slug: string }
+}) {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  // Sunset has no memorial case-study bodies yet; hard redirect avoids soft-200 not-found.
+  if (brand === "sunset") {
+    permanentRedirect("/case-studies")
+  }
+
+  const { slug } = await Promise.resolve(params)
+  const caseStudy = caseStudies[slug]
+
   if (!caseStudy) {
-    notFound()
+    permanentRedirect("/case-studies")
   }
 
   return (

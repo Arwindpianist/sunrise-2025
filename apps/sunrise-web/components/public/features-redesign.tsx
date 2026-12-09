@@ -51,7 +51,7 @@ export default function FeaturesRedesign() {
       icon: MessageSquare,
       title: "Email-First Delivery Pipeline",
       description:
-        "We currently prioritize a robust email pipeline during the upgrade phase. This gives you clearer send status, fewer edge-case failures, and more predictable delivery behavior.",
+        "We prioritize a robust email pipeline so you get clearer send status, fewer edge-case failures, and more predictable delivery behavior.",
       bullets: [
         "Canonical send pipeline for consistent behavior",
         "Status-aware delivery and failure handling",
@@ -72,7 +72,7 @@ export default function FeaturesRedesign() {
           <p className="text-sm font-semibold tracking-wide text-orange-700">Sunrise-2025</p>
         </div>
         <Badge variant="outline" className="border-orange-200 bg-orange-50 text-orange-700">
-          Public experience redesign
+          Event tools for every celebration
         </Badge>
         <h1 className="mt-4 text-4xl font-black tracking-tight text-foreground sm:text-6xl">
           A stronger brand experience with practical event tools

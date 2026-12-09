@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import {
@@ -22,10 +23,26 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/use-toast"
 import { estimateMonthlyMessageSpend } from "@/lib/financial-model"
 import { featureFlags } from "@/lib/feature-flags"
-import SunriseFlowDemo from "@/components/public/demo/sunrise-flow-demo"
-import MessageChannelPreviewSection from "@/components/public/demo/message-channel-preview"
-import ContactBoardDemo from "@/components/public/demo/contact-board-demo"
-import ContactLinkFormDemo from "@/components/public/demo/contact-link-form-demo"
+
+const SunriseFlowDemo = dynamic(() => import("@/components/public/demo/sunrise-flow-demo"), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
+const MessageChannelPreviewSection = dynamic(
+  () => import("@/components/public/demo/message-channel-preview"),
+  {
+    ssr: false,
+    loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+  },
+)
+const ContactBoardDemo = dynamic(() => import("@/components/public/demo/contact-board-demo"), {
+  ssr: false,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
+const ContactLinkFormDemo = dynamic(() => import("@/components/public/demo/contact-link-form-demo"), {
+  ssr: false,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+})
 
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL || "https://sunset-2025.com"
 
@@ -130,7 +147,7 @@ export default function HomeRedesign() {
 
         <div className="grid gap-4 sm:grid-cols-2 motion-safe:transition-all motion-safe:duration-300">
           <Link href="/register">
-            <Button className="h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-base motion-safe:transition-transform motion-safe:duration-200 hover:from-orange-600 hover:to-rose-600 hover:scale-[1.01] active:scale-[0.99]">
+            <Button className="h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-base text-white motion-safe:transition-transform motion-safe:duration-200 hover:from-orange-600 hover:to-rose-600 hover:scale-[1.01] active:scale-[0.99]">
               Start Free
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
@@ -245,7 +262,7 @@ export default function HomeRedesign() {
             The playground bundles the full builder, channel previews, contact demos, and UI blocks, still with no sending.
           </p>
           <Link href="/playground" className="mt-4 inline-flex">
-            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600">
               Open playground
             </Button>
           </Link>
@@ -253,7 +270,7 @@ export default function HomeRedesign() {
 
         <section className="rounded-3xl border border-orange-100 bg-white/80 p-6 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Explore by use case</h3>
+            <h2 className="text-xl font-semibold text-foreground">Explore by use case</h2>
             <div className="inline-flex rounded-full border border-orange-200 bg-orange-50 p-1 text-sm">
               {[
                 { key: "weddings", label: "Weddings" },
@@ -267,7 +284,7 @@ export default function HomeRedesign() {
                   className={`rounded-full px-3 py-1.5 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out ${
                     activeUseCase === item.key
                       ? "scale-[1.02] bg-white text-orange-700 shadow-sm"
-                      : "text-orange-600 hover:scale-[1.02] hover:text-orange-700"
+                      : "text-orange-800 hover:scale-[1.02] hover:text-orange-900"
                   }`}
                 >
                   {item.label}
@@ -280,7 +297,7 @@ export default function HomeRedesign() {
             key={activeUseCase}
             className="mt-4 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-400 motion-safe:ease-out"
           >
-            <h4 className="text-lg font-semibold text-foreground">{useCaseContent.title}</h4>
+            <h3 className="text-lg font-semibold text-foreground">{useCaseContent.title}</h3>
             <p className="mt-2 text-sm leading-relaxed text-foreground sm:text-base">{useCaseContent.description}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {useCaseContent.bullets.map((bullet) => (
@@ -297,14 +314,14 @@ export default function HomeRedesign() {
 
         <section className="rounded-3xl border border-rose-100 bg-white/90 p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Interactive send estimator</h3>
+            <h2 className="text-xl font-semibold text-foreground">Interactive send estimator</h2>
             <p className="text-sm text-muted-foreground">Preview cost behavior as your invite volume grows.</p>
           </div>
 
           <div className="mt-5 grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="invite-count" className="text-sm font-medium text-foreground">
-                Estimated invites per month: <span className="text-orange-600">{inviteCount}</span>
+                Estimated invites per month: <span className="text-orange-800">{inviteCount}</span>
               </label>
               <input
                 id="invite-count"
@@ -328,7 +345,7 @@ export default function HomeRedesign() {
                 <span>2000</span>
               </div>
               <label htmlFor="whatsapp-share" className="mt-4 block text-sm font-medium text-foreground">
-                WhatsApp mix: <span className="text-orange-600">{whatsappShare}%</span>
+                WhatsApp mix: <span className="text-orange-800">{whatsappShare}%</span>
               </label>
               <input
                 id="whatsapp-share"
@@ -375,7 +392,11 @@ export default function HomeRedesign() {
                 Indicative preview only. Final billing varies by plan tier and token pricing.
               </p>
               <div className="mt-4">
-                <Link href="/pricing" className="text-sm font-semibold text-orange-700 underline underline-offset-2">
+                <Link
+                  href="/pricing"
+                  className="text-sm font-semibold text-orange-700 underline underline-offset-2"
+                  aria-label="Compare exact Sunrise pricing plans and token rates"
+                >
                   Compare exact plans and token rates
                 </Link>
               </div>
@@ -385,7 +406,7 @@ export default function HomeRedesign() {
         </section>
 
         <div className="rounded-3xl border border-rose-100 bg-white/80 p-6 shadow-sm backdrop-blur">
-          <h3 className="text-xl font-semibold text-foreground">Why people choose Sunrise</h3>
+          <h2 className="text-xl font-semibold text-foreground">Why people choose Sunrise</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
               "\"Our invitations finally look consistent and professional.\"",

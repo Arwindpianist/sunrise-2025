@@ -19,9 +19,42 @@ export default function GDPRBanner() {
     marketing: false,
   })
 
+  const persistConsent = (preferences: typeof cookiePreferences) => {
+    const payload = JSON.stringify(preferences)
+    try {
+      localStorage.setItem("cookie-consent", payload)
+    } catch {
+      // private mode / quota
+    }
+    const maxAge = 60 * 60 * 24 * 365
+    document.cookie = `cookie-consent=${encodeURIComponent(payload)}; path=/; max-age=${maxAge}; SameSite=Lax`
+    window.dispatchEvent(new CustomEvent("cookie-consent-updated"))
+  }
+
+  const readConsent = (): typeof cookiePreferences | null => {
+    try {
+      const fromStorage = localStorage.getItem("cookie-consent")
+      if (fromStorage) return JSON.parse(fromStorage) as typeof cookiePreferences
+    } catch {
+      // ignore
+    }
+    try {
+      const match = document.cookie.match(/(?:^|; )cookie-consent=([^;]*)/)
+      if (match?.[1]) {
+        return JSON.parse(decodeURIComponent(match[1])) as typeof cookiePreferences
+      }
+    } catch {
+      // ignore
+    }
+    return null
+  }
+
   useEffect(() => {
-    const consent = localStorage.getItem("cookie-consent")
-    if (!consent) {
+    const consent = readConsent()
+    if (consent) {
+      setCookiePreferences({ ...consent, essential: true })
+      setShowBanner(false)
+    } else {
       setShowBanner(true)
     }
   }, [])
@@ -34,12 +67,12 @@ export default function GDPRBanner() {
       marketing: true,
     }
     setCookiePreferences(preferences)
-    localStorage.setItem("cookie-consent", JSON.stringify(preferences))
+    persistConsent(preferences)
     setShowBanner(false)
   }
 
   const acceptSelected = () => {
-    localStorage.setItem("cookie-consent", JSON.stringify(cookiePreferences))
+    persistConsent(cookiePreferences)
     setShowBanner(false)
   }
 
@@ -51,7 +84,7 @@ export default function GDPRBanner() {
       marketing: false,
     }
     setCookiePreferences(preferences)
-    localStorage.setItem("cookie-consent", JSON.stringify(preferences))
+    persistConsent(preferences)
     setShowBanner(false)
   }
 
@@ -74,7 +107,7 @@ export default function GDPRBanner() {
     <>
       <div
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-50 border-t border-border p-4 shadow-lg backdrop-blur-sm",
+          "fixed bottom-0 left-0 right-0 z-40 border-t border-border p-4 shadow-lg backdrop-blur-sm",
           isSunset ? "sunset-panel bg-card/90" : "bg-card/95",
         )}
       >
@@ -95,10 +128,10 @@ export default function GDPRBanner() {
                     "underline underline-offset-2",
                     isSunset
                       ? "text-primary hover:text-primary/80"
-                      : "text-orange-500 hover:text-orange-600",
+                      : "text-orange-800 hover:text-orange-900",
                   )}
                 >
-                  Learn more
+                  Learn more about cookies
                 </Link>
               </p>
             </div>

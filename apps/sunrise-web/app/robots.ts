@@ -1,21 +1,26 @@
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from "next"
+import { getBrandRegistry } from "@repo/config"
+import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const origin = getBrandRegistry(brand).siteOriginDefault.replace(/\/$/, "")
+
   return {
     rules: [
       {
-        userAgent: '*',
-        allow: '/',
+        userAgent: "*",
+        allow: "/",
         disallow: [
-          '/dashboard/',
-          '/api/',
-          '/admin/',
-          '/contact-form/',
-          '/onboarding/',
-          '/auth/',
+          "/dashboard/",
+          "/api/",
+          "/admin/",
+          "/contact-form/",
+          "/onboarding/",
+          "/auth/",
         ],
       },
     ],
-    sitemap: 'https://sunrise-2025.com/sitemap.xml',
+    sitemap: `${origin}/sitemap.xml`,
   }
-} 
+}

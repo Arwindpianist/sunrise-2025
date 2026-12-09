@@ -10,15 +10,21 @@ import type { CreateEventForm } from "./types"
 type Props = {
   value: CreateEventForm
   onChange: <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => void
+  errors?: Record<string, string>
 }
 
-export default function EventDetailsStep({ value, onChange }: Props) {
+export default function EventDetailsStep({ value, onChange, errors = {} }: Props) {
   const isSunset = useBrand() === "sunset"
 
   return (
     <div className="grid gap-4">
       <div className="grid gap-2">
-        <Label htmlFor="title">{isSunset ? "Notice title" : "Event title"}</Label>
+        <Label htmlFor="title">
+          {isSunset ? "Notice title" : "Event title"}{" "}
+          <span className="text-destructive" aria-hidden>
+            *
+          </span>
+        </Label>
         <Input
           id="title"
           value={value.title}
@@ -28,7 +34,15 @@ export default function EventDetailsStep({ value, onChange }: Props) {
               ? "Memorial service, celebration of life, family gathering..."
               : "Birthday dinner, team gathering, launch party..."
           }
+          required
+          aria-invalid={Boolean(errors.title)}
+          aria-describedby={errors.title ? "title-error" : undefined}
         />
+        {errors.title ? (
+          <p id="title-error" className="text-sm text-destructive">
+            {errors.title}
+          </p>
+        ) : null}
       </div>
       <div className="grid gap-2">
         <Label htmlFor="description">Description</Label>
@@ -45,13 +59,23 @@ export default function EventDetailsStep({ value, onChange }: Props) {
       </div>
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
         <div className="grid content-start gap-2">
-          <Label htmlFor="event-date">{isSunset ? "Service date & time" : "Event date & time"}</Label>
+          <Label htmlFor="event-date">
+            {isSunset ? "Service date & time" : "Event date & time"}{" "}
+            <span className="text-destructive" aria-hidden>
+              *
+            </span>
+          </Label>
           <DateTimeLocalPicker
             id="event-date"
             value={value.eventDate}
             onChange={(next) => onChange("eventDate", next)}
             allowClear
           />
+          {errors.eventDate ? (
+            <p id="event-date-error" className="text-sm text-destructive" role="alert">
+              {errors.eventDate}
+            </p>
+          ) : null}
         </div>
         <div className="grid content-start gap-2">
           <Label htmlFor="location">Location</Label>

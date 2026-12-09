@@ -1,5 +1,16 @@
+import type { Metadata } from "next"
 import SunsetBlog from "@/components/public/sunset-blog"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/blog/digital-invitation-strategies",
+    title: "Digital Invitation Strategies That Actually Work",
+    description:
+      "How to create engaging digital invitations that improve open rates and attendance.",
+  })
+}
 
 export default async function DigitalInvitationStrategies() {
   const brand = await resolveEffectiveBrandId("sunrise")

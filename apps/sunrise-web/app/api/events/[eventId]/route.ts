@@ -16,6 +16,17 @@ export async function GET(
     }
 
     const { eventId } = await context.params
+    if (!eventId || eventId === "new" || eventId === "create") {
+      return NextResponse.json({ error: "Not found" }, { status: 404 })
+    }
+    const uuidLike =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        eventId,
+      )
+    if (!uuidLike) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 })
+    }
+
     const { rows } = await db.query(
       `select * from events where id = $1 and user_id = $2`,
       [eventId, session.user.id],

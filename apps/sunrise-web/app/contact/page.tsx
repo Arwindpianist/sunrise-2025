@@ -16,9 +16,36 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import type { Metadata } from "next"
+import { getBrandRegistry } from "@repo/config"
 
-const ADMIN_EMAIL = "admin@sunrise-2025.com"
-const SUPPORT_EMAIL = "support@sunrise-2025.com"
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+  const ogImagePath =
+    brand === "sunset" ? "/og-image-sunset.png?v=20260709" : "/og-image-sunrise-v2.png"
+  const title = `Contact | ${reg.displayName}`
+  const description = `Reach the ${reg.displayName} team for account, billing, and product support.`
+  return {
+    title,
+    description,
+    alternates: { canonical: "/contact" },
+    openGraph: {
+      title,
+      description,
+      url: "/contact",
+      siteName: reg.displayName,
+      images: [{ url: ogImagePath, width: 1200, height: 630, alt: title }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImagePath],
+    },
+  }
+}
 
 const brandPrimaryButton =
   "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm hover:from-orange-600 hover:to-rose-600 focus-visible:ring-orange-400/40 border-0"
@@ -38,6 +65,9 @@ export default async function ContactPage() {
   const brand = await resolveEffectiveBrandId("sunrise")
   const isSunset = brand === "sunset"
   const brandName = isSunset ? "Sunset" : "Sunrise"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const ADMIN_EMAIL = `admin@${domain}`
+  const SUPPORT_EMAIL = `support@${domain}`
 
   return (
     <div className={isSunset ? "sunset-marketing relative min-h-[calc(100dvh-4rem)] overflow-hidden border-t border-border bg-background" : "relative min-h-[calc(100dvh-4rem)] overflow-hidden border-t border-orange-100/90 bg-gradient-to-b from-orange-50 via-white to-rose-50"}>
@@ -47,7 +77,7 @@ export default async function ContactPage() {
         <div className={isSunset ? "sunset-hero-glow-a absolute bottom-0 left-1/3 h-64 w-64 rounded-full blur-3xl" : "absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-amber-200/25 blur-3xl"} />
       </div>
 
-      <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <div className="relative mx-auto max-w-5xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14">
         <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>

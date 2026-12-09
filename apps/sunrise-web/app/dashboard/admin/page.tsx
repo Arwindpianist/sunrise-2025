@@ -118,6 +118,7 @@ export default function AdminDashboard() {
     try {
       if (status === 'loading') return
       if (!session) {
+        setLoading(false)
         router.push('/login')
         return
       }
@@ -126,20 +127,23 @@ export default function AdminDashboard() {
         credentials: 'include',
       })
       if (!adminCheckResponse.ok) {
+        setLoading(false)
         router.push('/dashboard')
         return
       }
       const userProfile = await adminCheckResponse.json()
 
       if (!userProfile?.isAdmin) {
+        setLoading(false)
         router.push('/dashboard')
         return
       }
 
       setUser(session.user)
-      fetchAdminData()
+      await fetchAdminData()
     } catch (error) {
       console.error('Error checking user:', error)
+      setLoading(false)
       router.push('/login')
     }
   }
@@ -330,10 +334,19 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background flex items-center justify-center">
-        <div className="text-center">
-          <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
-          <p className="text-muted-foreground">Loading admin dashboard...</p>
+      <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-8 space-y-3">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-4 w-80" />
+          </div>
+          <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-32 w-full rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="mb-4 h-10 w-full max-w-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
         </div>
       </div>
     )
@@ -371,7 +384,7 @@ export default function AdminDashboard() {
           <CardContent>
                 <div className="text-2xl font-bold">{stats.totalUsers.toLocaleString()}</div>
             <p className="text-xs text-muted-foreground">
-                  {stats.activeUsers} active this month
+                  {stats.activeUsers.toLocaleString()} new signups this month
             </p>
           </CardContent>
         </Card>
@@ -439,7 +452,20 @@ export default function AdminDashboard() {
           <CardContent>
                 <div className="text-2xl font-bold">{stats.totalEvents.toLocaleString()}</div>
                 <p className="text-xs text-muted-foreground">
-                  {stats.totalContacts.toLocaleString()} total contacts
+                  Platform events created
+                </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Contacts</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+                <div className="text-2xl font-bold">{stats.totalContacts.toLocaleString()}</div>
+                <p className="text-xs text-muted-foreground">
+                  Across all user address books
                 </p>
           </CardContent>
         </Card>
@@ -511,11 +537,11 @@ export default function AdminDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="enquiries" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="enquiries">User Enquiries</TabsTrigger>
-            <TabsTrigger value="activity">Recent Activity</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="subscriptions">Subscriptions</TabsTrigger>
+          <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
+            <TabsTrigger value="enquiries" className="shrink-0">User Enquiries</TabsTrigger>
+            <TabsTrigger value="activity" className="shrink-0">Recent Activity</TabsTrigger>
+            <TabsTrigger value="analytics" className="shrink-0">Analytics</TabsTrigger>
+            <TabsTrigger value="subscriptions" className="shrink-0">Subscriptions</TabsTrigger>
           </TabsList>
 
                     <TabsContent value="enquiries" className="space-y-4">

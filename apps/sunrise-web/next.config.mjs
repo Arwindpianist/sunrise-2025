@@ -27,6 +27,7 @@ const repoPackages = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -51,6 +52,47 @@ const nextConfig = {
             value: "camera=(), microphone=(), geolocation=(self)",
           },
         ],
+      },
+    ]
+  },
+  async redirects() {
+    const removedBlog = [
+      "wedding-planning-tips",
+      "corporate-event-success",
+      "event-automation-tools",
+      "multi-channel-communication",
+      "seasonal-event-ideas",
+    ]
+    const removedCaseStudies = ["birthday-celebration", "charity-fundraiser"]
+    return [
+      {
+        source: "/signup",
+        destination: "/register",
+        permanent: true,
+      },
+      ...removedBlog.map((slug) => ({
+        source: `/blog/${slug}`,
+        destination: "/blog",
+        permanent: true,
+      })),
+      ...removedCaseStudies.map((slug) => ({
+        source: `/case-studies/${slug}`,
+        destination: "/case-studies",
+        permanent: true,
+      })),
+    ]
+  },
+  async rewrites() {
+    return [
+      {
+        // PNG is more widely accepted than SVG for legacy /favicon.ico requests.
+        source: "/favicon.ico",
+        destination: "/apple-touch-icon-sunrise.png",
+      },
+      {
+        // Brand-aware apple-touch is handled in middleware; this is the Sunrise fallback.
+        source: "/apple-touch-icon.png",
+        destination: "/apple-touch-icon-sunrise.png",
       },
     ]
   },

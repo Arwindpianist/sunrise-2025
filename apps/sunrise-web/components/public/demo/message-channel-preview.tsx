@@ -17,6 +17,7 @@ import {
   buildEmailChannelPreviewHtml,
   buildTelegramChannelPreviewHtml,
   buildWhatsappChannelPreviewHtml,
+  previewSubjectForVariant,
   type EmailPreviewVariant,
 } from "@/components/public/demo/sample-preview-html"
 
@@ -91,7 +92,10 @@ export default function MessageChannelPreviewSection({
                   value={emailVariant}
                   onValueChange={(v) => setEmailVariant(v as EmailPreviewVariant)}
                 >
-                  <SelectTrigger className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-orange-200/80">
+                  <SelectTrigger
+                    className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-orange-200/80"
+                    aria-label="Email template style"
+                  >
                     <SelectValue placeholder="Template" />
                   </SelectTrigger>
                   <SelectContent>
@@ -104,7 +108,7 @@ export default function MessageChannelPreviewSection({
               <p className="text-xs text-muted-foreground">
                 Subject:{" "}
                 <span className="font-medium text-foreground">
-                  You&apos;re invited: Summer Celebration
+                  {previewSubjectForVariant(emailVariant)}
                 </span>
               </p>
             </div>

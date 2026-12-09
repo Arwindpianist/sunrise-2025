@@ -207,8 +207,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>Email messages</Label>
+                <Label htmlFor="calc-email" className="text-sm font-medium text-foreground">Email messages</Label>
                 <Input
+                  id="calc-email"
                   type="number"
                   min={0}
                   value={emailVolume}
@@ -218,8 +219,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>WhatsApp utility messages</Label>
+                <Label htmlFor="calc-wa-utility" className="text-sm font-medium text-foreground">WhatsApp utility messages</Label>
                 <Input
+                  id="calc-wa-utility"
                   type="number"
                   min={0}
                   value={whatsappUtilityVolume}
@@ -229,8 +231,9 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>WhatsApp marketing messages</Label>
+                <Label htmlFor="calc-wa-marketing" className="text-sm font-medium text-foreground">WhatsApp marketing messages</Label>
                 <Input
+                  id="calc-wa-marketing"
                   type="number"
                   min={0}
                   value={whatsappMarketingVolume}
@@ -320,7 +323,11 @@ export default function PricingRedesign({
                         ))}
                       </ul>
                       <Button
-                        className="w-full"
+                        className={
+                          isSunset || !plan.popular
+                            ? "w-full"
+                            : "w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600"
+                        }
                         disabled={loading || current}
                         onClick={() => onSelectPlan(plan.name)}
                       >

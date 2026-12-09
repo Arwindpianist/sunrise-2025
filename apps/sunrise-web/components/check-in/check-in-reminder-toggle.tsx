@@ -133,17 +133,17 @@ export function CheckInReminderToggle({ compact = false }: CheckInReminderToggle
             onClick={() => void handleDisable()}
           >
             <BellOff className="mr-2 h-4 w-4" />
-            Off
+            Turn off
           </Button>
         ) : (
           <Button size="sm" disabled={busy} onClick={() => void handleEnable()}>
             <Bell className="mr-2 h-4 w-4" />
-            On
+            Turn on
           </Button>
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        Status: {enabled ? "Enabled on this device" : "Disabled"}
+        Status: {enabled ? "Enabled on this device" : "Disabled on this device"}
       </p>
     </div>
   )

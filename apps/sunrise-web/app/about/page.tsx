@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -14,10 +15,27 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import { getBrandRegistry } from "@repo/config"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL ?? "https://sunset-2025.com"
 const SUNRISE_URL = process.env.NEXT_PUBLIC_SUNRISE_URL ?? "https://sunrise-2025.com"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  const reg = getBrandRegistry(brand)
+  const description =
+    brand === "sunset"
+      ? `Learn about ${reg.displayName}, memorial communications, and Sunrise Sunset Services.`
+      : `Learn about ${reg.displayName}, our mission, and Sunrise Sunset Services.`
+
+  return buildBrandPageMetadata({
+    canonical: "/about",
+    title: "About",
+    description,
+  })
+}
 
 export default async function AboutPage() {
   const brand = await resolveEffectiveBrandId("sunrise")

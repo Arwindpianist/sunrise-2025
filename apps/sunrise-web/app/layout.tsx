@@ -23,7 +23,11 @@ const inter = Inter({ subsets: ["latin"] })
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await resolveEffectiveBrandId("sunrise")
   const reg = getBrandRegistry(brand)
-  const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? reg.siteOriginDefault
+  // Prefer the brand registry origin so Sunset never inherits Sunrise's SITE_URL.
+  const siteOrigin =
+    brand === "sunset"
+      ? reg.siteOriginDefault
+      : process.env.NEXT_PUBLIC_SITE_URL ?? reg.siteOriginDefault
   const metadataBase = new URL(siteOrigin)
   const faviconPath = brand === "sunset" ? "/favicon-sunset.svg" : "/favicon.svg"
   const ogImagePath =
@@ -58,9 +62,6 @@ export async function generateMetadata(): Promise<Metadata> {
       telephone: false,
     },
     metadataBase,
-    alternates: {
-      canonical: "/",
-    },
     openGraph: {
       title,
       description: reg.seoDescription,
@@ -156,6 +157,40 @@ export default async function RootLayout({
         
         {/* Permissions Policy for PWA features */}
         <meta httpEquiv="Permissions-Policy" content="geolocation=(self), camera=(), microphone=()" />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  name: "Sunrise Sunset Services",
+                  url: reg.siteOriginDefault,
+                  email: reg.supportEmail,
+                  brand: {
+                    "@type": "Brand",
+                    name: reg.displayName,
+                  },
+                },
+                {
+                  "@type": "SoftwareApplication",
+                  name: reg.displayName,
+                  applicationCategory: "BusinessApplication",
+                  operatingSystem: "Web",
+                  url: reg.siteOriginDefault,
+                  description: reg.seoTagline,
+                  offers: {
+                    "@type": "Offer",
+                    price: "0",
+                    priceCurrency: "MYR",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
       </head>
       <body className={inter.className}>
         <BrandProvider brand={brand}>

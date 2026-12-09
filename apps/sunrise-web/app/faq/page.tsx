@@ -28,7 +28,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: "Why should I upgrade from Free to a paid tier?",
-    answer: "Paid tiers unlock: discounted token pricing (10-30% savings), Telegram messaging (Pro+), custom branding (Pro+), API access (Enterprise), priority support, and unlimited tokens (Pro+).",
+    answer: "Paid tiers unlock: discounted token pricing (10-30% savings), Telegram messaging (Pro+), custom branding (Pro+), API access (Enterprise), priority support, and larger monthly token allocations (Pro+).",
     category: "pricing"
   },
   {
@@ -39,7 +39,7 @@ const faqData: FAQItem[] = [
   // Limits & Usage
   {
     question: "How does the token system work?",
-    answer: "Tokens are used to send messages. Free users get 15 trial tokens. Basic users get 100 lifetime tokens included, Pro users get unlimited tokens, and Enterprise users get unlimited everything. Token prices: Free RM0.50, Basic RM0.45 (10% off), Pro RM0.40 (20% off), Enterprise RM0.35 (30% off).",
+    answer: "Tokens are used to send messages across channels. Free users get 15 trial tokens. Paid plans include a monthly token allocation plus top-ups. Messaging draws from your wallet at your plan's token rate (Free RM0.50, Basic RM0.22, Pro RM0.18, Enterprise RM0.14).",
     category: "limits"
   },
   {
@@ -97,7 +97,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: "What happens when I run out of tokens?",
-    answer: "Free users cannot buy more tokens and need to upgrade. Basic users can buy more tokens until they reach their 100 token lifetime limit, then need to upgrade to Pro for unlimited tokens. Pro and Enterprise users can buy unlimited tokens.",
+    answer: "Free users cannot buy more tokens and need to upgrade. Paid plans can top up tokens subject to plan limits and fair-use policies. Pro and Enterprise include larger monthly allocations and discounted top-up rates.",
     category: "support"
   }
 ]
@@ -299,7 +299,7 @@ export default function FAQPage() {
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-green-500" />
-                  <span className="text-sm">Unlimited tokens</span>
+                  <span className="text-sm">High monthly token allocation</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-green-500" />
@@ -337,7 +337,7 @@ export default function FAQPage() {
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-green-500" />
-                  <span className="text-sm">Unlimited everything</span>
+                  <span className="text-sm">Largest allocation + priority support</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-green-500" />

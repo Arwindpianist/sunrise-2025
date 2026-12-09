@@ -1,9 +1,21 @@
 import Link from "next/link"
+import type { Metadata } from "next"
 import { Database } from "lucide-react"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/pdpa-compliance",
+    title: "PDPA Compliance",
+    description: "Personal Data Protection Act 2010 compliance overview for Sunrise Sunset Services.",
+  })
+}
 
 export default async function PDPACompliancePage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
+  const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
+  const adminEmail = `admin@${domain}`
 
   return (
     <div className={isSunset ? "min-h-screen bg-background" : "min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50"}>
@@ -203,8 +215,8 @@ export default async function PDPACompliancePage() {
                   <div className="text-sm space-y-1">
                     <p><strong>SUNRISE SUNSET SERVICES</strong></p>
                     <p>Business Registration: 202503184225 (CT0152300-K)</p>
-                    <p>Email: <a href="mailto:admin@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">admin@sunrise-2025.com</a></p>
-                    <p>Data Protection Officer: <a href="mailto:admin@sunrise-2025.com" className="text-orange-500 hover:text-orange-600">admin@sunrise-2025.com</a></p>
+                    <p>Email: <a href={`mailto:${adminEmail}`} className="text-orange-500 hover:text-orange-600">{adminEmail}</a></p>
+                    <p>Data Protection Officer: <a href={`mailto:${adminEmail}`} className="text-orange-500 hover:text-orange-600">{adminEmail}</a></p>
                   </div>
                 </div>
                 

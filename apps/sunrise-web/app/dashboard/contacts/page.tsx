@@ -641,7 +641,7 @@ export default function ContactsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 max-w-7xl">
+      <div className="container mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         {/* Header */}
         <div className="mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">

@@ -184,7 +184,7 @@ export default function RegisterPage() {
             </div>
             <h1 className="mb-4 text-4xl font-bold text-foreground">Start Your Journey</h1>
             <p className="text-xl text-muted-foreground">
-              {isSunset ? "Join families and organisers communicating with care." : "Join thousands creating unforgettable celebrations."}
+              {isSunset ? "Join families and organisers communicating with care." : "Create beautiful celebrations with clear messaging and RSVP tools."}
             </p>
           </div>
 

@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSupabase } from "@/components/providers/supabase-provider"
+import { useSubscription } from "@/components/providers/subscription-provider"
+import { SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -117,6 +119,11 @@ export default function MessagesPage() {
   })
   const [loading, setLoading] = useState(true)
   const [resending, setResending] = useState<string | null>(null)
+  const { subscription } = useSubscription()
+  const tokenPrice =
+    subscription?.features?.tokenPrice ??
+    SUBSCRIPTION_FEATURES[subscription?.tier ?? "free"]?.tokenPrice ??
+    SUBSCRIPTION_FEATURES.free.tokenPrice
 
   useEffect(() => {
     setMounted(true)
@@ -128,7 +135,7 @@ export default function MessagesPage() {
     } else {
       fetchMessages()
     }
-  }, [user, router])
+  }, [user, router, tokenPrice])
 
   const fetchMessages = async () => {
     try {
@@ -169,7 +176,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per email
-        cost: 0.05
+        cost: tokenPrice,
       }))
 
       // Process telegram logs into messages - each log entry represents one recipient
@@ -182,7 +189,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Each log entry = 1 recipient
         sent_at: String(log.sent_at ?? ""),
         tokens_used: 1, // 1 token per telegram message
-        cost: 0.05
+        cost: tokenPrice,
       }))
 
       // Process discord logs - webhook messages (not per contact)
@@ -195,7 +202,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.05
+        cost: tokenPrice,
       }))
 
       // Process slack logs - webhook messages (not per contact)
@@ -208,7 +215,7 @@ export default function MessagesPage() {
         recipient_count: 1, // Webhook message to one channel
         sent_at: String(log.created_at ?? ""),
         tokens_used: 1, // 1 token per webhook message
-        cost: 0.05
+        cost: tokenPrice,
       }))
 
       // Combine all messages and sort by sent_at
@@ -341,20 +348,12 @@ export default function MessagesPage() {
   }
 
   const calculateStats = (messages: Message[]) => {
-    // Calculate savings based on subscription tier
-    const calculateSavings = (tokens: number) => {
-      // Assuming user has a subscription (Pro tier for 20% savings)
-      // Standard price: RM0.50 per token, Pro price: RM0.40 per token
-      const standardCost = tokens * 0.50
-      const discountedCost = tokens * 0.40
-      return standardCost - discountedCost
-    }
-
+    // No invented "list price" savings — only show spend at the user's real plan rate.
     const stats: MessageStats = {
       totalMessages: messages.length,
       totalRecipients: messages.reduce((sum, m) => sum + m.recipient_count, 0),
       totalTokens: messages.reduce((sum, m) => sum + m.tokens_used, 0),
-      totalSavings: calculateSavings(messages.reduce((sum, m) => sum + m.tokens_used, 0)),
+      totalSavings: 0,
       byChannel: {
         email: { count: 0, recipients: 0, tokens: 0 },
         telegram: { count: 0, recipients: 0, tokens: 0 },
@@ -539,13 +538,14 @@ export default function MessagesPage() {
           <Card className="border border-border/80 bg-card">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between mb-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                <TrendingUp className="h-4 w-4 text-green-500" />
+                <DollarSign className="h-5 w-5 text-primary" />
               </div>
               <p className="text-2xl sm:text-3xl font-bold text-primary">
-                RM{stats.totalSavings.toFixed(2)}
+                RM{(stats.totalTokens * tokenPrice).toFixed(2)}
               </p>
-              <p className="text-sm text-muted-foreground mt-1">Total Savings</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Est. spend at RM{tokenPrice.toFixed(2)}/token
+              </p>
             </CardContent>
           </Card>
         </div>

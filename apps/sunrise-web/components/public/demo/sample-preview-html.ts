@@ -1,22 +1,50 @@
 import { format } from "date-fns"
 import { emailTemplates } from "@/components/email-templates"
 
+export type EmailPreviewVariant = "wedding" | "birthday" | "generic"
+
+const VARIANT_META: Record<
+  EmailPreviewVariant,
+  { eventTitle: string; eventDescription: string }
+> = {
+  wedding: {
+    eventTitle: "Wedding Invitation",
+    eventDescription: "Join us as we celebrate our wedding day with family and friends.",
+  },
+  birthday: {
+    eventTitle: "Birthday Celebration",
+    eventDescription: "Come celebrate another year with cake, music, and good company.",
+  },
+  generic: {
+    eventTitle: "Summer Garden Party",
+    eventDescription: "Bring a dish to share; casual attire, kids welcome.",
+  },
+}
+
 const SAMPLE = {
-  eventTitle: "Summer Celebration",
-  eventDescription: "Join us for food, music, and RSVP in your Sunrise invite.",
-  eventDate: new Date(new Date().setDate(new Date().getDate() + 21)),
   eventLocation: "Riverside Community Hall",
   hostName: "Sunrise Events",
   guestName: "Alex",
 }
 
-function eventDateFormatted() {
-  return format(SAMPLE.eventDate, "EEEE, MMMM do yyyy, h:mm a")
+function sampleEventDate() {
+  const d = new Date()
+  d.setDate(d.getDate() + 21)
+  d.setHours(17, 0, 0, 0)
+  return d
+}
+
+function eventDateFormatted(date = sampleEventDate()) {
+  return format(date, "EEEE, MMMM do yyyy, h:mm a")
+}
+
+export function previewSubjectForVariant(variant: EmailPreviewVariant) {
+  return `You're invited: ${VARIANT_META[variant].eventTitle}`
 }
 
 /** Wraps raw invitation HTML for iframe preview: fits viewport, no scroll, Gmail-style chrome. */
-export function wrapEmailHtmlForPreview(innerHtml: string): string {
-  const subject = `You're invited: ${SAMPLE.eventTitle}`
+export function wrapEmailHtmlForPreview(innerHtml: string, subjectTitle = "Summer Garden Party"): string {
+  const subject = `You're invited: ${subjectTitle}`
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
     .g-root { display: flex; flex-direction: column; height: 100%; max-height: 100%; background: #f6f8fc; }
@@ -94,27 +122,27 @@ function escapeHtml(s: string) {
     .replace(/"/g, "&quot;")
 }
 
-export type EmailPreviewVariant = "wedding" | "birthday" | "generic"
-
 export function buildEmailChannelPreviewHtml(variant: EmailPreviewVariant = "wedding") {
+  const meta = VARIANT_META[variant]
   const def = emailTemplates.find((t) => t.key === variant) ?? emailTemplates.find((t) => t.key === "generic")
   const html =
     def?.template({
       firstName: SAMPLE.guestName,
-      eventTitle: SAMPLE.eventTitle,
-      eventDescription: SAMPLE.eventDescription,
+      eventTitle: meta.eventTitle,
+      eventDescription: meta.eventDescription,
       eventDate: eventDateFormatted(),
       eventLocation: SAMPLE.eventLocation,
       hostName: SAMPLE.hostName,
-      customMessage: SAMPLE.eventDescription,
+      customMessage: meta.eventDescription,
     }) ?? ""
-  return wrapEmailHtmlForPreview(html)
+  return wrapEmailHtmlForPreview(html, meta.eventTitle)
 }
 
 export function buildWhatsappChannelPreviewHtml() {
-  const when = format(SAMPLE.eventDate, "EEE d MMM · h:mm a")
+  const meta = VARIANT_META.generic
+  const when = format(sampleEventDate(), "EEE d MMM · h:mm a")
   const shortDesc =
-    SAMPLE.eventDescription.length > 120 ? SAMPLE.eventDescription.slice(0, 117) + "…" : SAMPLE.eventDescription
+    meta.eventDescription.length > 120 ? meta.eventDescription.slice(0, 117) + "…" : meta.eventDescription
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
     * { box-sizing: border-box; }
@@ -228,7 +256,7 @@ export function buildWhatsappChannelPreviewHtml() {
       <div class="wa-back">&#8592;</div>
       <div class="wa-av">S</div>
       <div class="wa-title-wrap">
-        <div class="wa-title">${escapeHtml(SAMPLE.eventTitle)}</div>
+        <div class="wa-title">${escapeHtml(meta.eventTitle)}</div>
         <div class="wa-sub">business · tap for info</div>
       </div>
       <div class="wa-actions"><span>&#128222;</span><span>&#8942;</span></div>
@@ -237,7 +265,7 @@ export function buildWhatsappChannelPreviewHtml() {
       <div class="wa-date-pill">Today</div>
       <div class="wa-row">
         <div class="wa-bubble">
-          <strong>${escapeHtml(SAMPLE.eventTitle)}</strong>
+          <strong>${escapeHtml(meta.eventTitle)}</strong>
           Hi ${escapeHtml(SAMPLE.guestName)}, ${escapeHtml(shortDesc)}
           <div class="wa-meta">${escapeHtml(when)} · ${escapeHtml(SAMPLE.eventLocation)}</div>
         </div>
@@ -253,9 +281,10 @@ export function buildWhatsappChannelPreviewHtml() {
 }
 
 export function buildTelegramChannelPreviewHtml() {
-  const when = format(SAMPLE.eventDate, "MMM d · HH:mm")
+  const meta = VARIANT_META.generic
+  const when = format(sampleEventDate(), "MMM d · HH:mm")
   const shortDesc =
-    SAMPLE.eventDescription.length > 110 ? SAMPLE.eventDescription.slice(0, 107) + "…" : SAMPLE.eventDescription
+    meta.eventDescription.length > 110 ? meta.eventDescription.slice(0, 107) + "…" : meta.eventDescription
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
     * { box-sizing: border-box; }
@@ -363,7 +392,7 @@ export function buildTelegramChannelPreviewHtml() {
     <div class="tg-head">
       <div class="tg-back">&#8592;</div>
       <div class="tg-head-mid">
-        <div class="tg-chat-title">${escapeHtml(SAMPLE.eventTitle)}</div>
+        <div class="tg-chat-title">${escapeHtml(meta.eventTitle)}</div>
         <div class="tg-chat-sub">bot · ${escapeHtml(when.split(" · ")[0])}</div>
       </div>
       <div class="tg-search">&#8981;</div>
@@ -375,7 +404,7 @@ export function buildTelegramChannelPreviewHtml() {
         <div class="tg-bubble-wrap">
           <div class="tg-name">Sunrise Bot</div>
           <div class="tg-msg">
-            <strong>${escapeHtml(SAMPLE.eventTitle)}</strong>
+            <strong>${escapeHtml(meta.eventTitle)}</strong>
             ${escapeHtml(shortDesc)}
             <div class="tg-sub">${escapeHtml(SAMPLE.eventLocation)} · Hi ${escapeHtml(SAMPLE.guestName)}, reply YES to RSVP.</div>
             <div class="tg-time">${escapeHtml(when)}</div>

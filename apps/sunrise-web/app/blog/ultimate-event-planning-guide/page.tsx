@@ -1,5 +1,16 @@
+import type { Metadata } from "next"
 import SunsetBlog from "@/components/public/sunset-blog"
+import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildBrandPageMetadata({
+    canonical: "/blog/ultimate-event-planning-guide",
+    title: "The Ultimate Guide to Event Planning in 2025",
+    description:
+      "Trends, tools, and strategies for planning memorable events with digital invitations and multi-channel messaging.",
+  })
+}
 
 export default async function UltimateEventPlanningGuide() {
   const brand = await resolveEffectiveBrandId("sunrise")

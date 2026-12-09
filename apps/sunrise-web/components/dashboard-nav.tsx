@@ -30,6 +30,7 @@ import {
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useEffect, useState } from "react"
 import { useSubscription } from "@/lib/use-subscription"
+import { featureFlags } from "@/lib/feature-flags"
 import {
   SidebarContent,
   SidebarFooter,
@@ -227,20 +228,22 @@ export function DashboardNav() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-2">
-          <SidebarGroupLabel>Safety</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <NavLink
-                href="/dashboard/sos"
-                icon={AlertTriangle}
-                label="Emergency SOS"
-                isActive={pathname.startsWith("/dashboard/sos")}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive data-[active=true]:bg-destructive/15 data-[active=true]:text-destructive"
-              />
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {featureFlags.enableSos ? (
+          <SidebarGroup className="mt-2">
+            <SidebarGroupLabel>Safety</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <NavLink
+                  href="/dashboard/sos"
+                  icon={AlertTriangle}
+                  label="Emergency SOS"
+                  isActive={pathname.startsWith("/dashboard/sos")}
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive data-[active=true]:bg-destructive/15 data-[active=true]:text-destructive"
+                />
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
 
         <SidebarGroup className="mt-2">
           <SidebarGroupLabel className="pr-8">Delivery logs</SidebarGroupLabel>

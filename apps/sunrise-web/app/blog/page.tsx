@@ -43,76 +43,19 @@ const blogPosts: BlogPost[] = [
   {
     id: "contact-management-best-practices",
     title: "Contact Management Best Practices for Event Organizers",
-    excerpt: "Organize your guest lists like a pro with these proven contact management strategies. Learn how to segment contacts, track RSVPs, and maintain clean data for successful events.",
-    category: "Contact Management",
-    readTime: "5 min read",
-    date: "January 10, 2025",
-    author: "Sunrise Team",
-    tags: ["Contact Management", "Organization", "Best Practices"]
-  },
-  {
-    id: "multi-channel-communication",
-    title: "Multi-Channel Communication: Reaching Your Audience Where They Are",
-    excerpt: "Explore the benefits of communicating across multiple channels and learn how to create cohesive messaging strategies that ensure your event information reaches every guest effectively.",
-    category: "Communication",
+    excerpt: "Organize, segment, and engage your guest list so invitations reach the right people and attendance stays high.",
+    category: "Event Planning",
     readTime: "7 min read",
     date: "January 8, 2025",
     author: "Sunrise Team",
-    tags: ["Communication", "Multi-Channel", "Strategy"]
+    tags: ["Contacts", "Organization", "Best Practices"]
   },
-  {
-    id: "event-automation-tools",
-    title: "Event Automation Tools That Save Time and Money",
-    excerpt: "Discover how automation can streamline your event planning process. From automated reminders to smart scheduling, learn which tools can help you focus on what matters most.",
-    category: "Automation",
-    readTime: "6 min read",
-    date: "January 5, 2025",
-    author: "Sunrise Team",
-    tags: ["Automation", "Tools", "Efficiency"]
-  },
-  {
-    id: "wedding-planning-tips",
-    title: "Wedding Planning Tips: From Engagement to 'I Do'",
-    excerpt: "A comprehensive guide to wedding planning that covers everything from the initial engagement to the big day. Learn timeline management, vendor coordination, and guest communication strategies.",
-    category: "Wedding Planning",
-    readTime: "10 min read",
-    date: "January 3, 2025",
-    author: "Sunrise Team",
-    featured: true,
-    tags: ["Wedding", "Planning", "Tips"]
-  },
-  {
-    id: "corporate-event-success",
-    title: "Corporate Event Success: Planning Professional Gatherings",
-    excerpt: "Master the art of corporate event planning with these essential strategies. From team building events to client meetings, learn how to create professional experiences that drive business results.",
-    category: "Corporate Events",
-    readTime: "7 min read",
-    date: "December 30, 2024",
-    author: "Sunrise Team",
-    tags: ["Corporate", "Business", "Professional"]
-  },
-  {
-    id: "seasonal-event-ideas",
-    title: "Seasonal Event Ideas: Celebrating Throughout the Year",
-    excerpt: "Get inspired with creative event ideas for every season. From spring garden parties to winter holiday celebrations, discover unique themes and activities that make each season special.",
-    category: "Event Ideas",
-    readTime: "8 min read",
-    date: "December 28, 2024",
-    author: "Sunrise Team",
-    tags: ["Seasonal", "Ideas", "Creativity"]
-  }
 ]
 
 const categories = [
   { name: "All", count: blogPosts.length },
   { name: "Event Planning", count: blogPosts.filter(post => post.category === "Event Planning").length },
   { name: "Digital Marketing", count: blogPosts.filter(post => post.category === "Digital Marketing").length },
-  { name: "Contact Management", count: blogPosts.filter(post => post.category === "Contact Management").length },
-  { name: "Communication", count: blogPosts.filter(post => post.category === "Communication").length },
-  { name: "Automation", count: blogPosts.filter(post => post.category === "Automation").length },
-  { name: "Wedding Planning", count: blogPosts.filter(post => post.category === "Wedding Planning").length },
-  { name: "Corporate Events", count: blogPosts.filter(post => post.category === "Corporate Events").length },
-  { name: "Event Ideas", count: blogPosts.filter(post => post.category === "Event Ideas").length }
 ]
 
 export default async function BlogPage() {
@@ -242,7 +185,7 @@ export default async function BlogPage() {
           <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">Stay Updated with Event Planning Tips</h2>
           <p className="text-lg sm:text-xl mb-6 sm:mb-8 opacity-90 max-w-2xl mx-auto">
             Get the latest event planning insights, tips, and strategies delivered to your inbox. 
-            Join thousands of event organizers who trust our expert advice.
+            Practical guides for organisers who want clearer invites and smoother guest communication.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-md mx-auto">
             <input

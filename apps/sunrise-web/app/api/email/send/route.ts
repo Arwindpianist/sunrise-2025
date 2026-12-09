@@ -2,9 +2,15 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { sendEmail, DEFAULT_FROM_EMAIL } from "@/lib/zoho-email"
+import {
+  sendEmail,
+  DEFAULT_FROM_EMAIL,
+  wrapInvitationEmailHtml,
+  getEmailBrand,
+} from "@/lib/zoho-email"
 import { recordUsage, resolveEventBrandId } from "@/lib/record-usage"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
+import type { EmailBrandId } from "@/lib/zoho-email"
 
 export const dynamic = "force-dynamic"
 
@@ -50,21 +56,33 @@ export async function POST(request: Request) {
     const rows = pendingResult.rows
     console.log(`Found ${rows.length} pending event contacts for event ${eventId}`)
 
+    const fallbackBrand = await resolveEffectiveBrandId("sunrise")
+    const brandId = (await resolveEventBrandId(eventId, fallbackBrand)) as EmailBrandId
+
     let sentCount = 0
     for (const row of rows) {
       try {
-        const emailTemplate = String(event.email_template || "")
-          .replace("{{firstName}}", row.first_name || "")
-          .replace("{{lastName}}", row.last_name || "")
-          .replace("{{eventTitle}}", event.title)
-          .replace("{{eventDate}}", new Date(event.event_date).toLocaleDateString())
-          .replace("{{eventLocation}}", event.location || "")
+        const emailTemplate = wrapInvitationEmailHtml(brandId, {
+          eventTitle: String(event.title || "your invitation"),
+          bodyHtml: String(event.email_template || "")
+            .replace("{{firstName}}", row.first_name || "")
+            .replace("{{lastName}}", row.last_name || "")
+            .replace("{{eventTitle}}", event.title)
+            .replace("{{eventDate}}", new Date(event.event_date).toLocaleDateString())
+            .replace("{{eventLocation}}", event.location || ""),
+        })
 
+        const brandMeta = getEmailBrand(brandId)
         const sent = await sendEmail({
           from: DEFAULT_FROM_EMAIL,
           to: row.email,
           subject: event.email_subject,
           html: emailTemplate,
+          headers: {
+            // Mailto-only unsubscribe (no HTTPS one-click endpoint yet).
+            // Do not set List-Unsubscribe-Post without an https List-Unsubscribe URI (RFC 8058).
+            "List-Unsubscribe": `<mailto:${brandMeta.supportEmail}?subject=Unsubscribe>`,
+          },
         })
         if (!sent) {
           throw new Error("Failed to send email via Zoho SMTP")
@@ -103,8 +121,6 @@ export async function POST(request: Request) {
     }
 
     if (sentCount > 0) {
-      const fallbackBrand = await resolveEffectiveBrandId("sunrise")
-      const brandId = await resolveEventBrandId(eventId, fallbackBrand)
       await recordUsage({
         userId,
         brandId,

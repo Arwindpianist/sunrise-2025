@@ -13,6 +13,7 @@ export const featureFlags = {
   enableGlobalHelp: isEnabled(process.env.NEXT_PUBLIC_ENABLE_GLOBAL_HELP, true),
   enableGa: isEnabled(process.env.NEXT_PUBLIC_ENABLE_GA, false),
   enableSos: isEnabled(process.env.NEXT_PUBLIC_ENABLE_SOS, false),
-  showUpgradeNotice: isEnabled(process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE, true),
+  // Off by default so production no longer shows permanent "upgrading" chrome.
+  showUpgradeNotice: isEnabled(process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE, false),
 }
 

@@ -28,28 +28,43 @@ function defaultDatetimeLocal() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** Parse `datetime-local` as local wall time (avoids UTC shift from bare Date(string)). */
+function formatDatetimeLocal(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
+  if (!match) return value
+  const [, y, m, d, hh, mm] = match
+  const local = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm))
+  return format(local, "EEEE, MMMM do yyyy, h:mm a")
+}
+
+function buildDemoTemplate(title: string, description: string, eventDate: string, location: string) {
+  const generic = emailTemplates.find((t) => t.key === "generic")
+  return (
+    generic?.template({
+      eventTitle: title,
+      eventDescription: description,
+      eventDate: formatDatetimeLocal(eventDate),
+      eventLocation: location,
+      hostName: "Sunrise Team",
+      customMessage: description,
+    }) ?? ""
+  )
+}
+
 function initialDemoForm(): CreateEventForm {
   const eventDate = defaultDatetimeLocal()
-  const generic = emailTemplates.find((t) => t.key === "generic")
-  const eventDateFormatted = format(new Date(eventDate), "EEEE, MMMM do yyyy, h:mm a")
-  const emailTemplate =
-    generic?.template({
-      eventTitle: "Summer Garden Party",
-      eventDescription: "Bring a dish to share; casual attire, kids welcome.",
-      eventDate: eventDateFormatted,
-      eventLocation: "Community hall / map link in confirmation",
-      hostName: "Sunrise Team",
-      customMessage: "Bring a dish to share; casual attire, kids welcome.",
-    }) ?? ""
+  const title = "Summer Garden Party"
+  const description = "Bring a dish to share; casual attire, kids welcome."
+  const location = "Community hall / map link in confirmation"
 
   return {
-    title: "Summer Garden Party",
-    description: "Bring a dish to share; casual attire, kids welcome.",
+    title,
+    description,
     eventDate,
-    location: "Community hall / map link in confirmation",
+    location,
     categoryId: "all",
-    emailSubject: "You're invited: Summer Garden Party",
-    emailTemplate,
+    emailSubject: `You're invited: ${title}`,
+    emailTemplate: buildDemoTemplate(title, description, eventDate, location),
     sendOption: "now",
     scheduledSendTime: "",
   }
@@ -67,7 +82,21 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
   const estimatedRecipients = useMemo(() => countDemoRecipients(form.categoryId), [form.categoryId])
 
   const updateForm = <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => {
-    setForm((prev) => ({ ...prev, [field]: nextValue }))
+    setForm((prev) => {
+      const next = { ...prev, [field]: nextValue }
+      if (field === "title" || field === "description" || field === "eventDate" || field === "location") {
+        next.emailTemplate = buildDemoTemplate(
+          next.title,
+          next.description,
+          next.eventDate,
+          next.location,
+        )
+        if (field === "title") {
+          next.emailSubject = `You're invited: ${String(nextValue)}`
+        }
+      }
+      return next
+    })
   }
 
   const progress = ((step + 1) / steps.length) * 100

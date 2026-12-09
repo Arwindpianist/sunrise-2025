@@ -10,6 +10,7 @@ import { LogOut, User, Menu, AlertTriangle } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useState } from "react"
 import MobileMenu from "./mobile-menu"
+import { featureFlags } from "@/lib/feature-flags"
 
 export default function Header() {
   const brand = useBrand()
@@ -127,12 +128,14 @@ export default function Header() {
                   </Button>
                 </Link>
 
-                <Link href="/dashboard/sos">
-                  <Button variant="ghost" size="sm" className={sosClass}>
-                    <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">SOS</span>
-                  </Button>
-                </Link>
+                {featureFlags.enableSos ? (
+                  <Link href="/dashboard/sos">
+                    <Button variant="ghost" size="sm" className={sosClass}>
+                      <AlertTriangle className="h-4 w-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">SOS</span>
+                    </Button>
+                  </Link>
+                ) : null}
 
                 <Button variant="ghost" size="sm" onClick={handleSignOut} className={ghostAuth}>
                   <LogOut className="h-4 w-4 mr-1 sm:mr-2" />
@@ -148,7 +151,7 @@ export default function Header() {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className={ctaClass}>
+                  <Button size="sm" className={ctaClass} aria-label="Get started free">
                     <span className="hidden sm:inline">Get Started</span>
                     <span className="sm:hidden">Start</span>
                   </Button>
@@ -159,8 +162,10 @@ export default function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className={`lg:hidden ${isSunset ? "text-muted-foreground hover:text-foreground" : ""}`}
+              className={`lg:hidden ${isSunset ? "text-foreground hover:text-foreground" : ""}`}
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMobileMenuOpen}
             >
               <Menu className="h-5 w-5" />
             </Button>

@@ -21,9 +21,10 @@ import type { CreateEventForm } from "./types"
 type Props = {
   value: CreateEventForm
   onChange: <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => void
+  errors?: Record<string, string>
 }
 
-export default function EmailTemplateStep({ value, onChange }: Props) {
+export default function EmailTemplateStep({ value, onChange, errors = {} }: Props) {
   const brand = useBrand()
   const isSunset = brand === "sunset"
   const availableTemplates = getTemplatesByChannel("email", brand)
@@ -35,7 +36,15 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
       eventTitle: value.title || (isSunset ? "Memorial Service" : "Your Event"),
       eventDescription: value.description,
       eventDate: value.eventDate
-        ? format(new Date(value.eventDate), "EEEE, MMMM do yyyy, h:mm a")
+        ? (() => {
+            const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value.eventDate)
+            if (!match) return value.eventDate
+            const [, y, m, d, hh, mm] = match
+            return format(
+              new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm)),
+              "EEEE, MMMM do yyyy, h:mm a",
+            )
+          })()
         : "TBA",
       eventLocation: value.location || "TBA",
       hostName: isSunset ? "The Family" : "Sunrise Team",
@@ -79,22 +88,48 @@ export default function EmailTemplateStep({ value, onChange }: Props) {
         </Select>
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="email-subject">Email subject</Label>
+        <Label htmlFor="email-subject">
+          Email subject{" "}
+          <span className="text-destructive" aria-hidden>
+            *
+          </span>
+        </Label>
         <Input
           id="email-subject"
           value={value.emailSubject}
           onChange={(event) => onChange("emailSubject", event.target.value)}
           placeholder={isSunset ? "Arrangements: Memorial service" : "You're invited to..."}
+          required
+          aria-invalid={Boolean(errors.emailSubject)}
+          aria-describedby={errors.emailSubject ? "email-subject-error" : undefined}
         />
+        {errors.emailSubject ? (
+          <p id="email-subject-error" className="text-sm text-destructive" role="alert">
+            {errors.emailSubject}
+          </p>
+        ) : null}
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="email-template">Email HTML</Label>
+        <Label htmlFor="email-template">
+          Email HTML{" "}
+          <span className="text-destructive" aria-hidden>
+            *
+          </span>
+        </Label>
         <Textarea
           id="email-template"
           value={value.emailTemplate}
           onChange={(event) => onChange("emailTemplate", event.target.value)}
           className="min-h-[260px] font-mono text-xs"
+          required
+          aria-invalid={Boolean(errors.emailTemplate)}
+          aria-describedby={errors.emailTemplate ? "email-template-error" : undefined}
         />
+        {errors.emailTemplate ? (
+          <p id="email-template-error" className="text-sm text-destructive" role="alert">
+            {errors.emailTemplate}
+          </p>
+        ) : null}
       </div>
       <div className="grid items-start gap-4 md:grid-cols-2">
         <div className="grid content-start gap-2">
