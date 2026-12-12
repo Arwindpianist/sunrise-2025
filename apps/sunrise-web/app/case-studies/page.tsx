@@ -122,11 +122,11 @@ export default async function CaseStudiesPage() {
       <section className="container mx-auto px-4 py-12 sm:py-20 text-center">
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-center mb-6">
-            <div className="p-3 bg-gradient-to-r from-orange-500 to-rose-500 rounded-full">
+            <div className="p-3 bg-primary text-primary-foreground rounded-full">
               <Award className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 bg-clip-text text-transparent leading-tight">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-primary via-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent leading-tight">
             Success Stories
           </h1>
           <p className="text-lg sm:text-xl md:text-2xl text-gray-600 mb-6 sm:mb-8 leading-relaxed px-2">
@@ -151,7 +151,7 @@ export default async function CaseStudiesPage() {
             <Card key={caseStudy.id} className="border-orange-200 hover:shadow-xl transition-shadow duration-300 shadow-lg">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Badge className="bg-orange-100 text-orange-700 border-orange-200">
+                  <Badge className="bg-orange-100 text-primary border-orange-200">
                     {caseStudy.category}
                   </Badge>
                   <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -162,7 +162,7 @@ export default async function CaseStudiesPage() {
                 <CardTitle className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
                   {caseStudy.title}
                 </CardTitle>
-                <p className="text-orange-600 font-medium">{caseStudy.subtitle}</p>
+                <p className="text-primary font-medium">{caseStudy.subtitle}</p>
                 <p className="text-gray-600 leading-relaxed">
                   {caseStudy.description}
                 </p>
@@ -170,7 +170,7 @@ export default async function CaseStudiesPage() {
               <CardContent>
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="text-center p-3 bg-orange-50 rounded-lg">
-                    <div className="text-2xl font-bold text-orange-600">{caseStudy.metrics.attendanceRate}</div>
+                    <div className="text-2xl font-bold text-primary">{caseStudy.metrics.attendanceRate}</div>
                     <div className="text-xs text-gray-600">Attendance Rate</div>
                   </div>
                   <div className="text-center p-3 bg-rose-50 rounded-lg">
@@ -186,7 +186,7 @@ export default async function CaseStudiesPage() {
                   ))}
                 </div>
                 <Link href={`/case-studies/${caseStudy.id}`}>
-                  <Button className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+                  <Button className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
                     Read Full Story
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
@@ -216,7 +216,7 @@ export default async function CaseStudiesPage() {
                 <CardTitle className="text-lg font-semibold text-gray-800 leading-tight">
                   {caseStudy.title}
                 </CardTitle>
-                <p className="text-orange-600 font-medium text-sm">{caseStudy.subtitle}</p>
+                <p className="text-primary font-medium text-sm">{caseStudy.subtitle}</p>
                 <p className="text-gray-600 text-sm leading-relaxed">
                   {caseStudy.description}
                 </p>
@@ -224,7 +224,7 @@ export default async function CaseStudiesPage() {
               <CardContent>
                 <div className="grid grid-cols-2 gap-2 mb-4">
                   <div className="text-center p-2 bg-orange-50 rounded">
-                    <div className="text-lg font-bold text-orange-600">{caseStudy.metrics.attendanceRate}</div>
+                    <div className="text-lg font-bold text-primary">{caseStudy.metrics.attendanceRate}</div>
                     <div className="text-xs text-gray-600">Attendance</div>
                   </div>
                   <div className="text-center p-2 bg-rose-50 rounded">
@@ -258,7 +258,7 @@ export default async function CaseStudiesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="text-center">
               <div className="bg-orange-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                <Users className="h-8 w-8 text-orange-500" />
+                <Users className="h-8 w-8 text-primary" />
               </div>
               <div className="text-3xl font-bold text-gray-800 mb-2">10,000+</div>
               <div className="text-gray-600">Events Planned</div>
@@ -348,12 +348,12 @@ export default async function CaseStudiesPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/register">
-              <Button size="lg" className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
                 Start Free Trial
               </Button>
             </Link>
             <Link href="/features">
-              <Button size="lg" variant="outline" className="border-orange-500 text-orange-500 hover:bg-orange-50">
+              <Button size="lg" variant="outline" className="border-orange-500 text-primary hover:bg-orange-50">
                 Explore Features
               </Button>
             </Link>

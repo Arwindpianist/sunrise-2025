@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { format } from "date-fns"
 import { Mail, CheckCircle, XCircle, Clock, Calendar, Users } from "lucide-react"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 interface EmailLog {
   id: string
@@ -136,16 +139,13 @@ export default function EmailLogsPage() {
   }
 
   if (status === "loading") {
-    return null
+    return <PageSkeleton />
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto px-4 py-6">
-        <div className="mb-6">
-          <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Email Logs</h1>
-          <p className="text-sm text-muted-foreground md:text-base">Track your email sending history and delivery status</p>
-        </div>
+        <PageHeader title="Email Logs" description="Track your email sending history and delivery status" />
 
         {(loadError || unavailable) && (
           <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
@@ -225,16 +225,13 @@ export default function EmailLogsPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="py-8 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-                <p className="mt-2 text-muted-foreground">Loading email logs...</p>
-              </div>
+              <PageSkeleton cards={2} />
             ) : emailLogs.length === 0 ? (
-              <div className="py-8 text-center">
-                <Mail className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <h3 className="mb-2 text-lg font-medium text-foreground">No email logs found</h3>
-                <p className="text-muted-foreground">Start sending emails to see your activity here</p>
-              </div>
+              <EmptyState
+                icon={<Mail />}
+                title="No email logs yet"
+                description="Start sending emails to see your activity here."
+              />
             ) : (
               <div className="space-y-4">
                 {emailLogs.map((log) => (

@@ -11,6 +11,8 @@ import { toast } from "@/components/ui/use-toast"
 import { Copy, Share2, Users, Gift, CheckCircle, ArrowLeft, TrendingUp, Eye } from "lucide-react"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
 
 export default function ReferralsPage() {
   const brand = useBrand()
@@ -123,10 +125,8 @@ export default function ReferralsPage() {
     }
   }
 
-  if (!mounted) return null
-
-  if (!user) {
-    return null
+  if (!mounted || !user) {
+    return <PageSkeleton cards={2} />
   }
 
   return (
@@ -146,13 +146,11 @@ export default function ReferralsPage() {
             <CardContent className="pt-6 pb-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
-                    Refer Friends & Earn Tokens 🌟
-                  </h1>
-                  <p className="text-muted-foreground text-sm sm:text-base">
-                    {`Share ${appName} with friends and earn `}
-                    <span className="font-semibold text-primary">10 tokens</span> for each successful referral!
-                  </p>
+                  <PageHeader
+                    className="mb-0"
+                    title="Refer friends and earn tokens"
+                    description={`Share ${appName} with friends and earn 10 tokens for each successful referral.`}
+                  />
                 </div>
                 <div className="flex sm:hidden items-center justify-center mb-4">
                   <Gift className="h-8 w-8 text-primary" />

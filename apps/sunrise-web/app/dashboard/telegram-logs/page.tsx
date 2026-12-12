@@ -9,6 +9,10 @@ import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { toast } from "@/components/ui/use-toast"
 import { ArrowLeft, Send, CheckCircle, XCircle, Clock, Settings, Bug, Zap, TestTube } from "lucide-react"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
+import { PageHeader } from "@/components/ui/page-header"
+import { useBrand } from "@repo/ui/brand-provider"
 
 interface TelegramLog {
   id: string
@@ -37,6 +41,7 @@ interface TelegramStats {
 export default function TelegramLogsPage() {
   const router = useRouter()
   const { status } = useSession()
+  const isSunset = useBrand() === "sunset"
   const [telegramLogs, setTelegramLogs] = useState<TelegramLog[]>([])
   const [stats, setStats] = useState<TelegramStats>({
     total: 0,
@@ -350,10 +355,11 @@ export default function TelegramLogsPage() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
-            <div className="flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Telegram Logs</h1>
-              <p className="text-sm text-muted-foreground md:text-base">View your Telegram message history and delivery status</p>
-            </div>
+            <PageHeader
+              className="mb-0 flex-1"
+              title="Telegram Logs"
+              description="View your Telegram message history and delivery status"
+            />
             <div className="flex gap-2 flex-wrap">
               <Button
                 onClick={handleDiagnose}
@@ -458,21 +464,18 @@ export default function TelegramLogsPage() {
 
         {/* Content */}
         {isLoading ? (
-          <div className="text-center py-8">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-            <p className="mt-2 text-muted-foreground">Loading telegram logs...</p>
-          </div>
+          <PageSkeleton cards={2} />
         ) : telegramLogs.length === 0 ? (
-          <Card className="border border-border/80 bg-card">
-            <CardContent className="text-center py-12">
-              <Send className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-medium text-foreground">No telegram logs found</h3>
-              <p className="mb-4 text-muted-foreground">Telegram message logs will appear here after you send messages</p>
-              <Button onClick={() => router.push('/dashboard/events')}>
-                Create Event
+          <EmptyState
+            icon={<Send />}
+            title="No telegram logs yet"
+            description="Telegram message logs appear here after you send messages."
+            action={
+              <Button variant="brand" onClick={() => router.push("/dashboard/events")}>
+                {isSunset ? "Create memorial notice" : "Create event"}
               </Button>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <div className="space-y-4">
             {telegramLogs.map((log) => (

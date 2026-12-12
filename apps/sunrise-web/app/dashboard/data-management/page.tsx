@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -245,19 +246,8 @@ export default function DataManagementPage() {
     }
   }
 
-  if (!mounted) return null
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
-        <div className="container mx-auto py-16 px-4">
-          <div className="flex items-center justify-center">
-            <RefreshCw className="h-8 w-8 animate-spin text-primary" />
-            <span className="ml-2 text-muted-foreground">Loading your data...</span>
-          </div>
-        </div>
-      </div>
-    )
+  if (!mounted || isLoading) {
+    return <PageSkeleton />
   }
 
   return (

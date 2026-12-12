@@ -107,7 +107,7 @@ export default function GDPRBanner() {
     <>
       <div
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-40 border-t border-border p-4 shadow-lg backdrop-blur-sm",
+          "fixed bottom-0 left-0 right-0 z-40 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-sm",
           isSunset ? "sunset-panel bg-card/90" : "bg-card/95",
         )}
       >
@@ -115,7 +115,7 @@ export default function GDPRBanner() {
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex-1">
               <div className="mb-2 flex items-center gap-2">
-                <Cookie className={cn("h-5 w-5", isSunset ? "text-primary" : "text-orange-500")} />
+                <Cookie className={cn("h-5 w-5", isSunset ? "text-primary" : "text-primary")} />
                 <h3 className="font-semibold text-foreground">We value your privacy</h3>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -158,7 +158,7 @@ export default function GDPRBanner() {
               <Button
                 size="sm"
                 onClick={acceptAll}
-                className={isSunset ? undefined : "bg-orange-500 hover:bg-orange-600"}
+                variant="brand"
               >
                 Accept All
               </Button>
@@ -229,7 +229,8 @@ export default function GDPRBanner() {
                     </Button>
                     <Button
                       onClick={acceptSelected}
-                      className={cn("flex-1", !isSunset && "bg-orange-500 hover:bg-orange-600")}
+                      variant="brand"
+                      className="flex-1"
                     >
                       Save Preferences
                     </Button>

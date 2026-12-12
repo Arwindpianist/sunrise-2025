@@ -119,7 +119,7 @@ export default function PlaygroundAccountTools() {
       <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-orange-100 shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <Zap className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+            <Zap className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
             Workspace shortcuts
           </CardTitle>
           <CardDescription>
@@ -129,7 +129,7 @@ export default function PlaygroundAccountTools() {
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Button
-              className={isSunset ? "h-12 bg-primary text-primary-foreground hover:bg-primary/90 sm:h-14" : "h-12 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 sm:h-14"}
+              className={isSunset ? "h-12 bg-primary text-primary-foreground hover:bg-primary/90 sm:h-14" : "h-12 bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] sm:h-14"}
               asChild
             >
               <Link href="/register">
@@ -137,19 +137,19 @@ export default function PlaygroundAccountTools() {
                 {isSunset ? "Create Memorial Notice" : "Create Event"}
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-orange-700 sm:h-14"} asChild>
+            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
               <Link href="/register">
                 <Users className="mr-2 h-4 w-4" />
                 Contacts
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-orange-700 sm:h-14"} asChild>
+            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
               <Link href="/register">
                 <Coins className="mr-2 h-4 w-4" />
                 Balance
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-orange-700 sm:h-14"} asChild>
+            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
               <Link href="/register">
                 <Calendar className="mr-2 h-4 w-4" />
                 {isSunset ? "All Notices" : "All Events"}
@@ -195,7 +195,7 @@ export default function PlaygroundAccountTools() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="tok-bal">
-                Wallet balance: <span className={cn("font-semibold", isSunset ? "text-primary" : "text-orange-600")}>{balance}</span>
+                Wallet balance: <span className={cn("font-semibold", isSunset ? "text-primary" : "text-primary")}>{balance}</span>
               </Label>
               <input
                 id="tok-bal"
@@ -243,7 +243,7 @@ export default function PlaygroundAccountTools() {
                   className={isSunset ? "flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm" : "flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3 py-2 text-sm"}
                 >
                   <span>{row.label}</span>
-                  <span className={isSunset ? "font-mono text-xs text-primary" : "font-mono text-xs text-orange-700"}>
+                  <span className={isSunset ? "font-mono text-xs text-primary" : "font-mono text-xs text-primary"}>
                     {CHANNEL_BURN_BY_TYPE[row.key]} token{CHANNEL_BURN_BY_TYPE[row.key] === 1 ? "" : "s"}
                   </span>
                 </li>

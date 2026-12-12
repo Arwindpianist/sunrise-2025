@@ -20,6 +20,7 @@ import SubscriptionStatus from "@/components/subscription-status"
 import { canBuyTokens, getRemainingTokenAllowance } from "@/lib/subscription"
 import { getPlanChangeInfo, isPlanUpgrade, formatProrationInfo } from "@/lib/billing-utils"
 import { TokenLimitInfo, TokenLimitWarning } from "@/components/token-limit-warning"
+import { PageHeader } from "@/components/ui/page-header"
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
 
@@ -403,7 +404,8 @@ export default function BalancePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
-      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+      <div className="container mx-auto px-4 py-4 sm:px-6 sm:py-8">
+        <PageHeader title="Wallet" description="Review your token balance, plan, and top-up options." />
         <div className="grid gap-4 sm:gap-8 grid-cols-1 md:grid-cols-2">
           {/* Balance Card */}
           <Card className="border border-border/80 bg-card">

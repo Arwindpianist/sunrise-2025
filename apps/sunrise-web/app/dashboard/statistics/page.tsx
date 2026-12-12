@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation"
 import { useBrand } from "@repo/ui/brand-provider"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/ui/page-header"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { cn } from "@/lib/utils"
 
 type BrandKey = "sunrise" | "sunset"
@@ -122,26 +124,21 @@ export default function StatisticsPage() {
   }, [user, range, load, router])
 
   if (!user) {
-    return (
-      <div className="container mx-auto flex items-center justify-center px-4 py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-foreground" />
-      </div>
-    )
+    return <PageSkeleton />
   }
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Statistics
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            {isSunset
+        <PageHeader
+          className="mb-0"
+          title="Statistics"
+          description={
+            isSunset
               ? "See how your shared wallet is used across Sunset memorial notices and Sunrise events."
-              : "See how your shared wallet is used across Sunrise events and Sunset memorial notices."}
-          </p>
-        </div>
+              : "See how your shared wallet is used across Sunrise events and Sunset memorial notices."
+          }
+        />
         <div className="flex gap-2">
           {([7, 30, 90] as RangeDays[]).map((days) => (
             <Button
@@ -157,9 +154,7 @@ export default function StatisticsPage() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-foreground" />
-        </div>
+        <PageSkeleton cards={2} />
       ) : error ? (
         <p className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
@@ -274,7 +269,7 @@ export default function StatisticsPage() {
                     <p
                       className={cn(
                         "shrink-0 text-sm tabular-nums font-medium",
-                        isSunset ? "text-primary" : "text-orange-600",
+                        isSunset ? "text-primary" : "text-primary",
                       )}
                     >
                       −{item.tokens} tok

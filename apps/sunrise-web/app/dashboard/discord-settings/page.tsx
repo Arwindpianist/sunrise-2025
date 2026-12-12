@@ -8,6 +8,7 @@ import DiscordSetup from '@/components/discord-setup'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, MessageSquare, Settings, Lock } from 'lucide-react'
+import { PageSkeleton } from '@/components/ui/page-skeleton'
 
 export default function DiscordSettingsPage() {
   const router = useRouter()
@@ -30,12 +31,7 @@ export default function DiscordSettingsPage() {
 
   if (!mounted || subscriptionLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
-        </div>
-      </div>
+      <PageSkeleton />
     )
   }
 

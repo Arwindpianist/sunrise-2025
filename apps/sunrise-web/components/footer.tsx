@@ -16,11 +16,11 @@ export default function Footer() {
   const body = "text-muted-foreground"
   const linkClass = isSunset
     ? "text-muted-foreground hover:text-primary"
-    : "text-muted-foreground hover:text-orange-500"
+    : "text-muted-foreground hover:text-primary"
   const companionLink = isSunset ? "text-muted-foreground hover:text-primary" : "text-muted-foreground hover:text-violet-700"
   const finePrint = "space-y-1 text-xs text-muted-foreground"
   const divider = "mt-8 border-t border-border pt-8 text-center text-muted-foreground"
-  const mailClass = isSunset ? "text-primary hover:text-primary/90" : "text-orange-500 hover:text-orange-600"
+  const mailClass = isSunset ? "text-primary hover:text-primary/90" : "text-primary hover:text-primary"
 
   return (
     <footer className={footerShell}>

@@ -28,7 +28,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border/80 bg-background px-3 sm:px-4">
           <SidebarTrigger className="-ml-0.5 md:flex" />
           <div className="min-w-0 flex-1">
-            <DashboardRouteTitle />
+            <div className="min-w-0">
+              <DashboardRouteTitle />
+            </div>
           </div>
         </header>
         <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">{children}</div>

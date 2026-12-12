@@ -12,6 +12,8 @@ import { Settings, User, Bell, Shield, Palette } from "lucide-react"
 import NotificationPermission from "@/components/notification-permission"
 import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 export default function SettingsPage() {
   const isSunset = useBrand() === "sunset"
@@ -81,21 +83,15 @@ export default function SettingsPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
-        </div>
-      </div>
-    )
+    return <PageSkeleton cards={2} />
   }
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Settings className="h-6 w-6" />
-        <h1 className="text-2xl font-bold">Settings</h1>
-      </div>
+      <PageHeader
+        title="Settings"
+        description={isSunset ? "Update your profile and notification preferences." : "Manage your profile, notifications, and account preferences."}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Profile Settings */}
@@ -108,9 +104,11 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor="fullName">Full name</Label>
               <Input
                 id="fullName"
+                type="text"
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
@@ -120,6 +118,8 @@ export default function SettingsPage() {
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
+                type="email"
+                autoComplete="email"
                 value={email}
                 disabled
                 className="bg-muted"
@@ -128,12 +128,13 @@ export default function SettingsPage() {
                 Email cannot be changed. Contact support if needed.
               </p>
             </div>
-            <Button 
-              onClick={handleSaveProfile} 
+            <Button
+              onClick={handleSaveProfile}
               disabled={isSaving}
+              loading={isSaving}
               className="w-full"
             >
-              {isSaving ? "Saving..." : "Save Profile"}
+              Save Profile
             </Button>
           </CardContent>
         </Card>

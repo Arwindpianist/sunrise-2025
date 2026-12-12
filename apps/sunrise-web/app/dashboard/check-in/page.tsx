@@ -12,6 +12,8 @@ import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-t
 import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
 import { CHECK_IN_TIMEZONE } from "@/lib/check-in"
 import { cn } from "@/lib/utils"
+import { PageHeader } from "@/components/ui/page-header"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 import {
   ArrowLeft,
   CalendarCheck,
@@ -225,14 +227,7 @@ export default function CheckInPage() {
         </div>
 
         {loading || !status ? (
-          <div className="flex justify-center py-20">
-            <div
-              className={cn(
-                "size-8 animate-spin rounded-full border-2 border-transparent border-t-current",
-                isSunset ? "text-rose-500" : "text-amber-500",
-              )}
-            />
-          </div>
+          <PageSkeleton cards={2} />
         ) : (
           <div className="flex flex-col gap-6 sm:gap-8">
             {/* Hero */}
@@ -333,15 +328,10 @@ export default function CheckInPage() {
                       disabled={claiming}
                       onClick={() => void handleClaim()}
                       className={cn(
-                        "relative w-full overflow-hidden text-base font-semibold shadow-md transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]",
-                        isSunset
-                          ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600"
-                          : "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600",
-                        !claiming &&
-                          (isSunset
-                            ? "animate-[pulse_2.4s_ease-in-out_infinite] shadow-rose-500/25"
-                            : "animate-[pulse_2.4s_ease-in-out_infinite] shadow-amber-500/30"),
+                        "relative w-full overflow-hidden text-base font-semibold shadow-md",
+                        !claiming && "motion-safe:animate-pulse",
                       )}
+                      variant="brand"
                     >
                       {claiming ? (
                         <>
@@ -432,7 +422,7 @@ export default function CheckInPage() {
                       "flex size-10 items-center justify-center rounded-xl",
                       isSunset
                         ? "bg-indigo-500/15 text-indigo-600"
-                        : "bg-orange-500/15 text-orange-600",
+                        : "bg-orange-500/15 text-primary",
                     )}
                   >
                     <Gift className="size-5" />
@@ -472,7 +462,7 @@ export default function CheckInPage() {
                     className={cn(
                       "flex size-10 items-center justify-center rounded-xl",
                       isSunset
-                        ? "bg-orange-500/15 text-orange-600"
+                        ? "bg-orange-500/15 text-primary"
                         : "bg-amber-500/15 text-amber-700",
                     )}
                   >
@@ -508,12 +498,8 @@ export default function CheckInPage() {
                     size="sm"
                     disabled={claiming}
                     onClick={() => void handleClaim()}
-                    className={cn(
-                      "mt-2 hidden sm:inline-flex",
-                      isSunset
-                        ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:from-rose-600 hover:to-orange-600"
-                        : "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600",
-                    )}
+                    variant="brand"
+                    className="mt-2 hidden sm:inline-flex"
                   >
                     {claiming ? (
                       <>
@@ -561,12 +547,8 @@ export default function CheckInPage() {
                   size="lg"
                   disabled={claiming}
                   onClick={() => void handleClaim()}
-                  className={cn(
-                    "mt-5 w-full sm:hidden",
-                    isSunset
-                      ? "bg-gradient-to-r from-rose-500 to-orange-500 text-white"
-                      : "bg-gradient-to-r from-amber-500 to-orange-500 text-white",
-                  )}
+                  variant="brand"
+                  className="mt-5 w-full sm:hidden"
                 >
                   {claiming ? "Claiming…" : claimLabel}
                 </Button>

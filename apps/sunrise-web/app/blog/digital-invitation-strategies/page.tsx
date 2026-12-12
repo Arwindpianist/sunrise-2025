@@ -150,10 +150,10 @@ export default async function DigitalInvitationStrategies() {
               Start creating compelling digital invitations today with Sunrise-2025's professional templates and multi-channel capabilities.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
-              <a href="/register" className="bg-gradient-to-r from-orange-500 to-rose-500 text-white px-6 py-3 rounded-lg font-medium text-center hover:from-orange-600 hover:to-rose-600 transition-colors">
+              <a href="/register" className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium text-center hover:bg-[var(--color-primary-hover)] transition-colors">
                 Start Creating Invitations
               </a>
-              <a href="/features" className="border border-orange-300 text-orange-700 px-6 py-3 rounded-lg font-medium text-center hover:bg-orange-50 transition-colors">
+              <a href="/features" className="border border-orange-300 text-primary px-6 py-3 rounded-lg font-medium text-center hover:bg-orange-50 transition-colors">
                 Explore Templates
               </a>
             </div>

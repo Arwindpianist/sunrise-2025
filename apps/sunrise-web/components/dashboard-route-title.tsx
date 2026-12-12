@@ -66,6 +66,6 @@ export function DashboardRouteTitle() {
   }, [pathname, isSunset])
 
   return (
-    <span className="truncate text-base font-semibold tracking-tight text-foreground">{title}</span>
+    <span className="truncate text-sm font-medium tracking-tight text-muted-foreground">{title}</span>
   )
 }

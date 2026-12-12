@@ -143,7 +143,7 @@ export function OnboardingForm({ token }: { token: string }) {
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-muted border-t-primary" />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">Loading your invitation form…</p>
         </div>
       </div>
     )

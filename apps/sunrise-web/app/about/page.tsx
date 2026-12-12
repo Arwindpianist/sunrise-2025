@@ -260,7 +260,7 @@ export default async function AboutPage() {
               className={
                 isSunset
                   ? "sunset-wordmark bg-clip-text text-transparent"
-                  : "bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"
+                  : "bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"
               }
             >
               {productLabel}
@@ -347,7 +347,7 @@ export default async function AboutPage() {
                     className={
                       isSunset
                         ? "inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                        : "inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-rose-500 text-white px-6 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-rose-600 transition-colors"
+                        : "inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-[var(--color-primary-hover)] transition-colors"
                     }
                   >
                     Visit Our Company
@@ -362,7 +362,7 @@ export default async function AboutPage() {
                     : "bg-gradient-to-br from-orange-100 to-rose-100 rounded-lg p-4 sm:p-6 text-center"
                 }
               >
-                <Globe className={`h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-3 sm:mb-4 ${isSunset ? "text-primary" : "text-orange-500"}`} />
+                <Globe className={`h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-3 sm:mb-4 ${isSunset ? "text-primary" : "text-primary"}`} />
                 <h3 className={`text-lg sm:text-xl font-semibold mb-2 ${headingStrong}`}>MSP & IT solutions</h3>
                 <p className={`text-sm sm:text-base ${headingMuted}`}>
                   Managed IT, cybersecurity and cloud support, hardware sourcing, custom software, and creative audio
@@ -478,7 +478,7 @@ export default async function AboutPage() {
                     : "bg-gradient-to-br from-orange-100 to-rose-100 rounded-lg p-4 sm:p-6 text-center"
                 }
               >
-                <Heart className={`h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-3 sm:mb-4 ${isSunset ? "text-primary" : "text-orange-500"}`} />
+                <Heart className={`h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-3 sm:mb-4 ${isSunset ? "text-primary" : "text-primary"}`} />
                 <h3 className={`text-lg sm:text-xl font-semibold mb-2 ${headingStrong}`}>
                   {isSunset ? "Careful communication" : "Celebrating Connections"}
                 </h3>
@@ -549,10 +549,10 @@ export default async function AboutPage() {
                         : "bg-gradient-to-br from-orange-100 to-rose-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4"
                     }
                   >
-                    <Users className={`h-8 w-8 ${isSunset ? "text-primary" : "text-orange-500"}`} />
+                    <Users className={`h-8 w-8 ${isSunset ? "text-primary" : "text-primary"}`} />
                   </div>
                   <h3 className={`text-lg sm:text-xl font-semibold mb-2 ${headingStrong}`}>{member.name}</h3>
-                  <p className={`font-medium mb-3 ${isSunset ? "text-primary" : "text-orange-600"}`}>{member.role}</p>
+                  <p className={`font-medium mb-3 ${isSunset ? "text-primary" : "text-primary"}`}>{member.role}</p>
                   <p className={`text-sm font-medium mb-2 ${isSunset ? "text-muted-foreground" : "text-blue-600"}`}>
                     {member.company}
                   </p>
@@ -585,7 +585,7 @@ export default async function AboutPage() {
                           : "bg-gradient-to-r from-orange-100 to-rose-100 rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4"
                       }
                     >
-                      <IconComponent className={`h-6 w-6 sm:h-8 sm:w-8 ${isSunset ? "text-primary" : "text-orange-500"}`} />
+                      <IconComponent className={`h-6 w-6 sm:h-8 sm:w-8 ${isSunset ? "text-primary" : "text-primary"}`} />
                     </div>
                     <h3 className={`text-lg font-semibold mb-2 ${headingStrong}`}>{value.title}</h3>
                     <p className={`text-sm leading-relaxed ${headingMuted}`}>{value.description}</p>
@@ -609,7 +609,7 @@ export default async function AboutPage() {
                     className={
                       isSunset
                         ? "mx-auto mb-4 flex min-h-16 min-w-16 max-w-[6.75rem] items-center justify-center rounded-full border border-primary/40 bg-primary/15 px-2 py-2 text-primary"
-                        : "mx-auto mb-4 flex min-h-16 min-w-16 max-w-[6.75rem] items-center justify-center rounded-full bg-gradient-to-r from-orange-500 to-rose-500 px-2 py-2 text-center text-white"
+                        : "mx-auto mb-4 flex min-h-16 min-w-16 max-w-[6.75rem] items-center justify-center rounded-full bg-primary text-primary-foreground px-2 py-2 text-center text-white"
                     }
                   >
                     <span className="text-center text-xs font-bold leading-snug sm:text-sm">{milestone.period}</span>
@@ -651,7 +651,7 @@ export default async function AboutPage() {
                           : "bg-gradient-to-r from-orange-100 to-rose-100 rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center mb-3 sm:mb-4"
                       }
                     >
-                      <IconComponent className={`h-5 w-5 sm:h-6 sm:w-6 ${isSunset ? "text-primary" : "text-orange-500"}`} />
+                      <IconComponent className={`h-5 w-5 sm:h-6 sm:w-6 ${isSunset ? "text-primary" : "text-primary"}`} />
                     </div>
                     <h3 className={`text-base sm:text-lg font-semibold mb-2 sm:mb-3 ${headingStrong}`}>{feature.title}</h3>
                     <p className={`text-xs sm:text-sm leading-relaxed ${headingMuted}`}>{feature.description}</p>
@@ -733,7 +733,7 @@ export default async function AboutPage() {
                 className={
                   isSunset
                     ? "w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 w-full sm:w-auto"
+                    : "bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] w-full sm:w-auto"
                 }
               >
                 Get Started Free
@@ -746,7 +746,7 @@ export default async function AboutPage() {
                 className={
                   isSunset
                     ? "w-full sm:w-auto border-border text-foreground hover:bg-accent"
-                    : "border-orange-500 text-orange-500 hover:bg-orange-50 w-full sm:w-auto"
+                    : "border-orange-500 text-primary hover:bg-orange-50 w-full sm:w-auto"
                 }
               >
                 Explore Features

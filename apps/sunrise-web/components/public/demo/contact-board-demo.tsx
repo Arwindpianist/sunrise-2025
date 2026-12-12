@@ -44,7 +44,7 @@ export default function ContactBoardDemo({ className, compact }: Props) {
             "rounded-full border px-3 py-1.5 text-sm motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
             filter === "all"
               ? "scale-[1.02] border-orange-400 bg-white font-medium text-orange-800 shadow-sm"
-              : "border-orange-100 bg-orange-50/50 text-orange-700 hover:border-orange-200 hover:scale-[1.01]",
+              : "border-orange-100 bg-orange-50/50 text-primary hover:border-orange-200 hover:scale-[1.01]",
           )}
         >
           All contacts

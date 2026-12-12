@@ -48,12 +48,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const brandPrimaryButton =
-  "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm hover:from-orange-600 hover:to-rose-600 focus-visible:ring-orange-400/40 border-0"
+  "bg-primary text-primary-foreground shadow-sm hover:bg-[var(--color-primary-hover)] focus-visible:ring-ring/40 border-0"
 
 const sunsetPrimaryButton = "bg-primary text-primary-foreground hover:bg-primary/90 border-0"
 
 const brandOutlineButton =
-  "border-orange-300 bg-white/80 text-orange-800 shadow-xs backdrop-blur hover:bg-orange-50 hover:text-orange-900"
+  "border-border bg-background text-primary shadow-xs backdrop-blur hover:bg-accent hover:text-primary"
 
 const sunsetOutlineButton = "border-border bg-card/80 text-foreground shadow-xs backdrop-blur hover:bg-accent hover:text-accent-foreground"
 
@@ -94,8 +94,8 @@ export default async function ContactPage() {
 
         <div className="mb-10 max-w-2xl">
           <div className="flex items-center gap-2">
-            <Sunrise className={isSunset ? "h-6 w-6 shrink-0 text-primary" : "h-6 w-6 shrink-0 text-orange-500"} aria-hidden />
-            <p className={isSunset ? "sunset-wordmark text-sm font-bold tracking-tight bg-clip-text text-transparent" : "text-sm font-bold tracking-tight bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
+            <Sunrise className={isSunset ? "h-6 w-6 shrink-0 text-primary" : "h-6 w-6 shrink-0 text-primary"} aria-hidden />
+            <p className={isSunset ? "sunset-wordmark text-sm font-bold tracking-tight bg-clip-text text-transparent" : "text-sm font-bold tracking-tight bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"}>
               {isSunset ? "Sunset-2025" : "Sunrise-2025"}
             </p>
           </div>
@@ -116,7 +116,7 @@ export default async function ContactPage() {
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <span className={isSunset ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15" : "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100"}>
-                    <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} aria-hidden />
+                    <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} aria-hidden />
                   </span>
                   <div>
                     <CardTitle className="text-lg text-foreground">Email</CardTitle>
@@ -130,7 +130,7 @@ export default async function ContactPage() {
                     <span className="text-muted-foreground/90">General and admin: </span>
                     <a
                       href={`mailto:${ADMIN_EMAIL}`}
-                      className={isSunset ? "font-medium text-primary underline-offset-4 hover:text-primary/90 hover:underline" : "font-medium text-orange-600 underline-offset-4 hover:text-orange-700 hover:underline"}
+                      className={isSunset ? "font-medium text-primary underline-offset-4 hover:text-primary/90 hover:underline" : "font-medium text-primary underline-offset-4 hover:text-primary hover:underline"}
                     >
                       {ADMIN_EMAIL}
                     </a>
@@ -139,7 +139,7 @@ export default async function ContactPage() {
                     <span className="text-muted-foreground/90">Product support: </span>
                     <a
                       href={`mailto:${SUPPORT_EMAIL}`}
-                      className={isSunset ? "font-medium text-primary underline-offset-4 hover:text-primary/90 hover:underline" : "font-medium text-orange-600 underline-offset-4 hover:text-orange-700 hover:underline"}
+                      className={isSunset ? "font-medium text-primary underline-offset-4 hover:text-primary/90 hover:underline" : "font-medium text-primary underline-offset-4 hover:text-primary hover:underline"}
                     >
                       {SUPPORT_EMAIL}
                     </a>
@@ -166,7 +166,7 @@ export default async function ContactPage() {
                   : "rounded-2xl border-orange-200/90 bg-orange-50/80 text-foreground shadow-sm backdrop-blur dark:border-orange-800/50 dark:bg-orange-950/40"
               }
             >
-              <MessageSquare className={isSunset ? "h-4 w-4 text-primary" : "h-4 w-4 text-orange-600"} />
+              <MessageSquare className={isSunset ? "h-4 w-4 text-primary" : "h-4 w-4 text-primary"} />
               <AlertTitle className="text-foreground">Include context</AlertTitle>
               <AlertDescription className="space-y-1 text-sm leading-relaxed text-muted-foreground">
                 <p>Your account email, a short subject, and what you were trying to do when something went wrong.</p>
@@ -177,7 +177,7 @@ export default async function ContactPage() {
                     className={
                       isSunset
                         ? "font-medium text-primary underline underline-offset-4 hover:text-primary/90"
-                        : "font-medium text-orange-600 underline underline-offset-4 hover:text-orange-700 dark:text-orange-400"
+                        : "font-medium text-primary underline underline-offset-4 hover:text-primary dark:text-orange-400"
                     }
                   >
                     Help center
@@ -188,7 +188,7 @@ export default async function ContactPage() {
                     className={
                       isSunset
                         ? "font-medium text-primary underline underline-offset-4 hover:text-primary/90"
-                        : "font-medium text-orange-600 underline underline-offset-4 hover:text-orange-700 dark:text-orange-400"
+                        : "font-medium text-primary underline underline-offset-4 hover:text-primary dark:text-orange-400"
                     }
                   >
                     FAQ
@@ -254,7 +254,7 @@ export default async function ContactPage() {
                     className={
                       isSunset
                         ? "font-medium text-primary underline underline-offset-4 hover:text-primary/90"
-                        : "font-medium text-orange-600 underline underline-offset-4 hover:text-orange-700 dark:text-orange-400"
+                        : "font-medium text-primary underline underline-offset-4 hover:text-primary dark:text-orange-400"
                     }
                   >
                     Contact information
@@ -283,7 +283,7 @@ export default async function ContactPage() {
                   asChild
                 >
                   <Link href="/help">
-                    <HelpCircle className={isSunset ? "h-4 w-4 shrink-0 text-primary" : "h-4 w-4 shrink-0 text-orange-500"} aria-hidden />
+                    <HelpCircle className={isSunset ? "h-4 w-4 shrink-0 text-primary" : "h-4 w-4 shrink-0 text-primary"} aria-hidden />
                     Help center
                   </Link>
                 </Button>
@@ -328,21 +328,21 @@ export default async function ContactPage() {
                   asChild
                 >
                   <Link href="/dashboard">
-                    <ArrowRight className={isSunset ? "h-4 w-4 shrink-0 text-primary" : "h-4 w-4 shrink-0 text-orange-500"} aria-hidden />
+                    <ArrowRight className={isSunset ? "h-4 w-4 shrink-0 text-primary" : "h-4 w-4 shrink-0 text-primary"} aria-hidden />
                     Dashboard
                   </Link>
                 </Button>
               </CardContent>
             </Card>
 
-            <div className={isSunset ? "mt-6 hidden sunset-panel rounded-2xl border border-primary/35 bg-primary/12 px-4 py-5 text-center text-foreground shadow-lg lg:block" : "mt-6 hidden rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 px-4 py-5 text-center text-white shadow-lg lg:block"}>
+            <div className={isSunset ? "mt-6 hidden sunset-panel rounded-2xl border border-primary/35 bg-primary/12 px-4 py-5 text-center text-foreground shadow-lg lg:block" : "mt-6 hidden rounded-2xl bg-primary text-primary-foreground px-4 py-5 text-center text-white shadow-lg lg:block"}>
               <p className="text-sm font-semibold">New here?</p>
               <p className={isSunset ? "mt-1 text-xs text-muted-foreground" : "mt-1 text-xs text-white/90"}>Create a free account and explore templates.</p>
               <Button
                 asChild
                 size="sm"
                 variant="secondary"
-                className={isSunset ? "mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90" : "mt-3 w-full bg-white text-orange-600 hover:bg-orange-50"}
+                className={isSunset ? "mt-3 w-full bg-primary text-primary-foreground hover:bg-primary/90" : "mt-3 w-full bg-white text-primary hover:bg-orange-50"}
               >
                 <Link href="/register">
                   Start free

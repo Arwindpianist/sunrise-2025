@@ -33,6 +33,10 @@ import CategoryManager from "@/components/category-manager"
 import { format } from "date-fns"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 const PhoneImport = dynamic(() => import("@/components/phone-import"), {
   loading: () => (
@@ -92,6 +96,13 @@ export default function ContactsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [isLoading, setIsLoading] = useState(true)
+  const [pendingDelete, setPendingDelete] = useState<
+    | { kind: "contact"; id: string }
+    | { kind: "batch" }
+    | { kind: "link"; id: string }
+    | null
+  >(null)
+  const [confirmLoading, setConfirmLoading] = useState(false)
   const [shareableLink, setShareableLink] = useState("")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -284,10 +295,6 @@ export default function ContactsPage() {
   }
 
   const handleDeleteLink = async (linkId: string) => {
-    if (!confirm("Are you sure you want to delete this onboarding link? This action cannot be undone.")) {
-      return
-    }
-
     setIsDeletingLink(true)
     try {
       const response = await fetch(`/api/onboarding-links/manage/${linkId}`, {
@@ -382,8 +389,6 @@ export default function ContactsPage() {
 
 
   const handleDeleteContact = async (contactId: string) => {
-    if (!confirm("Are you sure you want to delete this contact?")) return
-
     try {
       const response = await fetch(`/api/contacts/${contactId}`, {
         method: "DELETE",
@@ -599,10 +604,6 @@ export default function ContactsPage() {
   const handleBatchDelete = async () => {
     if (selectedContacts.size === 0) return
 
-    if (!confirm(`Are you sure you want to delete ${selectedContacts.size} contact${selectedContacts.size > 1 ? 's' : ''}? This action cannot be undone.`)) {
-      return
-    }
-
     setIsBatchDeleting(true)
     try {
       const res = await fetch("/api/contacts/bulk", {
@@ -643,12 +644,13 @@ export default function ContactsPage() {
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6">
         {/* Header */}
+        <PageHeader
+          title="Contacts"
+          description={isSunset ? "Manage memorial contacts and categories" : "Manage your event contacts and categories"}
+        />
         <div className="mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-1 sm:mb-2">Contacts</h1>
-              <p className="text-muted-foreground text-xs sm:text-sm md:text-base">Manage your event contacts and categories</p>
-            </div>
             {contactLimitCheck && (
               <div className="flex items-center gap-2 text-xs sm:text-sm">
                 <span className="text-muted-foreground">
@@ -677,6 +679,7 @@ export default function ContactsPage() {
                 )}
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -890,7 +893,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => handleDeleteLink(link.id)}
+                                  onClick={() => setPendingDelete({ kind: "link", id: link.id })}
                                   disabled={isDeletingLink}
                                   className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-1 sm:flex-none"
                                 >
@@ -1185,7 +1188,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={handleBatchDelete}
+                    onClick={() => setPendingDelete({ kind: "batch" })}
                     disabled={isBatchDeleting}
                     className="text-xs sm:text-sm"
                   >
@@ -1200,29 +1203,27 @@ Your info will stay private and only be used if I need to contact you. Thank You
 
         {/* Contacts Grid - Mobile Card Layout */}
         {isLoading ? (
-          <div className="text-center py-8">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-            <p className="mt-2 text-muted-foreground">Loading contacts...</p>
-          </div>
+          <PageSkeleton />
         ) : filteredContacts.length === 0 ? (
-          <Card>
-            <CardContent className="text-center py-12">
-              <User className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">No contacts found</h3>
-              <p className="text-muted-foreground mb-4">
-                {searchQuery || selectedCategory !== "all" 
-                  ? "Try adjusting your search or filter criteria"
-                  : "Get started by adding your first contact"
-                }
-              </p>
-              {!searchQuery && selectedCategory === "all" && (
-                <Button onClick={() => setIsAddDialogOpen(true)}>
+          <EmptyState
+            icon={<User />}
+            title={searchQuery || selectedCategory !== "all" ? "No contacts match" : "No contacts yet"}
+            description={
+              searchQuery || selectedCategory !== "all"
+                ? "Try adjusting your search or filter criteria."
+                : isSunset
+                  ? "Add your first contact to start sending memorial notices."
+                  : "Add your first contact to start sending invitations."
+            }
+            action={
+              !searchQuery && selectedCategory === "all" ? (
+                <Button onClick={() => setIsAddDialogOpen(true)} variant="brand">
                   <Plus className="h-4 w-4 mr-2" />
                   Add Your First Contact
                 </Button>
-              )}
-            </CardContent>
-          </Card>
+              ) : null
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {filteredContacts.map((contact) => (
@@ -1284,7 +1285,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem 
-                          onClick={() => handleDeleteContact(contact.id)}
+                          onClick={() => setPendingDelete({ kind: "contact", id: contact.id })}
                           className="text-red-600"
                         >
                           <Trash2 className="h-4 w-4 mr-2" />
@@ -1587,6 +1588,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   <Input
                     id="add_first_name"
                     name="first_name"
+                    autoComplete="given-name"
                     value={formData.first_name}
                     onChange={handleFormChange}
                     required
@@ -1599,6 +1601,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   <Input
                     id="add_last_name"
                     name="last_name"
+                    autoComplete="family-name"
                     value={formData.last_name}
                     onChange={handleFormChange}
                   />
@@ -1613,6 +1616,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   id="add_email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleFormChange}
                   required
@@ -1627,6 +1631,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   id="add_phone"
                   name="phone"
                   type="tel"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={handleFormChange}
                   placeholder="+60 12-345 6789"
@@ -1720,6 +1725,39 @@ Your info will stay private and only be used if I need to contact you. Thank You
             </form>
           </DialogContent>
         </Dialog>
+        <ConfirmDialog
+          open={pendingDelete !== null}
+          onOpenChange={(open) => {
+            if (!open && !confirmLoading) setPendingDelete(null)
+          }}
+          title={
+            pendingDelete?.kind === "link"
+              ? "Delete this onboarding link?"
+              : pendingDelete?.kind === "batch"
+                ? `Delete ${selectedContacts.size} contact${selectedContacts.size === 1 ? "" : "s"}?`
+                : "Delete this contact?"
+          }
+          description={
+            pendingDelete?.kind === "link"
+              ? "This onboarding link will stop working. This cannot be undone."
+              : "This cannot be undone."
+          }
+          confirmLabel="Delete"
+          destructive
+          loading={confirmLoading}
+          onConfirm={async () => {
+            if (!pendingDelete) return
+            setConfirmLoading(true)
+            try {
+              if (pendingDelete.kind === "contact") await handleDeleteContact(pendingDelete.id)
+              if (pendingDelete.kind === "batch") await handleBatchDelete()
+              if (pendingDelete.kind === "link") await handleDeleteLink(pendingDelete.id)
+              setPendingDelete(null)
+            } finally {
+              setConfirmLoading(false)
+            }
+          }}
+        />
       </div>
     </div>
   )

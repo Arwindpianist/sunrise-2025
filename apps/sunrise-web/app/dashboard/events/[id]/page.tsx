@@ -11,6 +11,10 @@ import { ArrowLeft, Send, Trash2, RotateCcw } from "lucide-react"
 import EmailTemplatePreview from "@/components/email-template-preview"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { estimateSendTokenCharge, formatSendConfirmCopy } from "@/lib/send-token-charge"
 
 interface Event {
   id: string
@@ -48,6 +52,9 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   const [isLoading, setIsLoading] = useState(true)
   const [isSending, setIsSending] = useState(false)
   const [isSendingAgain, setIsSendingAgain] = useState(false)
+  const [pendingAction, setPendingAction] = useState<"delete" | "send" | "sendAgain" | null>(null)
+  const [confirmCopy, setConfirmCopy] = useState("")
+  const [confirmLoading, setConfirmLoading] = useState(false)
 
   useEffect(() => {
     fetchEvent()
@@ -412,26 +419,78 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
     }
   }
 
+  const openSendConfirm = async (type: "send" | "sendAgain") => {
+    if (!event) return
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) throw new Error("Not authenticated")
+
+      let contactsQuery = supabase
+        .from("contacts")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", session.user.id)
+      if (event.category && event.category !== "general") {
+        contactsQuery = contactsQuery.eq("category", event.category)
+      }
+      const { count: emailCount } = await contactsQuery
+
+      let telegramCount = 0
+      if (event.send_telegram) {
+        let telegramQuery = supabase
+          .from("contacts")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", session.user.id)
+          .not("telegram_chat_id", "is", null)
+        if (event.category && event.category !== "general") {
+          telegramQuery = telegramQuery.eq("category", event.category)
+        }
+        const { count } = await telegramQuery
+        telegramCount = count || 0
+      }
+
+      const charge = estimateSendTokenCharge(
+        {
+          sendEmail: event.send_email,
+          sendTelegram: event.send_telegram,
+          sendDiscord: event.send_discord,
+          sendSlack: event.send_slack,
+        },
+        { emailRecipients: emailCount || 0, telegramRecipients: telegramCount },
+      )
+      setConfirmCopy(formatSendConfirmCopy(charge))
+      setPendingAction(type)
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Could not prepare send confirmation",
+        variant: "destructive",
+      })
+    }
+  }
+
   if (isLoading) {
-    return <div>Loading...</div>
+    return <PageSkeleton />
   }
 
   if (!event) {
-    return <div>Event not found</div>
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <p className="text-muted-foreground">{brand === "sunset" ? "This memorial notice could not be found." : "This event could not be found."}</p>
+      </div>
+    )
   }
 
   return (
-    <div className="container mx-auto py-8">
-      <div className="flex items-center space-x-4 mb-8">
-        <Button
-          variant="outline"
-          onClick={() => router.back()}
-        >
+    <div className="container mx-auto px-4 py-8">
+      <PageHeader
+        title={event.title}
+        description={brand === "sunset" ? "Memorial notice details and send options" : "Event details and send options"}
+      >
+        <Button variant="outline" onClick={() => router.back()}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
-        <h1 className="text-3xl font-bold">{event.title}</h1>
-      </div>
+      </PageHeader>
 
       <Card>
         <CardHeader>
@@ -556,8 +615,9 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
               {event.status === "draft" && (
                 <Button
                   variant="outline"
-                  onClick={handleSendMessages}
+                  onClick={() => void openSendConfirm("send")}
                   disabled={isSending}
+                  loading={isSending}
                 >
                   <Send className="mr-2 h-4 w-4" />
                   {isSending ? "Sending..." : "Send Messages"}
@@ -566,8 +626,9 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
               {event.status === "sent" && (
                 <Button
                   variant="outline"
-                  onClick={handleSendAgain}
+                  onClick={() => void openSendConfirm("sendAgain")}
                   disabled={isSendingAgain}
+                  loading={isSendingAgain}
                 >
                   <RotateCcw className="mr-2 h-4 w-4" />
                   {isSendingAgain ? "Sending..." : "Send Again"}
@@ -575,7 +636,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
               )}
               <Button
                 variant="destructive"
-                onClick={handleDeleteEvent}
+                onClick={() => setPendingAction("delete")}
                 disabled={isSending || isSendingAgain}
               >
                 <Trash2 className="mr-2 h-4 w-4" />
@@ -585,6 +646,41 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
           </div>
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={pendingAction !== null}
+        onOpenChange={(open) => {
+          if (!open && !confirmLoading) setPendingAction(null)
+        }}
+        title={
+          pendingAction === "delete"
+            ? brand === "sunset"
+              ? "Delete this memorial notice?"
+              : "Delete this event?"
+            : pendingAction === "sendAgain"
+              ? "Send again?"
+              : "Send messages?"
+        }
+        description={
+          pendingAction === "delete"
+            ? `${brand === "sunset" ? "This memorial notice" : "This event"} will be deleted. This cannot be undone.`
+            : confirmCopy
+        }
+        confirmLabel={pendingAction === "delete" ? "Delete" : "Send"}
+        destructive={pendingAction === "delete"}
+        loading={confirmLoading}
+        onConfirm={async () => {
+          if (!pendingAction) return
+          setConfirmLoading(true)
+          try {
+            if (pendingAction === "delete") await handleDeleteEvent()
+            if (pendingAction === "send") await handleSendMessages()
+            if (pendingAction === "sendAgain") await handleSendAgain()
+            setPendingAction(null)
+          } finally {
+            setConfirmLoading(false)
+          }
+        }}
+      />
     </div>
   )
 } 

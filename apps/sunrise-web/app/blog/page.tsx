@@ -68,11 +68,11 @@ export default async function BlogPage() {
       <section className="container mx-auto px-4 py-12 sm:py-20 text-center">
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-center mb-6">
-            <div className="p-3 bg-gradient-to-r from-orange-500 to-rose-500 rounded-full">
+            <div className="p-3 bg-primary text-primary-foreground rounded-full">
               <BookOpen className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 bg-clip-text text-transparent leading-tight">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-primary via-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent leading-tight">
             Event Management Blog
           </h1>
           <p className="text-lg sm:text-xl md:text-2xl text-gray-600 mb-6 sm:mb-8 leading-relaxed px-2">
@@ -97,7 +97,7 @@ export default async function BlogPage() {
             <Card key={post.id} className="border-orange-200 hover:shadow-xl transition-shadow duration-300 shadow-lg">
               <CardHeader className="pb-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Badge className="bg-orange-100 text-orange-700 border-orange-200">
+                  <Badge className="bg-orange-100 text-primary border-orange-200">
                     {post.category}
                   </Badge>
                   <span className="text-sm text-gray-500">{post.readTime}</span>
@@ -123,7 +123,7 @@ export default async function BlogPage() {
                   ))}
                 </div>
                 <Link href={`/blog/${post.id}`}>
-                  <Button className="w-full sm:w-auto bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+                  <Button className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
                     Read More
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
@@ -180,7 +180,7 @@ export default async function BlogPage() {
       </section>
 
       {/* Newsletter Signup */}
-      <section className="bg-gradient-to-r from-orange-500 to-rose-500 text-white py-12 sm:py-16">
+      <section className="bg-primary text-primary-foreground text-white py-12 sm:py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">Stay Updated with Event Planning Tips</h2>
           <p className="text-lg sm:text-xl mb-6 sm:mb-8 opacity-90 max-w-2xl mx-auto">
@@ -193,7 +193,7 @@ export default async function BlogPage() {
               placeholder="Enter your email address"
               className="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-white"
             />
-            <Button size="lg" variant="secondary" className="bg-white text-orange-500 hover:bg-gray-100">
+            <Button size="lg" variant="secondary" className="bg-white text-primary hover:bg-gray-100">
               Subscribe
             </Button>
           </div>
@@ -211,12 +211,12 @@ export default async function BlogPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/register">
-              <Button size="lg" className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
                 Start Free Trial
               </Button>
             </Link>
             <Link href="/features">
-              <Button size="lg" variant="outline" className="border-orange-500 text-orange-500 hover:bg-orange-50">
+              <Button size="lg" variant="outline" className="border-orange-500 text-primary hover:bg-orange-50">
                 Explore Features
               </Button>
             </Link>

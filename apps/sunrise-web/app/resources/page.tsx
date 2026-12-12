@@ -264,7 +264,7 @@ export default async function ResourcesPage() {
 
   const h1Class = isSunset
     ? "text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 sunset-wordmark bg-clip-text text-transparent leading-tight"
-    : "text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500 bg-clip-text text-transparent leading-tight"
+    : "text-3xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-primary via-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent leading-tight"
 
   const subtext = isSunset ? "text-muted-foreground" : "text-gray-600"
   const sectionTitle = isSunset ? "text-foreground" : "text-gray-800"
@@ -274,7 +274,7 @@ export default async function ResourcesPage() {
 
   const heroIconWrap = isSunset
     ? "rounded-full border border-primary/35 bg-primary/15 p-3"
-    : "rounded-full bg-gradient-to-r from-orange-500 to-rose-500 p-3"
+    : "rounded-full bg-primary text-primary-foreground p-3"
   const heroIconClass = isSunset ? "h-8 w-8 text-primary" : "h-8 w-8 text-white"
 
   const featuredCard = isSunset
@@ -283,7 +283,7 @@ export default async function ResourcesPage() {
 
   const featuredBadge = isSunset
     ? "border-primary/35 bg-primary/15 text-primary"
-    : "border-orange-200 bg-orange-100 text-orange-700"
+    : "border-orange-200 bg-orange-100 text-primary"
 
   const gridCard = isSunset
     ? "sunset-panel border-border transition-shadow hover:shadow-lg"
@@ -293,7 +293,7 @@ export default async function ResourcesPage() {
     {
       border: isSunset ? "border-border" : "border-orange-200",
       iconBg: isSunset ? "bg-primary/15" : "bg-orange-100",
-      iconClass: isSunset ? "text-primary" : "text-orange-500",
+      iconClass: isSunset ? "text-primary" : "text-primary",
       icon: Calendar,
       title: "Planning Templates",
       desc: "Templates for timelines, logistics, and run-of-show clarity",
@@ -326,7 +326,7 @@ export default async function ResourcesPage() {
 
   const newsletterSection = isSunset
     ? "border-y border-border bg-card/80 py-12 sm:py-16 text-foreground"
-    : "bg-gradient-to-r from-orange-500 to-rose-500 py-12 sm:py-16 text-white"
+    : "bg-primary text-primary-foreground py-12 sm:py-16 text-white"
 
   const newsletterInput = isSunset
     ? "flex-1 rounded-lg border border-border bg-background px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
@@ -334,7 +334,7 @@ export default async function ResourcesPage() {
 
   const newsletterBtn = isSunset
     ? "bg-primary text-primary-foreground hover:bg-primary/90"
-    : "bg-white text-orange-500 hover:bg-gray-100"
+    : "bg-white text-primary hover:bg-gray-100"
 
   return (
     <div className={pageShell}>
@@ -413,7 +413,7 @@ export default async function ResourcesPage() {
                       className={
                         isSunset
                           ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                          : "bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"
                       }
                     >
                       <Download className="mr-2 h-4 w-4" />
@@ -504,7 +504,7 @@ export default async function ResourcesPage() {
               {
                 n: "1",
                 wrap: isSunset ? "border border-primary/35 bg-primary/10" : "bg-orange-100",
-                num: isSunset ? "text-primary" : "text-orange-600",
+                num: isSunset ? "text-primary" : "text-primary",
                 title: "Download & Customize",
                 body: "Download any resource and adapt it to your gathering, service, or celebration.",
               },
@@ -569,7 +569,7 @@ export default async function ResourcesPage() {
                 className={
                   isSunset
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                    : "bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"
                 }
               >
                 Start Free Trial
@@ -582,7 +582,7 @@ export default async function ResourcesPage() {
                 className={
                   isSunset
                     ? "border-border text-foreground hover:bg-accent"
-                    : "border-orange-500 text-orange-500 hover:bg-orange-50"
+                    : "border-orange-500 text-primary hover:bg-orange-50"
                 }
               >
                 Explore Features

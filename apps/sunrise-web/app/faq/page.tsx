@@ -251,7 +251,7 @@ export default function FAQPage() {
             {/* Basic Tier */}
             <Card className={isSunset ? "relative border-2 border-primary/40" : "relative border-2 border-orange-200"}>
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <Badge className={isSunset ? "bg-primary text-primary-foreground" : "bg-orange-500 text-white"}>Popular</Badge>
+                <Badge className="bg-primary text-primary-foreground">Popular</Badge>
               </div>
               <CardHeader className="text-center">
                 <CardTitle className="text-xl">Basic</CardTitle>
@@ -366,7 +366,7 @@ export default function FAQPage() {
 
         {/* CTA Section */}
         <div className="mt-16 text-center">
-          <Card className={isSunset ? "sunset-panel max-w-4xl mx-auto border border-primary/35 bg-primary/12 text-foreground" : "max-w-4xl mx-auto bg-gradient-to-r from-orange-500 to-rose-500 text-white"}>
+          <Card className={isSunset ? "sunset-panel max-w-4xl mx-auto border border-primary/35 bg-primary/12 text-foreground" : "max-w-4xl mx-auto bg-primary text-primary-foreground text-white"}>
             <CardContent className="p-8">
               <h2 className="text-3xl font-bold mb-4">
                 {isSunset ? "Ready to support your communication flow?" : "Ready to Transform Your Event Management?"}
@@ -383,7 +383,7 @@ export default function FAQPage() {
                     className={
                       isSunset
                         ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "bg-white text-orange-600 hover:bg-white/90 dark:bg-card dark:text-orange-400 dark:hover:bg-accent"
+                        : "bg-white text-primary hover:bg-white/90 dark:bg-card dark:text-orange-400 dark:hover:bg-accent"
                     }
                   >
                     View All Plans
@@ -395,7 +395,7 @@ export default function FAQPage() {
                     className={
                       isSunset
                         ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "border-white bg-white text-orange-600 hover:bg-white/90 dark:border-border dark:bg-card dark:text-orange-400 dark:hover:bg-accent"
+                        : "border-white bg-white text-primary hover:bg-white/90 dark:border-border dark:bg-card dark:text-orange-400 dark:hover:bg-accent"
                     }
                   >
                     Start Free Trial

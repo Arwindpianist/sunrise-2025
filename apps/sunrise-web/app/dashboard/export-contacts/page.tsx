@@ -13,6 +13,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 interface Contact {
   id: string
@@ -176,23 +177,7 @@ export default function ExportContactsPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto p-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Export Contacts</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-center py-8">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Loading contacts...</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    )
+    return <PageSkeleton cards={2} />
   }
 
   return (

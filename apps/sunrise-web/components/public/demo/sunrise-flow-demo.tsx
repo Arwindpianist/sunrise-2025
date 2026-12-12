@@ -214,14 +214,14 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
           <div className="flex flex-wrap gap-2">
             {step < steps.length - 1 ? (
               <Button
-                className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                className="bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"
                 onClick={() => validateStep() && setStep((s) => s + 1)}
               >
                 Next
               </Button>
             ) : (
               <Button
-                className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                className="bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"
                 onClick={finishDemo}
               >
                 Finish demo
@@ -238,7 +238,7 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
         {compact ? (
           <p className="text-center text-sm text-muted-foreground">
             Want every control in one place?{" "}
-            <Link href="/playground" className="font-semibold text-orange-700 underline underline-offset-2">
+            <Link href="/playground" className="font-semibold text-primary underline underline-offset-2">
               Open the full playground
             </Link>
           </p>

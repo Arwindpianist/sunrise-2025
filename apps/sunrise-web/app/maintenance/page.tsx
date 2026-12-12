@@ -23,12 +23,12 @@ export default async function MaintenancePage() {
                   : "mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-100"
               }
             >
-              <Wrench className={isSunset ? "h-8 w-8 text-primary" : "h-8 w-8 text-orange-600"} />
+              <Wrench className={isSunset ? "h-8 w-8 text-primary" : "h-8 w-8 text-primary"} />
             </div>
             <CardTitle className="text-2xl font-bold text-foreground">Under Maintenance</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center">
-            <div className={`flex items-center justify-center gap-2 ${isSunset ? "text-primary" : "text-orange-600"}`}>
+            <div className={`flex items-center justify-center gap-2 ${isSunset ? "text-primary" : "text-primary"}`}>
               <Clock className="h-4 w-4" />
               <span className="text-sm font-medium">Scheduled Maintenance</span>
             </div>
@@ -47,13 +47,13 @@ export default async function MaintenancePage() {
             >
               <div className="flex items-start gap-2">
                 <AlertTriangle
-                  className={`mt-0.5 h-4 w-4 flex-shrink-0 ${isSunset ? "text-primary" : "text-orange-600"}`}
+                  className={`mt-0.5 h-4 w-4 flex-shrink-0 ${isSunset ? "text-primary" : "text-primary"}`}
                 />
                 <div className="text-left">
                   <p className={`text-sm font-medium ${isSunset ? "text-foreground" : "text-orange-800"}`}>
                     What&apos;s happening?
                   </p>
-                  <p className={`mt-1 text-xs ${isSunset ? "text-muted-foreground" : "text-orange-700"}`}>
+                  <p className={`mt-1 text-xs ${isSunset ? "text-muted-foreground" : "text-primary"}`}>
                     We&apos;re updating our systems to bring you better features and improved performance.
                   </p>
                 </div>

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @source "../../../packages/ui/src/**/*.tsx";
 @source "../../../packages/marketing/src/**/*.tsx";
+@import "../../../packages/ui/src/themes/tokens.css";
 @import "../../../packages/ui/src/themes/sunset.css";
 
 @theme {
@@ -11,18 +12,28 @@
   --color-card-foreground: oklch(0.145 0 0);
   --color-popover: oklch(1 0 0);
   --color-popover-foreground: oklch(0.145 0 0);
-  --color-primary: oklch(0.205 0 0);
-  --color-primary-foreground: oklch(0.985 0 0);
+  /* AA-safe Sunrise orange for text and buttons: #c2410c (5.18:1 on white) */
+  --color-primary: oklch(0.553 0.174 38.4);
+  --color-primary-foreground: oklch(0.99 0.005 95);
+  --color-primary-hover: oklch(0.47 0.143 37.3);
+  --color-brand-accent: oklch(0.705 0.187 47.6);
+  --color-success: oklch(0.45 0.12 155);
+  --color-warning: oklch(0.62 0.14 75);
   --color-secondary: oklch(0.97 0 0);
   --color-secondary-foreground: oklch(0.205 0 0);
   --color-muted: oklch(0.97 0 0);
-  --color-muted-foreground: oklch(0.556 0 0);
+  --color-muted-foreground: oklch(0.45 0 0);
   --color-accent: oklch(0.97 0 0);
   --color-accent-foreground: oklch(0.205 0 0);
-  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-destructive: oklch(0.5 0.2 27);
+  --color-destructive-foreground: oklch(0.99 0 0);
+  --color-success: oklch(0.45 0.12 155);
+  --color-success-foreground: oklch(0.99 0.01 155);
+  --color-warning: oklch(0.62 0.14 75);
+  --color-warning-foreground: oklch(0.22 0.04 75);
   --color-border: oklch(0.922 0 0);
   --color-input: oklch(0.922 0 0);
-  --color-ring: oklch(0.708 0 0);
+  --color-ring: oklch(0.553 0.174 38.4);
   --radius: 0.625rem;
   /* shadcn sidebar (Sunrise-tinted neutrals) */
   --color-sidebar: oklch(0.99 0.012 55);
@@ -70,8 +81,20 @@
     background-color: color-mix(in oklab, var(--color-primary) 38%, var(--color-muted-foreground));
   }
 
+  html {
+    font-size: 100%;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    body {
+      font-size: 1rem;
+    }
   }
 }
 

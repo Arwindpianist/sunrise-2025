@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/use-toast"
 import { Plus, Edit2, Trash2, Palette } from "lucide-react"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 interface Category {
   id: string
@@ -41,6 +42,8 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
     color: "#6B7280"
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+  const [confirmLoading, setConfirmLoading] = useState(false)
 
   useEffect(() => {
     fetchCategories()
@@ -104,10 +107,6 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
   }
 
   const handleDelete = async (categoryId: string) => {
-    if (!confirm("Are you sure you want to delete this category? Contacts in this category will be moved to 'Other'.")) {
-      return
-    }
-
     try {
       const response = await fetch(`/api/contacts/categories/${categoryId}`, {
         method: "DELETE",
@@ -265,7 +264,7 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleDelete(category.id)}
+                onClick={() => setPendingDeleteId(category.id)}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -281,6 +280,27 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
           </div>
         )}
       </div>
+      <ConfirmDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open && !confirmLoading) setPendingDeleteId(null)
+        }}
+        title="Delete this category?"
+        description="Contacts in this category will be moved to Other. This cannot be undone."
+        confirmLabel="Delete"
+        destructive
+        loading={confirmLoading}
+        onConfirm={async () => {
+          if (!pendingDeleteId) return
+          setConfirmLoading(true)
+          try {
+            await handleDelete(pendingDeleteId)
+            setPendingDeleteId(null)
+          } finally {
+            setConfirmLoading(false)
+          }
+        }}
+      />
     </div>
   )
 } 

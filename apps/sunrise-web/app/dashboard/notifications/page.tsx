@@ -18,6 +18,9 @@ import {
   Trash2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 interface Notification {
   id: string
@@ -177,13 +180,7 @@ export default function NotificationsPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:py-8">
-        <div className="flex min-h-[280px] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-        </div>
-      </div>
-    )
+    return <PageSkeleton cards={2} />
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length
@@ -191,12 +188,7 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 sm:space-y-6 sm:py-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Notifications
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground sm:text-base">
-          Stay updated with important alerts and messages.
-        </p>
+        <PageHeader title="Notifications" description="Stay updated with important alerts and messages." />
       </div>
 
       <NotificationPermission />
@@ -223,15 +215,11 @@ export default function NotificationsPage() {
       </div>
 
       {notifications.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <Bell className="mx-auto mb-4 h-12 w-12 text-muted-foreground/40" />
-            <p className="text-muted-foreground">No notifications yet</p>
-            <p className="text-sm text-muted-foreground">
-              You&apos;ll see important alerts and messages here
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<Bell />}
+          title="No notifications yet"
+          description="You will see important alerts and messages here."
+        />
       ) : (
         <div className="space-y-3">
           {notifications.map((notification) => (

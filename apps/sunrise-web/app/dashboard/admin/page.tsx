@@ -25,6 +25,7 @@ import {
   Coins
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { PageHeader } from '@/components/ui/page-header'
 
 const AdminAnalyticsCharts = dynamic(
   () =>
@@ -356,22 +357,12 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-primary">
-              Admin Dashboard
-            </h1>
-            <p className="text-muted-foreground mt-2">Site analytics and user management</p>
-          </div>
-          <Button 
-            onClick={refreshData} 
-            disabled={refreshing}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+        <PageHeader title="Admin Dashboard" description="Site analytics and user management">
+          <Button onClick={refreshData} disabled={refreshing} loading={refreshing}>
+            <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-      </div>
+        </PageHeader>
 
         {/* Stats Cards */}
         {stats && (

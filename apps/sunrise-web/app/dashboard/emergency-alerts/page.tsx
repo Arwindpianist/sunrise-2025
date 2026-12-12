@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
 import {
   Select,
   SelectContent,
@@ -229,20 +231,16 @@ export default function EmergencyAlertsPage() {
   })
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
-      </div>
-    )
+    return <PageSkeleton />
   }
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">Emergency Alerts</h1>
-        <p className="text-muted-foreground">Monitor and manage emergency SOS alerts and notifications</p>
+        <PageHeader
+          title="Emergency Alerts"
+          description="Monitor and manage emergency SOS alerts and notifications"
+        />
       </div>
 
       {/* Filters */}

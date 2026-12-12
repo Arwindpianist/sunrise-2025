@@ -31,13 +31,13 @@ export default function Header() {
     : "border-b border-border bg-background"
   const navInactive = isSunset
     ? "text-muted-foreground hover:text-primary"
-    : "text-muted-foreground hover:text-orange-500"
-  const navActive = isSunset ? "text-primary" : "text-orange-500"
-  const ghostAuth = isSunset ? "text-muted-foreground hover:text-primary" : "text-muted-foreground hover:text-orange-500"
+    : "text-muted-foreground hover:text-primary"
+  const navActive = isSunset ? "text-primary" : "text-primary"
+  const ghostAuth = isSunset ? "text-muted-foreground hover:text-primary" : "text-muted-foreground hover:text-primary"
   const welcomeText = "text-muted-foreground"
   const ctaClass = isSunset
     ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
-    : "bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+    : "bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] text-white"
   const sosClass = isSunset
     ? "text-destructive hover:text-destructive hover:bg-destructive/10"
     : "text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -68,7 +68,7 @@ export default function Header() {
               className={
                 isSunset
                   ? "text-xl sm:text-2xl font-bold bg-gradient-to-r from-[oklch(0.72_0.14_303)] to-[oklch(0.72_0.18_345)] bg-clip-text text-transparent"
-                  : "text-xl sm:text-2xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"
+                  : "text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"
               }
             >
               {brand === "sunset" ? "Sunset" : "Sunrise"}

@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ArrowLeft, MessageSquare, CheckCircle, XCircle, Clock, Lock } from "lucide-react"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
+import { ListSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
 
 interface DiscordLog {
   id: string
@@ -103,12 +107,7 @@ export default function DiscordLogsPage() {
 
   if (!mounted || subscriptionLoading || status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background via-card/20 to-background">
-        <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
-        </div>
-      </div>
+      <PageSkeleton />
     )
   }
 
@@ -135,10 +134,7 @@ export default function DiscordLogsPage() {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold text-primary sm:text-3xl">Discord Logs</h1>
-            <p className="mt-1 text-sm text-muted-foreground sm:text-base">View your Discord message history</p>
-          </div>
+          <PageHeader className="mb-0 min-w-0 flex-1" title="Discord Logs" description="View your Discord message history" />
         </div>
 
         {(loadError || unavailable) && (
@@ -149,24 +145,22 @@ export default function DiscordLogsPage() {
         )}
 
         {loading ? (
-          <Card>
-            <CardContent className="p-8">
-              <div className="text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-                <p className="mt-4 text-muted-foreground">Loading Discord logs...</p>
-              </div>
-            </CardContent>
-          </Card>
+          <ListSkeleton />
         ) : logs.length === 0 ? (
           <Card>
             <CardContent className="p-8">
               <div className="text-center">
                 <MessageSquare className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <h3 className="mb-2 text-lg font-medium text-foreground">No Discord messages yet</h3>
-                <p className="mb-4 text-muted-foreground">
-                  You haven&apos;t sent any Discord messages yet. Start by creating an event and selecting Discord as a communication method.
-                </p>
-                <Button onClick={() => router.push("/dashboard/events/create")}>Create Your First Event</Button>
+                <EmptyState
+                  icon={<MessageSquare />}
+                  title="No Discord messages yet"
+                  description="Discord logs appear after you send an event with Discord selected."
+                  action={
+                    <Button variant="brand" onClick={() => router.push("/dashboard/events/create")}>
+                      Create your first event
+                    </Button>
+                  }
+                />
               </div>
             </CardContent>
           </Card>

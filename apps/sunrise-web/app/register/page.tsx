@@ -29,6 +29,8 @@ export default function RegisterPage() {
     consentDataProcessing: true, // Required for service provision
   })
   const [isLoading, setIsLoading] = useState(false)
+  const [formError, setFormError] = useState("")
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [referrerId, setReferrerId] = useState<string | null>(null)
 
   // Check for referral parameter in URL
@@ -42,34 +44,30 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+    const nextErrors: Record<string, string> = {}
+    if (!formData.fullName.trim()) nextErrors.fullName = "Enter a preferred name."
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      nextErrors.email = "Enter a valid email address."
+    }
+    if (formData.password.length < 6) nextErrors.password = "Password must be at least 6 characters."
     if (formData.password !== formData.confirmPassword) {
-      toast({
-        title: "Error",
-        description: "Passwords do not match",
-        variant: "destructive",
-      })
-      return
+      nextErrors.confirmPassword = "Passwords do not match."
     }
-
-    if (!formData.agreeToTerms) {
-      toast({
-        title: "Error",
-        description: "Please agree to the terms and conditions",
-        variant: "destructive",
-      })
-      return
-    }
-
+    if (!formData.agreeToTerms) nextErrors.agreeToTerms = "Please agree to the terms and conditions."
     if (!formData.consentDataProcessing) {
+      nextErrors.consentDataProcessing = "Data processing consent is required to provide our services."
+    }
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
+      setFormError(Object.values(nextErrors)[0])
       toast({
-        title: "Error",
-        description: "Data processing consent is required to provide our services",
+        title: "Check the form",
+        description: Object.values(nextErrors)[0],
         variant: "destructive",
       })
       return
     }
-
+    setFormError("")
     setIsLoading(true)
 
     try {
@@ -152,9 +150,11 @@ export default function RegisterPage() {
         stack: error.stack
       })
       
+      const message = error.message || "Failed to create account. Please try again."
+      setFormError(message)
       toast({
         title: "Error",
-        description: error.message || "Failed to create account. Please try again.",
+        description: message,
         variant: "destructive",
       })
     } finally {
@@ -176,9 +176,9 @@ export default function RegisterPage() {
               {isSunset ? (
                 <Sunset className="h-10 w-10 text-primary" />
               ) : (
-                <Sunrise className="h-10 w-10 text-orange-500" />
+                <Sunrise className="h-10 w-10 text-primary" />
               )}
-              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
+              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>
             </div>
@@ -191,7 +191,7 @@ export default function RegisterPage() {
           <div className="space-y-6">
             <div className="flex items-start space-x-4">
               <div className={isSunset ? "bg-primary/15 rounded-full p-2" : "bg-orange-100 rounded-full p-2"}>
-                <Calendar className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+                <Calendar className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground">Guided Communication Setup</h3>
@@ -230,29 +230,44 @@ export default function RegisterPage() {
             <p className="text-muted-foreground">Start your free account today</p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {formError ? (
+                <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+                  {formError}
+                </p>
+              ) : null}
               <div className="space-y-2">
-                <Label htmlFor="fullName">Preferred Name/Username</Label>
+                <Label htmlFor="fullName">
+                  Preferred Name/Username <span className="text-destructive" aria-hidden>*</span>
+                </Label>
                 <Input
                   id="fullName"
                   type="text"
+                  autoComplete="name"
                   placeholder="Your preferred name"
                   value={formData.fullName}
                   onChange={(e) => handleInputChange("fullName", e.target.value)}
                   required
+                  aria-invalid={Boolean(fieldErrors.fullName)}
                 />
+                {fieldErrors.fullName ? <p className="text-sm text-destructive">{fieldErrors.fullName}</p> : null}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">
+                  Email <span className="text-destructive" aria-hidden>*</span>
+                </Label>
                 <Input
                   id="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="your@email.com"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
                   required
+                  aria-invalid={Boolean(fieldErrors.email)}
                 />
+                {fieldErrors.email ? <p className="text-sm text-destructive">{fieldErrors.email}</p> : null}
               </div>
 
               <PasswordInput
@@ -263,6 +278,8 @@ export default function RegisterPage() {
                 onChange={(e) => handleInputChange("password", e.target.value)}
                 required
                 minLength={6}
+                autoComplete="new-password"
+                error={fieldErrors.password}
               />
 
               <PasswordInput
@@ -272,6 +289,8 @@ export default function RegisterPage() {
                 value={formData.confirmPassword}
                 onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
                 required
+                autoComplete="new-password"
+                error={fieldErrors.confirmPassword}
               />
 
               <div className="space-y-4">
@@ -283,11 +302,11 @@ export default function RegisterPage() {
                   />
                   <Label htmlFor="terms" className="text-sm">
                     I agree to the{" "}
-                    <Link href="/terms" className={isSunset ? "text-primary hover:underline" : "text-orange-500 hover:underline"}>
+                    <Link href="/terms" className={isSunset ? "text-primary hover:underline" : "text-primary hover:underline"}>
                       Terms of Service
                     </Link>{" "}
                     and{" "}
-                    <Link href="/privacy" className={isSunset ? "text-primary hover:underline" : "text-orange-500 hover:underline"}>
+                    <Link href="/privacy" className={isSunset ? "text-primary hover:underline" : "text-primary hover:underline"}>
                       Privacy Policy
                     </Link>
                   </Label>
@@ -349,17 +368,19 @@ export default function RegisterPage() {
 
               <Button
                 type="submit"
-                className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"}
+                variant="brand"
+                className="w-full"
                 disabled={isLoading}
+                loading={isLoading}
               >
-                {isLoading ? "Creating Account..." : "Create Account"}
+                Create Account
               </Button>
             </form>
 
             <div className="mt-6 text-center">
               <p className="text-muted-foreground">
                 Already have an account?{" "}
-                <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-orange-500 hover:underline font-semibold"}>
+                <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-primary hover:underline font-semibold"}>
                   Sign in
                 </Link>
               </p>

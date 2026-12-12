@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { Badge } from "@/components/ui/badge"
 import {
   Select,
@@ -1521,13 +1522,7 @@ export default function SosPage() {
 
 
   if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-        </div>
-      </div>
-    )
+    return <PageSkeleton />
   }
 
   return (

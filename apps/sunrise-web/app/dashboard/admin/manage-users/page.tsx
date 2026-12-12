@@ -30,6 +30,9 @@ import {
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
 import { toast } from "@/components/ui/use-toast"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
 
 interface User {
   id: string
@@ -74,6 +77,7 @@ export default function ManageUsersPage() {
   const [bulkTokens, setBulkTokens] = useState("")
   const [bulkMessage, setBulkMessage] = useState("")
   const [isSendingBulk, setIsSendingBulk] = useState(false)
+  const [pendingBulk, setPendingBulk] = useState<"add" | "deduct" | "balance" | null>(null)
 
   // Form states for subscription update
   const [newTier, setNewTier] = useState("")
@@ -542,11 +546,7 @@ export default function ManageUsersPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    )
+    return <PageSkeleton />
   }
 
   if (!isAdmin) {
@@ -564,10 +564,7 @@ export default function ManageUsersPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center space-x-2">
-        <Users className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold">Manage Users</h1>
-      </div>
+      <PageHeader title="Manage Users" description="Search users, update plans, and review token balances." />
 
       <Tabs defaultValue="user-management" className="space-y-6">
         <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
@@ -819,7 +816,7 @@ export default function ManageUsersPage() {
                   </div>
 
                   <Button 
-                    onClick={updateTokenBalance} 
+                    onClick={() => setPendingBulk("balance")} 
                     disabled={isUpdating || !newTokenBalance}
                     className="w-full"
                   >
@@ -911,7 +908,7 @@ export default function ManageUsersPage() {
               </div>
        
               <Button 
-                onClick={sendBulkTokens} 
+                onClick={() => setPendingBulk("add")} 
                 disabled={isSendingBulk || !bulkTokens}
                 className="w-full"
                 variant="outline"
@@ -992,7 +989,7 @@ export default function ManageUsersPage() {
               </div>
        
               <Button 
-                onClick={deductBulkTokens} 
+                onClick={() => setPendingBulk("deduct")} 
                 disabled={isSendingBulk || !bulkTokens}
                 className="w-full"
                 variant="destructive"
@@ -1167,6 +1164,35 @@ export default function ManageUsersPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      <ConfirmDialog
+        open={pendingBulk !== null}
+        onOpenChange={(open) => {
+          if (!open && !isSendingBulk && !isUpdating) setPendingBulk(null)
+        }}
+        title={
+          pendingBulk === "deduct"
+            ? "Deduct tokens from all users?"
+            : pendingBulk === "add"
+              ? "Send tokens to all users?"
+              : "Update this user's token balance?"
+        }
+        description={
+          pendingBulk === "deduct"
+            ? `This will deduct ${bulkTokens || "0"} tokens from every user.`
+            : pendingBulk === "add"
+              ? `This will add ${bulkTokens || "0"} tokens to every user.`
+              : `This will set the selected user's balance to ${newTokenBalance || "0"} tokens.`
+        }
+        confirmLabel={pendingBulk === "deduct" ? "Deduct tokens" : "Confirm"}
+        destructive={pendingBulk === "deduct"}
+        loading={isSendingBulk || isUpdating}
+        onConfirm={async () => {
+          if (pendingBulk === "add") await sendBulkTokens()
+          if (pendingBulk === "deduct") await deductBulkTokens()
+          if (pendingBulk === "balance") await updateTokenBalance()
+          setPendingBulk(null)
+        }}
+      />
     </div>
   )
 } 

@@ -62,6 +62,10 @@ db_cluster*/
 xjahtacchdamjafbbfud.storage.zip
 .env*
 
+# Local Lighthouse / screenshot scratch
+.tmp-lh/
+.tmp-screens/
+
 # Internal QA / review notes (do not publish)
 /sunrise-sunset-*-brief.md
 /sunrise-sunset-followup-brief.md
