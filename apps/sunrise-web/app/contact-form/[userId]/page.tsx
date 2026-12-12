@@ -103,12 +103,12 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
     : "relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-white to-rose-50"
   const brandMark = isSunset
     ? "bg-gradient-to-r from-[oklch(0.72_0.14_303)] to-[oklch(0.72_0.18_345)] bg-clip-text text-transparent"
-    : "bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"
-  const brandIcon = isSunset ? "text-primary" : "text-orange-500"
+    : "bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"
+  const brandIcon = isSunset ? "text-primary" : "text-primary"
   const accentBox = isSunset
     ? "rounded-2xl border border-primary/25 bg-primary/10 px-4 py-4"
     : "rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-rose-50 px-4 py-4"
-  const accentIcon = isSunset ? "text-primary" : "text-orange-500"
+  const accentIcon = isSunset ? "text-primary" : "text-primary"
   const checkedCategory = isSunset
     ? "border-primary/40 bg-primary/10"
     : "border-orange-300 bg-orange-50"
@@ -117,10 +117,10 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
     : "border-orange-100 bg-white/80 hover:bg-orange-50/70"
   const ctaClass = isSunset
     ? "h-14 w-full bg-primary text-lg font-medium text-primary-foreground hover:bg-primary/90"
-    : "h-14 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-lg font-medium text-white hover:from-orange-600 hover:to-rose-600"
+    : "h-14 w-full bg-primary text-primary-foreground text-lg font-medium hover:bg-[var(--color-primary-hover)]"
   const outlineBtn = isSunset
     ? "border-primary/35 text-primary hover:bg-primary/10"
-    : "border-orange-300 text-orange-700 hover:bg-orange-50"
+    : "border-orange-300 text-primary hover:bg-orange-50"
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -206,7 +206,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
           <div
             className={cn(
               "mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full",
-              isSunset ? "bg-primary/15 text-primary" : "bg-orange-100 text-orange-600",
+              isSunset ? "bg-primary/15 text-primary" : "bg-orange-100 text-primary",
             )}
           >
             <CheckCircle2 className="h-8 w-8" aria-hidden />
@@ -223,7 +223,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
               href="/register"
               className={cn(
                 "font-medium underline-offset-4 hover:underline",
-                isSunset ? "text-primary" : "text-orange-600",
+                isSunset ? "text-primary" : "text-primary",
               )}
             >
               {`Create a free ${productName} account`}
@@ -254,7 +254,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
           <p
             className={cn(
               "mb-3 text-sm font-semibold uppercase tracking-[0.14em]",
-              isSunset ? "text-primary" : "text-orange-600",
+              isSunset ? "text-primary" : "text-primary",
             )}
           >
             Personal invite
@@ -370,7 +370,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
                         }}
                         className={cn(
                           "h-5 w-5 rounded border-input focus:ring-2",
-                          isSunset ? "text-primary focus:ring-primary" : "text-orange-600 focus:ring-orange-400",
+                          isSunset ? "text-primary focus:ring-primary" : "text-primary focus:ring-orange-400",
                         )}
                       />
                       <span className="flex items-center gap-2">
@@ -417,10 +417,10 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
               className="flex w-full items-center justify-between gap-3 text-left text-base font-medium text-foreground"
             >
               <span className="flex items-center gap-2">
-                <Bot className={cn("h-5 w-5", isSunset ? "text-muted-foreground" : "text-orange-500")} aria-hidden />
+                <Bot className={cn("h-5 w-5", isSunset ? "text-muted-foreground" : "text-primary")} aria-hidden />
                 Telegram (optional)
               </span>
-              <span className={cn("text-sm font-normal", isSunset ? "text-muted-foreground" : "text-orange-600")}>
+              <span className={cn("text-sm font-normal", isSunset ? "text-muted-foreground" : "text-primary")}>
                 {showTelegramOptional ? "Hide" : "Add"}
               </span>
             </button>
@@ -517,7 +517,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
                 type="button"
                 className={cn(
                   "font-medium underline-offset-4 hover:underline",
-                  isSunset ? "text-primary" : "text-orange-600",
+                  isSunset ? "text-primary" : "text-primary",
                 )}
                 onClick={() => window.open("https://t.me/userinfobot", "_blank")}
               >

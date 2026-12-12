@@ -191,14 +191,14 @@ export default async function PDPACompliancePage() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link 
                   href="/dashboard/data-management"
-                  className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+                  className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] text-white font-medium rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
                 >
                   <Database className="h-5 w-5 mr-2" />
                   Access Data Management Dashboard
                 </Link>
                 <Link 
                   href="/privacy"
-                  className="inline-flex items-center justify-center px-6 py-3 border border-orange-500 text-orange-500 hover:bg-orange-50 font-medium rounded-lg transition-all duration-200"
+                  className="inline-flex items-center justify-center px-6 py-3 border border-orange-500 text-primary hover:bg-orange-50 font-medium rounded-lg transition-all duration-200"
                 >
                   View Privacy Policy
                 </Link>
@@ -215,8 +215,8 @@ export default async function PDPACompliancePage() {
                   <div className="text-sm space-y-1">
                     <p><strong>SUNRISE SUNSET SERVICES</strong></p>
                     <p>Business Registration: 202503184225 (CT0152300-K)</p>
-                    <p>Email: <a href={`mailto:${adminEmail}`} className="text-orange-500 hover:text-orange-600">{adminEmail}</a></p>
-                    <p>Data Protection Officer: <a href={`mailto:${adminEmail}`} className="text-orange-500 hover:text-orange-600">{adminEmail}</a></p>
+                    <p>Email: <a href={`mailto:${adminEmail}`} className="text-primary hover:text-primary">{adminEmail}</a></p>
+                    <p>Data Protection Officer: <a href={`mailto:${adminEmail}`} className="text-primary hover:text-primary">{adminEmail}</a></p>
                   </div>
                 </div>
                 
@@ -226,8 +226,8 @@ export default async function PDPACompliancePage() {
                     <p><strong>Personal Data Protection Department</strong></p>
                     <p>Address: Level 6, Setia Perkasa 2, Setia Perkasa Complex, Federal Government Administrative Centre, 62502 Putrajaya</p>
                     <p>Phone: +603-8000 8000</p>
-                    <p>Email: <a href="mailto:aduan@pdp.gov.my" className="text-orange-500 hover:text-orange-600">aduan@pdp.gov.my</a></p>
-                    <p>Website: <a href="https://www.pdp.gov.my" target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-600">https://www.pdp.gov.my</a></p>
+                    <p>Email: <a href="mailto:aduan@pdp.gov.my" className="text-primary hover:text-primary">aduan@pdp.gov.my</a></p>
+                    <p>Website: <a href="https://www.pdp.gov.my" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary">https://www.pdp.gov.my</a></p>
                   </div>
                 </div>
               </div>

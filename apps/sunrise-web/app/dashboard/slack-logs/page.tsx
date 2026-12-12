@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ArrowLeft, MessageSquare, CheckCircle, XCircle, Clock, Lock } from "lucide-react"
+import { TablePageSkeleton, ListSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
 
 interface SlackLog {
   id: string
@@ -104,12 +108,7 @@ export default function SlackLogsPage() {
 
   if (!mounted || subscriptionLoading || status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background via-card/20 to-background">
-        <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-          <p className="mt-2 text-muted-foreground">Loading...</p>
-        </div>
-      </div>
+      <TablePageSkeleton />
     )
   }
 
@@ -136,38 +135,40 @@ export default function SlackLogsPage() {
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back
           </Button>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold text-primary sm:text-3xl">Slack Logs</h1>
-            <p className="mt-1 text-sm text-muted-foreground sm:text-base">View your Slack message history</p>
-          </div>
+          <PageHeader className="mb-0 min-w-0 flex-1" title="Slack Logs" description="View your Slack message history" />
         </div>
 
-        {(loadError || unavailable) && (
-          <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
-            <AlertTitle>{unavailable ? "Logs unavailable" : "Could not load logs"}</AlertTitle>
-            <AlertDescription>{loadError ?? "Try again later or contact support if this persists."}</AlertDescription>
-          </Alert>
-        )}
+        {loadError ? (
+          <ErrorState
+            className="mb-6"
+            title="Could not load logs"
+            description={loadError}
+            onRetry={() => void fetchSlackLogs()}
+          />
+        ) : unavailable ? (
+          <ErrorState
+            className="mb-6"
+            title="Logs unavailable"
+            description="Try again later or contact support if this persists."
+          />
+        ) : null}
 
         {loading ? (
-          <Card>
-            <CardContent className="p-8">
-              <div className="text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-                <p className="mt-4 text-muted-foreground">Loading Slack logs...</p>
-              </div>
-            </CardContent>
-          </Card>
+          <ListSkeleton />
         ) : logs.length === 0 ? (
           <Card>
             <CardContent className="p-8">
               <div className="text-center">
-                <MessageSquare className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <h3 className="mb-2 text-lg font-medium text-foreground">No Slack messages yet</h3>
-                <p className="mb-4 text-muted-foreground">
-                  You haven&apos;t sent any Slack messages yet. Start by creating an event and selecting Slack as a communication method.
-                </p>
-                <Button onClick={() => router.push("/dashboard/events/create")}>Create Your First Event</Button>
+                <EmptyState
+                  icon={<MessageSquare />}
+                  title="No Slack messages yet"
+                  description="Slack logs appear after you send an event with Slack selected."
+                  action={
+                    <Button variant="brand" onClick={() => router.push("/dashboard/events/create")}>
+                      Create your first event
+                    </Button>
+                  }
+                />
               </div>
             </CardContent>
           </Card>

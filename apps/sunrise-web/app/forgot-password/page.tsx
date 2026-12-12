@@ -102,9 +102,9 @@ export default function ForgotPasswordPage() {
               {isSunset ? (
                 <Sunset className="h-10 w-10 text-primary" />
               ) : (
-                <Sunrise className="h-10 w-10 text-orange-500" />
+                <Sunrise className="h-10 w-10 text-primary" />
               )}
-              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
+              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>
             </div>
@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
           <div className="space-y-6">
             <div className="flex items-start space-x-4">
               <div className={isSunset ? "bg-primary/15 rounded-full p-2" : "bg-orange-100 rounded-full p-2"}>
-                <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+                <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
               </div>
               <div>
                 <h3 className={isSunset ? "font-semibold text-foreground" : "font-semibold text-gray-800"}>Secure Reset</h3>
@@ -149,7 +149,10 @@ export default function ForgotPasswordPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">
+                  Email <span className="text-destructive" aria-hidden>*</span>
+                  <span className="sr-only"> (required)</span>
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -157,20 +160,23 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
+                  autoComplete="email"
                 />
               </div>
 
               <Button
                 type="submit"
-                className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"}
+                variant="brand"
+                className="w-full"
                 disabled={isLoading}
+                loading={isLoading}
               >
-                {isLoading ? "Sending..." : "Send Reset Link"}
+                Send Reset Link
               </Button>
             </form>
 
             <div className="mt-6 text-center">
-              <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-orange-500 hover:underline font-semibold"}>
+              <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-primary hover:underline font-semibold"}>
                 ← Back to Login
               </Link>
             </div>

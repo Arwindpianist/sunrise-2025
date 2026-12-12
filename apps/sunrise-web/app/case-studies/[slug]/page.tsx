@@ -406,7 +406,7 @@ export default async function CaseStudyPage({
         <article className="max-w-4xl mx-auto">
           <div className="bg-white/50 backdrop-blur-sm rounded-lg p-6 sm:p-8 mb-8 shadow-lg">
             <div className="flex flex-wrap gap-2 mb-4">
-              <Badge className="bg-orange-100 text-orange-700 border-orange-200">
+              <Badge className="bg-orange-100 text-primary border-orange-200">
                 {caseStudy.category}
               </Badge>
               {caseStudy.tags.map((tag) => (
@@ -420,7 +420,7 @@ export default async function CaseStudyPage({
               {caseStudy.title}
             </h1>
             
-            <p className="text-orange-600 font-medium text-lg mb-4">{caseStudy.subtitle}</p>
+            <p className="text-primary font-medium text-lg mb-4">{caseStudy.subtitle}</p>
             
             <p className="text-base sm:text-lg text-gray-600 mb-6 leading-relaxed">
               {caseStudy.description}
@@ -428,7 +428,7 @@ export default async function CaseStudyPage({
             
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
               <div className="text-center p-3 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">{caseStudy.attendees}</div>
+                <div className="text-2xl font-bold text-primary">{caseStudy.attendees}</div>
                 <div className="text-xs text-gray-600">Attendees</div>
               </div>
               <div className="text-center p-3 bg-rose-50 rounded-lg">

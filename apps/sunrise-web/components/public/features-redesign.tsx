@@ -68,10 +68,10 @@ export default function FeaturesRedesign() {
       </div>
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <div className="mb-2 flex items-center gap-2">
-          <Sunrise className="h-5 w-5 text-orange-500" />
-          <p className="text-sm font-semibold tracking-wide text-orange-700">Sunrise-2025</p>
+          <Sunrise className="h-5 w-5 text-primary" />
+          <p className="text-sm font-semibold tracking-wide text-primary">Sunrise-2025</p>
         </div>
-        <Badge variant="outline" className="border-orange-200 bg-orange-50 text-orange-700">
+        <Badge variant="outline" className="border-orange-200 bg-orange-50 text-primary">
           Event tools for every celebration
         </Badge>
         <h1 className="mt-4 text-4xl font-black tracking-tight text-foreground sm:text-6xl">
@@ -95,7 +95,7 @@ export default function FeaturesRedesign() {
               className="rounded-2xl border border-border bg-card/80 p-5 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
             >
               <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                <item.icon className="h-5 w-5 text-orange-500" />
+                <item.icon className="h-5 w-5 text-primary" />
                 {item.title}
               </h3>
               <p className="mt-2 text-sm text-muted-foreground">{item.desc}</p>
@@ -142,7 +142,7 @@ export default function FeaturesRedesign() {
               className="rounded-2xl border border-border bg-card/80 p-6 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
             >
               <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-                <feature.icon className="h-5 w-5 text-orange-500" />
+                <feature.icon className="h-5 w-5 text-primary" />
                 {feature.title}
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-foreground">{feature.description}</p>
@@ -187,7 +187,7 @@ export default function FeaturesRedesign() {
           <Card className="border-orange-100 bg-white/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 text-orange-500" />
+              <Clock className="mt-0.5 h-5 w-5 text-primary" />
               <div>
                 <p className="font-semibold text-foreground">Built for real operations</p>
                 <p className="text-sm text-muted-foreground">
@@ -200,7 +200,7 @@ export default function FeaturesRedesign() {
           <Card className="border-orange-100 bg-white/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
-              <Shield className="mt-0.5 h-5 w-5 text-orange-500" />
+              <Shield className="mt-0.5 h-5 w-5 text-primary" />
               <div>
                 <p className="font-semibold text-foreground">Safer transition path</p>
                 <p className="text-sm text-muted-foreground">
@@ -213,7 +213,7 @@ export default function FeaturesRedesign() {
           <Card className="border-orange-100 bg-white/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
-              <Smartphone className="mt-0.5 h-5 w-5 text-orange-500" />
+              <Smartphone className="mt-0.5 h-5 w-5 text-primary" />
               <div>
                 <p className="font-semibold text-foreground">Mobile-friendly by default</p>
                 <p className="text-sm text-muted-foreground">
@@ -227,12 +227,12 @@ export default function FeaturesRedesign() {
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <Link href="/register" className="w-full sm:w-auto">
-            <Button className="h-11 w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+            <Button className="h-11 w-full bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
               Try the New Flow
             </Button>
           </Link>
           <Link href="/pricing" className="w-full sm:w-auto">
-            <Button variant="outline" className="h-11 w-full border-orange-300 text-orange-700 hover:bg-orange-50">
+            <Button variant="outline" className="h-11 w-full border-orange-300 text-primary hover:bg-orange-50">
               Compare Plans
             </Button>
           </Link>

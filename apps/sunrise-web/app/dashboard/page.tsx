@@ -21,6 +21,10 @@ import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
 import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
 import { featureFlags } from "@/lib/feature-flags"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
+import { PageHeader } from "@/components/ui/page-header"
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -38,6 +42,8 @@ export default function DashboardPage() {
     Array<{ id: string; title: string; status: string }>
   >([])
   const [checkedInToday, setCheckedInToday] = useState<boolean | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -55,6 +61,8 @@ export default function DashboardPage() {
 
   const fetchDashboardOverview = async () => {
     try {
+      setIsLoading(true)
+      setLoadError(null)
       const response = await fetch("/api/dashboard/overview", { credentials: "include" })
       const payload = await response.json()
       if (!response.ok) {
@@ -72,6 +80,9 @@ export default function DashboardPage() {
       setRecentEvents(payload.recentEvents || [])
     } catch (error) {
       console.error("Error fetching dashboard overview:", error)
+      setLoadError(error instanceof Error ? error.message : "Could not load your workspace")
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -87,7 +98,7 @@ export default function DashboardPage() {
   }
 
   if (!user || !mounted) {
-    return null
+    return <StatsSkeleton />
   }
 
   const glance = [
@@ -117,6 +128,24 @@ export default function DashboardPage() {
     },
   ]
 
+  if (isLoading) {
+    return <StatsSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <ErrorState
+          title="Could not load your workspace"
+          description={loadError}
+          onRetry={() => {
+            void fetchDashboardOverview()
+          }}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-full bg-background">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -124,16 +153,17 @@ export default function DashboardPage() {
           <p className="text-sm font-medium text-muted-foreground">
             Good {getGreeting()}, {profile?.full_name?.trim() || "there"}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Your workspace
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {isSunset
-              ? "Start a memorial notice, reach family on their channels, and keep token usage in view without digging through menus."
-              : "Start an event, reach people on their channels, and keep token usage in view without digging through menus."}
-          </p>
+          <PageHeader
+            className="mb-0 mt-1"
+            title="Your workspace"
+            description={
+              isSunset
+                ? "Start a memorial notice, reach family on their channels, and keep token usage in view without digging through menus."
+                : "Start an event, reach people on their channels, and keep token usage in view without digging through menus."
+            }
+          />
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" className="gap-2" onClick={() => router.push("/dashboard/events/create")}>
+            <Button size="lg" variant="brand" className="gap-2" onClick={() => router.push("/dashboard/events/create")}>
               <Plus className="h-4 w-4" />
               {isSunset ? "Create memorial notice" : "Create event"}
             </Button>
@@ -224,14 +254,18 @@ export default function DashboardPage() {
                 </div>
               ))}
               {recentEvents.length === 0 ? (
-                <div className="px-4 py-12 text-center">
-                  <Calendar className="mx-auto mb-3 h-10 w-10 text-muted-foreground/35" />
-                  <p className="mb-4 text-sm text-muted-foreground">{isSunset ? "No memorial notices yet" : "No events yet"}</p>
-                  <Button onClick={() => router.push("/dashboard/events/create")}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    {isSunset ? "Create your first memorial notice" : "Create your first event"}
-                  </Button>
-                </div>
+                <EmptyState
+                  className="border-0 bg-transparent"
+                  icon={<Calendar />}
+                  title={isSunset ? "No memorial notices yet" : "No events yet"}
+                  description={isSunset ? "Create your first memorial notice to get started." : "Create your first event to get started."}
+                  action={
+                    <Button variant="brand" onClick={() => router.push("/dashboard/events/create")}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      {isSunset ? "Create your first memorial notice" : "Create your first event"}
+                    </Button>
+                  }
+                />
               ) : null}
             </div>
           </div>

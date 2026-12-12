@@ -233,11 +233,11 @@ export default function HelpPage() {
 
   const brandPrimaryButton = isSunset
     ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary/30 border-0"
-    : "bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm hover:from-orange-600 hover:to-rose-600 focus-visible:ring-orange-400/40 border-0"
+    : "bg-primary text-primary-foreground shadow-sm hover:bg-[var(--color-primary-hover)] focus-visible:ring-ring/40 border-0"
 
   const brandAccentBorder = isSunset ? "border-primary/35" : "border-orange-500"
-  const brandAccentIcon = isSunset ? "text-primary" : "text-orange-600"
-  const brandLink = isSunset ? "text-primary hover:text-primary/90" : "text-orange-700 hover:text-orange-900"
+  const brandAccentIcon = isSunset ? "text-primary" : "text-primary"
+  const brandLink = isSunset ? "text-primary hover:text-primary/90" : "text-primary hover:text-orange-900"
 
   return (
     <div className="min-h-[calc(100dvh-4rem)] border-t border-border bg-muted/30">
@@ -467,7 +467,7 @@ export default function HelpPage() {
                         <span
                           className={cn(
                             "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm",
-                            isSunset ? "bg-primary" : "bg-gradient-to-br from-orange-500 to-rose-500",
+                            isSunset ? "bg-primary" : "bg-gradient-to-br from-primary to-primary",
                           )}
                           aria-hidden
                         >

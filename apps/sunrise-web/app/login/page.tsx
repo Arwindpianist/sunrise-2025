@@ -141,9 +141,9 @@ function LoginForm() {
               {isSunset ? (
                 <Sunset className="h-10 w-10 text-primary" />
               ) : (
-                <Sunrise className="h-10 w-10 text-orange-500" />
+                <Sunrise className="h-10 w-10 text-primary" />
               )}
-              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
+              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>
             </div>
@@ -156,7 +156,7 @@ function LoginForm() {
           <div className="space-y-6">
             <div className="flex items-start space-x-4">
               <div className={isSunset ? "bg-primary/15 rounded-full p-2" : "bg-orange-100 rounded-full p-2"}>
-                <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+                <Mail className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
               </div>
               <div>
                 <h3 className="font-semibold text-foreground">Multi-Channel Messaging</h3>
@@ -194,7 +194,10 @@ function LoginForm() {
           <CardContent>
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">
+                  Email <span className="text-destructive" aria-hidden>*</span>
+                  <span className="sr-only"> (required)</span>
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -205,6 +208,7 @@ function LoginForm() {
                     if (emailError) setEmailError("")
                   }}
                   required
+                  autoComplete="email"
                   aria-invalid={Boolean(emailError)}
                   aria-describedby={emailError ? "email-error" : undefined}
                 />
@@ -225,6 +229,7 @@ function LoginForm() {
                   if (formError) setFormError("")
                 }}
                 required
+                autoComplete="current-password"
               />
 
               {formError ? (
@@ -237,24 +242,26 @@ function LoginForm() {
               ) : null}
 
               <div className="flex items-center justify-between">
-                <Link href="/forgot-password" className={isSunset ? "text-sm text-primary hover:underline" : "text-sm text-orange-500 hover:underline"}>
+                <Link href="/forgot-password" className={isSunset ? "text-sm text-primary hover:underline" : "text-sm text-primary hover:underline"}>
                   Forgot password?
                 </Link>
               </div>
 
               <Button
                 type="submit"
-                className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"}
+                variant="brand"
+                className="w-full"
                 disabled={isLoading}
+                loading={isLoading}
               >
-                {isLoading ? "Signing in..." : "Sign In"}
+                Sign In
               </Button>
             </form>
 
             <div className="mt-6 text-center">
               <p className="text-muted-foreground">
                 Don&apos;t have an account?{" "}
-                <Link href="/register" className={isSunset ? "text-primary hover:underline font-semibold" : "text-orange-500 hover:underline font-semibold"}>
+                <Link href="/register" className={isSunset ? "text-primary hover:underline font-semibold" : "text-primary hover:underline font-semibold"}>
                   Sign up
                 </Link>
               </p>
@@ -268,7 +275,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-muted-foreground">Loading sign in…</div>}>
       <LoginForm />
     </Suspense>
   )

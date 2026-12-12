@@ -29,7 +29,7 @@ export default async function CookiePolicyPage() {
   const h4 = isSunset ? "font-semibold text-foreground mb-2" : "font-semibold text-gray-800 mb-2"
   const body = isSunset ? "text-muted-foreground" : "text-gray-600"
   const meta = isSunset ? "text-sm text-muted-foreground mb-6" : "text-sm text-gray-500 mb-6"
-  const link = isSunset ? "text-primary hover:text-primary/90 underline-offset-2" : "text-orange-500 hover:text-orange-600"
+  const link = isSunset ? "text-primary hover:text-primary/90 underline-offset-2" : "text-primary hover:text-primary"
   const h3footer = isSunset ? "text-lg font-semibold text-foreground mb-3" : "text-lg font-semibold text-gray-800 mb-3"
   const borderFoot = isSunset ? "border-t border-border pt-6 mt-6" : "border-t border-gray-200 pt-6 mt-6"
   const tableBorder = isSunset ? "border-border" : "border-gray-300"

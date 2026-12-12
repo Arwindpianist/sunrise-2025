@@ -13,6 +13,15 @@ import ReviewStep from "./review-step"
 import type { ContactCategory, CreateEventForm } from "./types"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { ErrorState } from "@/components/ui/error-state"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
+import {
+  fetchAudienceChargePreview,
+  formatSendConfirmCopy,
+  type SendTokenCharge,
+} from "@/lib/send-token-charge"
 
 const sunriseSteps = ["Event details", "Audience", "Template & timing", "Review"]
 const sunsetSteps = ["Memorial details", "Audience", "Template & timing", "Review"]
@@ -45,6 +54,37 @@ export default function RedesignedCreateEventPage() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [form, setForm] = useState<CreateEventForm>(defaultForm)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [confirmSend, setConfirmSend] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [contextLoading, setContextLoading] = useState(true)
+  const [previewing, setPreviewing] = useState(false)
+  const [sendCharge, setSendCharge] = useState<SendTokenCharge | null>(null)
+
+  const loadData = async () => {
+    setLoadError(null)
+    setContextLoading(true)
+    try {
+      const [categoriesResponse, contactsResponse] = await Promise.all([
+        fetch("/api/contacts/categories", { cache: "no-store" }),
+        fetch("/api/contacts", { cache: "no-store" }),
+      ])
+
+      const categoriesPayload = await categoriesResponse.json()
+      const contactsPayload = await contactsResponse.json()
+
+      if (!categoriesResponse.ok || !contactsResponse.ok) {
+        throw new Error("Could not load contacts or categories")
+      }
+
+      setCategories(Array.isArray(categoriesPayload) ? categoriesPayload : [])
+      setContacts(Array.isArray(contactsPayload) ? contactsPayload : [])
+    } catch (error) {
+      console.error("Failed to load event form context:", error)
+      setLoadError("Could not load contacts or categories.")
+    } finally {
+      setContextLoading(false)
+    }
+  }
 
   useEffect(() => {
     if (!user) {
@@ -52,28 +92,7 @@ export default function RedesignedCreateEventPage() {
       return
     }
 
-    const loadData = async () => {
-      try {
-        const [categoriesResponse, contactsResponse] = await Promise.all([
-          fetch("/api/contacts/categories", { cache: "no-store" }),
-          fetch("/api/contacts", { cache: "no-store" }),
-        ])
-
-        const categoriesPayload = await categoriesResponse.json()
-        const contactsPayload = await contactsResponse.json()
-
-        if (categoriesResponse.ok) {
-          setCategories(Array.isArray(categoriesPayload) ? categoriesPayload : [])
-        }
-        if (contactsResponse.ok) {
-          setContacts(Array.isArray(contactsPayload) ? contactsPayload : [])
-        }
-      } catch (error) {
-        console.error("Failed to load event form context:", error)
-      }
-    }
-
-    loadData()
+    void loadData()
   }, [router, user])
 
   const estimatedRecipients = useMemo(() => {
@@ -110,6 +129,8 @@ export default function RedesignedCreateEventPage() {
 
     setFieldErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
+      const firstId = Object.keys(nextErrors)[0]
+      document.getElementById(firstId === "eventDate" ? "event-date" : firstId === "emailSubject" ? "email-subject" : firstId === "emailTemplate" ? "email-template" : firstId)?.focus()
       toast({
         title: "Missing details",
         description: Object.values(nextErrors)[0],
@@ -122,6 +143,23 @@ export default function RedesignedCreateEventPage() {
 
   const createEvent = async () => {
     if (!validateStep()) return
+    if (form.sendOption === "now" && !confirmSend) {
+      setPreviewing(true)
+      try {
+        const charge = await fetchAudienceChargePreview(form.categoryId)
+        setSendCharge(charge)
+        setConfirmSend(true)
+      } catch (error: any) {
+        toast({
+          title: "Could not preview this send",
+          description: error.message || "Please try again.",
+          variant: "destructive",
+        })
+      } finally {
+        setPreviewing(false)
+      }
+      return
+    }
     try {
       setIsSubmitting(true)
       const response = await fetch("/api/events", {
@@ -158,15 +196,35 @@ export default function RedesignedCreateEventPage() {
       })
     } finally {
       setIsSubmitting(false)
+      setConfirmSend(false)
     }
+  }
+
+  if (contextLoading) {
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto max-w-4xl px-4 py-8">
+        <ErrorState
+          title="Could not load the create form"
+          description={loadError}
+          onRetry={() => void loadData()}
+        />
+      </div>
+    )
   }
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
+      <PageHeader
+        title={isSunset ? "Create Memorial Notice" : "Create Event"}
+        description={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
+      />
       <Card>
         <CardHeader>
-          <CardTitle>{isSunset ? "Create Memorial Notice" : "Create Event"}</CardTitle>
-          <p className="text-sm text-muted-foreground">Step {step + 1} of {steps.length}: {steps[step]}</p>
+          <CardTitle>{steps[step]}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           {step === 0 ? (
@@ -194,13 +252,25 @@ export default function RedesignedCreateEventPage() {
                 Next
               </Button>
             ) : (
-              <Button onClick={createEvent} disabled={isSubmitting}>
-                {isSubmitting ? "Creating..." : isSunset ? "Create Memorial Notice" : "Create Event"}
+              <Button onClick={createEvent} disabled={isSubmitting || previewing} loading={isSubmitting || previewing} variant="brand">
+                {isSunset ? "Create Memorial Notice" : "Create Event"}
               </Button>
             )}
           </div>
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={confirmSend}
+        onOpenChange={(open) => {
+          if (!open && !isSubmitting) setConfirmSend(false)
+        }}
+        title={isSunset ? "Create and send this notice?" : "Create and send this event?"}
+        description={sendCharge ? formatSendConfirmCopy(sendCharge) : "Checking recipient counts…"}
+        confirmLabel="Create and send"
+        costly
+        loading={isSubmitting}
+        onConfirm={() => createEvent()}
+      />
     </div>
   )
 }

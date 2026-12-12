@@ -205,6 +205,9 @@ export type DateTimeLocalPickerProps = {
   min?: string
   /** When true, show a control to reset the value to an empty string. */
   allowClear?: boolean
+  required?: boolean
+  "aria-invalid"?: boolean
+  "aria-describedby"?: string
 }
 
 export function DateTimeLocalPicker({
@@ -216,6 +219,9 @@ export function DateTimeLocalPicker({
   placeholder = "Select date and time",
   min,
   allowClear,
+  required,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: DateTimeLocalPickerProps) {
   const [open, setOpen] = React.useState(false)
   const [timeZone, setTimeZone] = React.useState<string | undefined>(undefined)
@@ -262,6 +268,9 @@ export function DateTimeLocalPicker({
                 type="button"
                 variant="outline"
                 disabled={disabled}
+                aria-invalid={ariaInvalid}
+                aria-describedby={ariaDescribedBy}
+                aria-required={required || undefined}
                 className={cn(
                   "h-10 w-full justify-start truncate text-left font-normal",
                   !selected && "text-muted-foreground",

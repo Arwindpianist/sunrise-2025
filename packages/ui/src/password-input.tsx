@@ -24,15 +24,26 @@ export function PasswordInput({
       {label && (
         <label htmlFor={props.id} className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
           {label}
+          {props.required ? (
+            <>
+              {" "}
+              <span className="text-destructive" aria-hidden>
+                *
+              </span>
+              <span className="sr-only"> (required)</span>
+            </>
+          ) : null}
         </label>
       )}
       <div className="relative">
         <Input
           {...props}
           type={showPassword ? "text" : "password"}
+          aria-invalid={Boolean(error) || props["aria-invalid"]}
+          aria-describedby={error && props.id ? `${props.id}-error` : props["aria-describedby"]}
           className={cn(
             "pr-10",
-            error && "border-red-500 focus:border-red-500",
+            error && "border-destructive focus-visible:border-destructive",
             className
           )}
         />
@@ -52,7 +63,7 @@ export function PasswordInput({
         </Button>
       </div>
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p id={props.id ? `${props.id}-error` : undefined} className="text-sm text-destructive" role="alert">{error}</p>
       )}
     </div>
   )

@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 
 import { cn } from "./lib/utils"
@@ -5,15 +7,49 @@ import { cn } from "./lib/utils"
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-))
+>(({ className, ...props }, ref) => {
+  const scrollerRef = React.useRef<HTMLDivElement>(null)
+  const [overflowing, setOverflowing] = React.useState(false)
+
+  React.useEffect(() => {
+    const node = scrollerRef.current
+    if (!node) return
+
+    const update = () => {
+      setOverflowing(node.scrollWidth > node.clientWidth + 1)
+    }
+
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    if (node.firstElementChild) observer.observe(node.firstElementChild)
+    window.addEventListener("resize", update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", update)
+    }
+  }, [])
+
+  return (
+    <div className="w-full">
+      <div
+        ref={scrollerRef}
+        className="relative w-full overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-gutter:stable]"
+      >
+        <table
+          ref={ref}
+          className={cn("w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+      {overflowing ? (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Swipe or scroll sideways to see more columns.
+        </p>
+      ) : null}
+    </div>
+  )
+})
 Table.displayName = "Table"
 
 const TableHeader = React.forwardRef<

@@ -206,7 +206,7 @@ export function MemorialFlowDemo({ compact, className }: Props) {
             <div className="grid gap-3">
               <Label>Audience scope for this send</Label>
               <Select value={form.categoryId} onValueChange={(v) => updateForm("categoryId", v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Audience scope for this send">
                   <SelectValue placeholder="Who should receive this notice?" />
                 </SelectTrigger>
                 <SelectContent>
@@ -241,7 +241,7 @@ export function MemorialFlowDemo({ compact, className }: Props) {
               <div className="grid gap-2">
                 <Label>When to deliver</Label>
                 <Select value={form.sendOption} onValueChange={(v) => updateForm("sendOption", v as "now" | "schedule")}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="When to deliver">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

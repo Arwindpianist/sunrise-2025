@@ -10,6 +10,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { MessageSquare, ExternalLink, CheckCircle, XCircle, Settings } from 'lucide-react'
 import { toast } from '@/components/ui/use-toast'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Field } from '@/components/ui/field'
+import { ErrorState } from '@/components/ui/error-state'
 
 export default function SlackSetup() {
   const { supabase, user } = useSupabase()
@@ -19,6 +22,8 @@ export default function SlackSetup() {
   const [isTesting, setIsTesting] = useState(false)
   const [isConnected, setIsConnected] = useState(false)
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null)
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -28,19 +33,23 @@ export default function SlackSetup() {
 
   const fetchSlackSettings = async () => {
     try {
+      setLoadError(null)
       const { data: userData, error } = await supabase
         .from('users')
         .select('slack_webhook_url, slack_channel')
         .eq('id', user?.id)
         .single()
 
-      if (!error && userData?.slack_webhook_url) {
+      if (error) throw error
+
+      if (userData?.slack_webhook_url) {
         setWebhookUrl(userData.slack_webhook_url)
         setChannel(userData.slack_channel || '')
         setIsConnected(true)
       }
     } catch (error) {
       console.error('Error fetching Slack settings:', error)
+      setLoadError('Could not load Slack settings.')
     }
   }
 
@@ -170,6 +179,13 @@ export default function SlackSetup() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 sm:space-y-6">
+        {loadError ? (
+          <ErrorState
+            title="Could not load Slack settings"
+            description={loadError}
+            onRetry={() => void fetchSlackSettings()}
+          />
+        ) : null}
         {isConnected && (
           <Alert className="border-green-200 bg-green-50">
             <CheckCircle className="h-4 w-4 text-green-600" />
@@ -179,35 +195,26 @@ export default function SlackSetup() {
           </Alert>
         )}
 
-        <div className="space-y-2">
-          <Label htmlFor="webhook-url">Slack Webhook URL</Label>
+        <Field id="webhook-url" label="Slack webhook URL" required helper="This webhook URL will be used to send all your Slack messages.">
           <Input
-            id="webhook-url"
             type="url"
             placeholder="https://hooks.slack.com/services/..."
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             className="font-mono text-xs sm:text-sm"
+            autoComplete="off"
           />
-          <p className="text-xs sm:text-sm text-gray-600">
-            This webhook URL will be used to send all your Slack messages.
-          </p>
-        </div>
+        </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="channel">Slack Channel (Optional)</Label>
+        <Field id="channel" label="Slack channel" helper="Leave empty to use the default channel from the webhook, or specify a channel or username.">
           <Input
-            id="channel"
             type="text"
             placeholder="#general or @username"
             value={channel}
             onChange={(e) => setChannel(e.target.value)}
             className="text-xs sm:text-sm"
           />
-          <p className="text-xs sm:text-sm text-gray-600">
-            Leave empty to use the default channel from the webhook, or specify a channel/username.
-          </p>
-        </div>
+        </Field>
 
         <div className="space-y-2">
           <Label>How to get your Slack Webhook URL:</Label>
@@ -235,6 +242,7 @@ export default function SlackSetup() {
             <Button 
               onClick={saveWebhookUrl} 
               disabled={!webhookUrl || isLoading}
+              loading={isLoading}
               className="w-full sm:flex-1"
             >
               {isLoading ? "Saving..." : "Connect Slack"}
@@ -244,14 +252,16 @@ export default function SlackSetup() {
               <Button 
                 onClick={testWebhook} 
                 disabled={isTesting}
+                loading={isTesting}
                 variant="outline"
                 className="w-full sm:flex-1"
               >
                 {isTesting ? "Testing..." : "Test Connection"}
               </Button>
               <Button 
-                onClick={removeWebhook} 
+                onClick={() => setConfirmDisconnect(true)} 
                 disabled={isLoading}
+                loading={isLoading}
                 variant="destructive"
                 className="w-full sm:w-auto"
               >
@@ -288,6 +298,19 @@ export default function SlackSetup() {
           </ul>
         </div>
       </CardContent>
+      <ConfirmDialog
+        open={confirmDisconnect}
+        onOpenChange={setConfirmDisconnect}
+        title="Disconnect Slack?"
+        description="This removes the saved Slack webhook. Event messages will stop posting to Slack until you connect again."
+        confirmLabel="Disconnect"
+        destructive
+        loading={isLoading}
+        onConfirm={async () => {
+          await removeWebhook()
+          setConfirmDisconnect(false)
+        }}
+      />
     </Card>
   )
 } 

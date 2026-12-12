@@ -15,6 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { fetchSendChargePreview, formatSendConfirmCopy } from "@/lib/send-token-charge"
 
 interface Event {
   id: string
@@ -65,6 +71,13 @@ export default function EventsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [sendingEmails, setSendingEmails] = useState<string[]>([])
   const [sendingAgain, setSendingAgain] = useState<string[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [pendingAction, setPendingAction] = useState<
+    | { type: "delete"; eventId: string; title: string }
+    | { type: "send" | "sendAgain"; eventId: string; copy: string }
+    | null
+  >(null)
+  const [confirmLoading, setConfirmLoading] = useState(false)
 
   useEffect(() => {
     fetchEvents()
@@ -72,6 +85,7 @@ export default function EventsPage() {
 
   const fetchEvents = async () => {
     try {
+      setLoadError(null)
       const res = await fetch("/api/events", { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
@@ -85,6 +99,7 @@ export default function EventsPage() {
       setEvents(Array.isArray(data) ? data : [])
     } catch (error: any) {
       console.error("Error fetching events:", error)
+      setLoadError(error.message || "Failed to fetch events")
       toast({
         title: "Error",
         description: error.message || "Failed to fetch events",
@@ -92,6 +107,23 @@ export default function EventsPage() {
       })
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const openSendConfirm = async (eventId: string, type: "send" | "sendAgain") => {
+    try {
+      const charge = await fetchSendChargePreview(eventId, "rebuild")
+      setPendingAction({ type, eventId, copy: formatSendConfirmCopy(charge) })
+    } catch (error: any) {
+      if (error.message === "Unauthorized") {
+        router.push("/login")
+        return
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Could not prepare send confirmation",
+        variant: "destructive",
+      })
     }
   }
 
@@ -171,8 +203,6 @@ export default function EventsPage() {
   }
 
   const handleDeleteEvent = async (eventId: string) => {
-    if (!confirm("Are you sure you want to delete this event?")) return
-
     try {
       const res = await fetch(`/api/events/${eventId}`, {
         method: "DELETE",
@@ -211,42 +241,41 @@ export default function EventsPage() {
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto px-4 py-6">
         {/* Header */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">{isSunset ? "Memorial Notices" : "Events"}</h1>
-              <p className="text-sm text-muted-foreground md:text-base">{isSunset ? "Manage your memorial notices and messages" : "Manage your events and email campaigns"}</p>
-            </div>
-            <Button 
-              onClick={handleCreateEvent}
-              size="sm"
-              className="h-12 md:h-10 w-full sm:w-auto"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              <span className="hidden md:inline">{isSunset ? "Create Memorial Notice" : "Create Event"}</span>
-              <span className="md:hidden">{isSunset ? "Create Notice" : "Create Event"}</span>
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          title={isSunset ? "Memorial Notices" : "Events"}
+          description={isSunset ? "Manage your memorial notices and messages" : "Manage your events and email campaigns"}
+        >
+          <Button onClick={handleCreateEvent} variant="brand" className="w-full sm:w-auto">
+            <Plus className="mr-2 h-4 w-4" />
+            <span className="hidden md:inline">{isSunset ? "Create Memorial Notice" : "Create Event"}</span>
+            <span className="md:hidden">{isSunset ? "Create Notice" : "Create Event"}</span>
+          </Button>
+        </PageHeader>
 
         {/* Content */}
         {isLoading ? (
-          <div className="text-center py-8">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-            <p className="mt-2 text-muted-foreground">{isSunset ? "Loading memorial notices..." : "Loading events..."}</p>
-          </div>
+          <PageSkeleton />
+        ) : loadError ? (
+          <ErrorState
+            title={isSunset ? "Could not load memorial notices" : "Could not load events"}
+            description={loadError}
+            onRetry={() => {
+              setIsLoading(true)
+              void fetchEvents()
+            }}
+          />
         ) : events.length === 0 ? (
-          <Card className="border border-border/80 bg-card">
-            <CardContent className="py-12 text-center">
-              <Calendar className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-medium text-foreground">{isSunset ? "No memorial notices found" : "No events found"}</h3>
-              <p className="mb-4 text-muted-foreground">{isSunset ? "Get started by creating your first memorial notice" : "Get started by creating your first event"}</p>
-              <Button onClick={handleCreateEvent}>
+          <EmptyState
+            icon={<Calendar />}
+            title={isSunset ? "No memorial notices yet" : "No events yet"}
+            description={isSunset ? "Create your first memorial notice to start sending messages." : "Create your first event to start sending invitations."}
+            action={
+              <Button onClick={handleCreateEvent} variant="brand">
                 <Plus className="h-4 w-4 mr-2" />
                 {isSunset ? "Create Your First Memorial Notice" : "Create Your First Event"}
               </Button>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <div className="grid gap-4 md:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
@@ -277,7 +306,7 @@ export default function EventsPage() {
                         </DropdownMenuItem>
                         {event.status === "draft" && (
                           <DropdownMenuItem 
-                            onClick={() => handleSendMessages(event.id)}
+                            onClick={() => void openSendConfirm(event.id, "send")}
                             disabled={sendingEmails.includes(event.id)}
                           >
                             <Send className="h-4 w-4 mr-2" />
@@ -286,7 +315,7 @@ export default function EventsPage() {
                         )}
                         {event.status === "sent" && (
                           <DropdownMenuItem 
-                            onClick={() => handleSendAgain(event.id)}
+                            onClick={() => void openSendConfirm(event.id, "sendAgain")}
                             disabled={sendingAgain.includes(event.id)}
                           >
                             <RotateCcw className="h-4 w-4 mr-2" />
@@ -294,7 +323,7 @@ export default function EventsPage() {
                           </DropdownMenuItem>
                         )}
                         <DropdownMenuItem 
-                          onClick={() => handleDeleteEvent(event.id)}
+                          onClick={() => setPendingAction({ type: "delete", eventId: event.id, title: event.title })}
                           className="text-red-600"
                           disabled={sendingEmails.includes(event.id)}
                         >
@@ -389,6 +418,48 @@ export default function EventsPage() {
             ))}
           </div>
         )}
+        <ConfirmDialog
+          open={pendingAction !== null}
+          onOpenChange={(open) => {
+            if (!open && !confirmLoading) setPendingAction(null)
+          }}
+          title={
+            pendingAction?.type === "delete"
+              ? isSunset
+                ? "Delete this memorial notice?"
+                : "Delete this event?"
+              : pendingAction?.type === "sendAgain"
+                ? "Send again?"
+                : "Send messages?"
+          }
+          description={
+            pendingAction?.type === "delete"
+              ? `${isSunset ? "This memorial notice" : "This event"} “${pendingAction.title}” will be deleted. This cannot be undone.`
+              : pendingAction && "copy" in pendingAction
+                ? pendingAction.copy
+                : ""
+          }
+          confirmLabel={pendingAction?.type === "delete" ? "Delete" : "Send"}
+          destructive={pendingAction?.type === "delete"}
+          costly={pendingAction?.type === "send" || pendingAction?.type === "sendAgain"}
+          loading={confirmLoading}
+          onConfirm={async () => {
+            if (!pendingAction) return
+            setConfirmLoading(true)
+            try {
+              if (pendingAction.type === "delete") {
+                await handleDeleteEvent(pendingAction.eventId)
+              } else if (pendingAction.type === "sendAgain") {
+                await handleSendAgain(pendingAction.eventId)
+              } else {
+                await handleSendMessages(pendingAction.eventId)
+              }
+              setPendingAction(null)
+            } finally {
+              setConfirmLoading(false)
+            }
+          }}
+        />
       </div>
     </div>
   )

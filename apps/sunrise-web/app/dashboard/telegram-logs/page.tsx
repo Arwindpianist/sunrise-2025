@@ -9,6 +9,11 @@ import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { toast } from "@/components/ui/use-toast"
 import { ArrowLeft, Send, CheckCircle, XCircle, Clock, Settings, Bug, Zap, TestTube } from "lucide-react"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
+import { PageHeader } from "@/components/ui/page-header"
+import { ErrorState } from "@/components/ui/error-state"
+import { useBrand } from "@repo/ui/brand-provider"
 
 interface TelegramLog {
   id: string
@@ -37,6 +42,7 @@ interface TelegramStats {
 export default function TelegramLogsPage() {
   const router = useRouter()
   const { status } = useSession()
+  const isSunset = useBrand() === "sunset"
   const [telegramLogs, setTelegramLogs] = useState<TelegramLog[]>([])
   const [stats, setStats] = useState<TelegramStats>({
     total: 0,
@@ -334,30 +340,37 @@ export default function TelegramLogsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto px-4 py-6">
-        {(loadError || unavailable) && (
-          <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
-            <AlertTitle>{unavailable ? "Logs unavailable" : "Could not load logs"}</AlertTitle>
-            <AlertDescription>{loadError ?? "Try again later."}</AlertDescription>
-          </Alert>
-        )}
+        {loadError ? (
+          <ErrorState
+            className="mb-6"
+            title="Could not load logs"
+            description={loadError}
+            onRetry={() => void fetchTelegramLogs()}
+          />
+        ) : unavailable ? (
+          <ErrorState className="mb-6" title="Logs unavailable" description="Try again later." />
+        ) : null}
         {/* Header */}
         <div className="mb-6">
-          <div className="flex items-center space-x-4 mb-4">
+          <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-center">
             <Button
               variant="outline"
               onClick={() => router.back()}
+              className="self-start"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
-            <div className="flex-1">
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Telegram Logs</h1>
-              <p className="text-sm text-muted-foreground md:text-base">View your Telegram message history and delivery status</p>
-            </div>
-            <div className="flex gap-2 flex-wrap">
+            <PageHeader
+              className="mb-0 min-w-0 flex-1"
+              title="Telegram Logs"
+              description="View your Telegram message history and delivery status"
+            />
+            <div className="flex flex-wrap gap-2">
               <Button
                 onClick={handleDiagnose}
                 disabled={isDiagnosing}
+                loading={isDiagnosing}
                 variant="outline"
                 className="border-primary text-primary hover:bg-primary/10"
               >
@@ -367,6 +380,7 @@ export default function TelegramLogsPage() {
               <Button
                 onClick={handleTestWebhook}
                 disabled={isTestingWebhook}
+                loading={isTestingWebhook}
                 variant="outline"
                 className="border-emerald-600 text-emerald-700 hover:bg-emerald-500/10 dark:border-emerald-500 dark:text-emerald-300"
               >
@@ -376,6 +390,7 @@ export default function TelegramLogsPage() {
               <Button
                 onClick={handleTestSetup}
                 disabled={isTestingSetup}
+                loading={isTestingSetup}
                 variant="outline"
                 className="border-violet-600 text-violet-700 hover:bg-violet-500/10 dark:border-violet-500 dark:text-violet-300"
               >
@@ -385,6 +400,7 @@ export default function TelegramLogsPage() {
               <Button
                 onClick={handleSetupWebhook}
                 disabled={isSettingUpWebhook}
+                loading={isSettingUpWebhook}
                 variant="outline"
                 className="border-primary text-primary hover:bg-primary/10"
               >
@@ -394,6 +410,7 @@ export default function TelegramLogsPage() {
               <Button
                 onClick={handleTestTelegram}
                 disabled={isTesting}
+                loading={isTesting}
                 className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
               >
                 <Send className="mr-2 h-4 w-4" />
@@ -458,21 +475,18 @@ export default function TelegramLogsPage() {
 
         {/* Content */}
         {isLoading ? (
-          <div className="text-center py-8">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-            <p className="mt-2 text-muted-foreground">Loading telegram logs...</p>
-          </div>
+          <TablePageSkeleton />
         ) : telegramLogs.length === 0 ? (
-          <Card className="border border-border/80 bg-card">
-            <CardContent className="text-center py-12">
-              <Send className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-              <h3 className="mb-2 text-lg font-medium text-foreground">No telegram logs found</h3>
-              <p className="mb-4 text-muted-foreground">Telegram message logs will appear here after you send messages</p>
-              <Button onClick={() => router.push('/dashboard/events')}>
-                Create Event
+          <EmptyState
+            icon={<Send />}
+            title="No telegram logs yet"
+            description="Telegram message logs appear here after you send messages."
+            action={
+              <Button variant="brand" onClick={() => router.push("/dashboard/events")}>
+                {isSunset ? "Create memorial notice" : "Create event"}
               </Button>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <div className="space-y-4">
             {telegramLogs.map((log) => (

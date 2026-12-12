@@ -496,7 +496,7 @@ export default async function BlogPostPage({
         <article className="max-w-4xl mx-auto">
           <div className="bg-white/50 backdrop-blur-sm rounded-lg p-6 sm:p-8 mb-8 shadow-lg">
             <div className="flex flex-wrap gap-2 mb-4">
-              <Badge className="bg-orange-100 text-orange-700 border-orange-200">
+              <Badge className="bg-orange-100 text-primary border-orange-200">
                 {post.category}
               </Badge>
               {post.tags.map((tag) => (

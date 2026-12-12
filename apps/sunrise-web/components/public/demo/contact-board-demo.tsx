@@ -22,7 +22,7 @@ export default function ContactBoardDemo({ className, compact }: Props) {
     <div className={cn("rounded-3xl border border-border bg-card/90 p-6 shadow-sm", className)}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-xl font-semibold text-foreground">Group contacts your way</h3>
+          <h2 className="text-xl font-semibold text-foreground">Group contacts your way</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Categories carry colours in Sunrise so you can scan lists quickly, filter an audience for an event, and keep
             vendors separate from guests; try toggling a group below.
@@ -44,7 +44,7 @@ export default function ContactBoardDemo({ className, compact }: Props) {
             "rounded-full border px-3 py-1.5 text-sm motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
             filter === "all"
               ? "scale-[1.02] border-orange-400 bg-white font-medium text-orange-800 shadow-sm"
-              : "border-orange-100 bg-orange-50/50 text-orange-700 hover:border-orange-200 hover:scale-[1.01]",
+              : "border-orange-100 bg-orange-50/50 text-primary hover:border-orange-200 hover:scale-[1.01]",
           )}
         >
           All contacts

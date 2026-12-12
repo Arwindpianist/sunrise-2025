@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/use-toast"
 import { estimateMonthlyMessageSpend } from "@/lib/financial-model"
 import { featureFlags } from "@/lib/feature-flags"
@@ -125,14 +125,14 @@ export default function HomeRedesign() {
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:ease-out">
           {featureFlags.showUpgradeNotice ? (
             <div className="flex justify-center sm:justify-start">
-              <Badge variant="outline" className="border-orange-200 bg-orange-50 text-orange-700">
+              <Badge variant="outline" className="border-orange-200 bg-orange-50 text-primary">
                 Platform upgrade in progress
               </Badge>
             </div>
           ) : null}
           <div className="mt-4 flex items-center gap-2">
-            <Sunrise className="h-6 w-6 text-orange-500" />
-            <p className="text-lg font-bold tracking-tight bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent">
+            <Sunrise className="h-6 w-6 text-primary" />
+            <p className="text-lg font-bold tracking-tight bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent">
               Sunrise-2025
             </p>
           </div>
@@ -147,13 +147,13 @@ export default function HomeRedesign() {
 
         <div className="grid gap-4 sm:grid-cols-2 motion-safe:transition-all motion-safe:duration-300">
           <Link href="/register">
-            <Button className="h-12 w-full bg-gradient-to-r from-orange-500 to-rose-500 text-base text-white motion-safe:transition-transform motion-safe:duration-200 hover:from-orange-600 hover:to-rose-600 hover:scale-[1.01] active:scale-[0.99]">
+            <Button variant="brand" className="h-12 w-full text-base motion-safe:transition-transform motion-safe:duration-200 hover:scale-[1.01] active:scale-[0.99]" aria-label="Start Free">
               Start Free
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </Link>
           <Link href="/pricing">
-            <Button variant="outline" className="h-12 w-full border-orange-300 text-base text-orange-700 motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:bg-orange-50 active:scale-[0.99]">
+            <Button variant="outline" className="h-12 w-full border-orange-300 text-base text-primary motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:bg-orange-50 active:scale-[0.99]">
               View Pricing
             </Button>
           </Link>
@@ -182,7 +182,7 @@ export default function HomeRedesign() {
               className="rounded-2xl border border-orange-100/80 bg-white/70 p-5 shadow-sm backdrop-blur motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out hover:-translate-y-1 hover:shadow-md"
             >
               <div className="flex items-start gap-3">
-                <item.icon className="mt-0.5 h-5 w-5 text-orange-500" />
+                <item.icon className="mt-0.5 h-5 w-5 text-primary" />
                 <div>
                   <p className="font-semibold text-foreground">{item.title}</p>
                   <p className="text-sm text-muted-foreground">{item.desc}</p>
@@ -207,6 +207,9 @@ export default function HomeRedesign() {
               Track
             </TabsTrigger>
           </TabsList>
+          <TabsContent value="create" className="hidden" />
+          <TabsContent value="send" className="hidden" />
+          <TabsContent value="track" className="hidden" />
         </Tabs>
         <div
           key={marketingTab}
@@ -214,10 +217,10 @@ export default function HomeRedesign() {
         >
           {marketingTab === "create" ? (
             <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
-              <div className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
-                <Calendar className="h-5 w-5 text-orange-500" />
+              <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
+                <Calendar className="h-5 w-5 text-primary" />
                 Guided event builder
-              </div>
+              </h3>
               <p className="text-sm text-muted-foreground sm:text-base">
                 Build events step-by-step: details, audience, template, review. The new flow is cleaner, faster, and
                 mobile-friendly.
@@ -226,10 +229,10 @@ export default function HomeRedesign() {
           ) : null}
           {marketingTab === "send" ? (
             <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
-              <div className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
-                <Mail className="h-5 w-5 text-orange-500" />
+              <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
+                <Mail className="h-5 w-5 text-primary" />
                 Reliable email pipeline
-              </div>
+              </h3>
               <p className="text-sm text-muted-foreground sm:text-base">
                 All event delivery now routes through a single canonical path and Zoho SMTP sender for consistent, traceable output.
               </p>
@@ -237,10 +240,10 @@ export default function HomeRedesign() {
           ) : null}
           {marketingTab === "track" ? (
             <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
-              <div className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
-                <Users className="h-5 w-5 text-orange-500" />
+              <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
+                <Users className="h-5 w-5 text-primary" />
                 Better recipient experience
-              </div>
+              </h3>
               <p className="text-sm text-muted-foreground sm:text-base">
                 Cleaner templates, simplified categories, and status-aware workflows help teams avoid duplicate sends and confusion.
               </p>
@@ -262,7 +265,7 @@ export default function HomeRedesign() {
             The playground bundles the full builder, channel previews, contact demos, and UI blocks, still with no sending.
           </p>
           <Link href="/playground" className="mt-4 inline-flex">
-            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600">
+            <Button variant="brand">
               Open playground
             </Button>
           </Link>
@@ -280,10 +283,11 @@ export default function HomeRedesign() {
                 <button
                   key={item.key}
                   type="button"
+                  aria-pressed={activeUseCase === item.key}
                   onClick={() => setActiveUseCase(item.key as "weddings" | "family" | "teams")}
                   className={`rounded-full px-3 py-1.5 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out ${
                     activeUseCase === item.key
-                      ? "scale-[1.02] bg-white text-orange-700 shadow-sm"
+                      ? "scale-[1.02] bg-white text-primary shadow-sm"
                       : "text-orange-800 hover:scale-[1.02] hover:text-orange-900"
                   }`}
                 >
@@ -321,7 +325,7 @@ export default function HomeRedesign() {
           <div className="mt-5 grid gap-6 md:grid-cols-2">
             <div>
               <label htmlFor="invite-count" className="text-sm font-medium text-foreground">
-                Estimated invites per month: <span className="text-orange-800">{inviteCount}</span>
+                Estimated invites per month: <span className="text-primary">{inviteCount}</span>
               </label>
               <input
                 id="invite-count"
@@ -334,7 +338,7 @@ export default function HomeRedesign() {
                 onChange={(e) => setInviteCount(Number(e.target.value))}
                 className="mt-3 w-full cursor-pointer appearance-none bg-transparent motion-safe:transition-[background] motion-safe:duration-200 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-rose-500 [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-rose-500"
                 style={{
-                  background: `linear-gradient(to right, #f97316 0%, #fb7185 ${sliderProgress}%, #fed7aa ${sliderProgress}%, #fed7aa 100%)`,
+                  background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${sliderProgress}%, #78716c ${sliderProgress}%, #78716c 100%)`,
                   height: "0.5rem",
                   borderRadius: "9999px",
                 }}
@@ -345,7 +349,7 @@ export default function HomeRedesign() {
                 <span>2000</span>
               </div>
               <label htmlFor="whatsapp-share" className="mt-4 block text-sm font-medium text-foreground">
-                WhatsApp mix: <span className="text-orange-800">{whatsappShare}%</span>
+                WhatsApp mix: <span className="text-primary">{whatsappShare}%</span>
               </label>
               <input
                 id="whatsapp-share"
@@ -394,7 +398,7 @@ export default function HomeRedesign() {
               <div className="mt-4">
                 <Link
                   href="/pricing"
-                  className="text-sm font-semibold text-orange-700 underline underline-offset-2"
+                  className="text-sm font-semibold text-primary underline underline-offset-2"
                   aria-label="Compare exact Sunrise pricing plans and token rates"
                 >
                   Compare exact plans and token rates

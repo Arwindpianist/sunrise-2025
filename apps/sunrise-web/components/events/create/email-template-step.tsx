@@ -4,8 +4,8 @@ import { format } from "date-fns"
 import { useBrand } from "@repo/ui/brand-provider"
 import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
 import { SunsetProductHint } from "@/components/sunset-product-hint"
+import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -67,10 +67,10 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
           line before sending.
         </p>
       ) : null}
-      <div className="grid gap-2">
-        <Label>{isSunset ? "Memorial template preset" : "Email template preset"}</Label>
+      <Field id="event-template-preset" label={isSunset ? "Memorial template preset" : "Email template preset"}>
         <Select onValueChange={applyTemplate}>
           <SelectTrigger
+            id="event-template-preset"
             className={cn(
               "motion-safe:transition-all motion-safe:duration-200",
               !isSunset && "hover:border-orange-200 focus-visible:ring-orange-500/30",
@@ -86,59 +86,28 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
             ))}
           </SelectContent>
         </Select>
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="email-subject">
-          Email subject{" "}
-          <span className="text-destructive" aria-hidden>
-            *
-          </span>
-        </Label>
+      </Field>
+      <Field id="email-subject" label="Email subject" required error={errors.emailSubject}>
         <Input
-          id="email-subject"
           value={value.emailSubject}
           onChange={(event) => onChange("emailSubject", event.target.value)}
           placeholder={isSunset ? "Arrangements: Memorial service" : "You're invited to..."}
-          required
-          aria-invalid={Boolean(errors.emailSubject)}
-          aria-describedby={errors.emailSubject ? "email-subject-error" : undefined}
         />
-        {errors.emailSubject ? (
-          <p id="email-subject-error" className="text-sm text-destructive" role="alert">
-            {errors.emailSubject}
-          </p>
-        ) : null}
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="email-template">
-          Email HTML{" "}
-          <span className="text-destructive" aria-hidden>
-            *
-          </span>
-        </Label>
+      </Field>
+      <Field id="email-template" label="Email HTML" required error={errors.emailTemplate}>
         <Textarea
-          id="email-template"
           value={value.emailTemplate}
           onChange={(event) => onChange("emailTemplate", event.target.value)}
           className="min-h-[260px] font-mono text-xs"
-          required
-          aria-invalid={Boolean(errors.emailTemplate)}
-          aria-describedby={errors.emailTemplate ? "email-template-error" : undefined}
         />
-        {errors.emailTemplate ? (
-          <p id="email-template-error" className="text-sm text-destructive" role="alert">
-            {errors.emailTemplate}
-          </p>
-        ) : null}
-      </div>
+      </Field>
       <div className="grid items-start gap-4 md:grid-cols-2">
-        <div className="grid content-start gap-2">
-          <Label>Send mode</Label>
+        <Field id="event-send-mode" label="Send mode">
           <Select
             value={value.sendOption}
             onValueChange={(nextValue: "now" | "schedule") => onChange("sendOption", nextValue)}
           >
-            <SelectTrigger>
+            <SelectTrigger id="event-send-mode">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -146,17 +115,15 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
               <SelectItem value="schedule">Schedule send</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </Field>
         {value.sendOption === "schedule" && (
-          <div className="grid content-start gap-2">
-            <Label htmlFor="scheduled-send">Scheduled send time</Label>
+          <Field id="scheduled-send" label="Scheduled send time">
             <DateTimeLocalPicker
-              id="scheduled-send"
               value={value.scheduledSendTime}
               onChange={(next) => onChange("scheduledSendTime", next)}
               allowClear
             />
-          </div>
+          </Field>
         )}
       </div>
     </div>

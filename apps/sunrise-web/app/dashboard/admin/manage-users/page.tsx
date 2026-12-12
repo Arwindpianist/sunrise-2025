@@ -30,6 +30,12 @@ import {
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
 import { toast } from "@/components/ui/use-toast"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Field } from "@/components/ui/field"
 
 interface User {
   id: string
@@ -65,6 +71,7 @@ export default function ManageUsersPage() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [usersLoading, setUsersLoading] = useState(true)
+  const [usersError, setUsersError] = useState<string | null>(null)
   const [users, setUsers] = useState<User[]>([])
   const [selectedUserId, setSelectedUserId] = useState<string>("")
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -74,6 +81,7 @@ export default function ManageUsersPage() {
   const [bulkTokens, setBulkTokens] = useState("")
   const [bulkMessage, setBulkMessage] = useState("")
   const [isSendingBulk, setIsSendingBulk] = useState(false)
+  const [pendingBulk, setPendingBulk] = useState<"add" | "deduct" | "balance" | "subscription" | null>(null)
 
   // Form states for subscription update
   const [newTier, setNewTier] = useState("")
@@ -240,11 +248,13 @@ export default function ManageUsersPage() {
 
   const fetchUsers = async () => {
     setUsersLoading(true)
+    setUsersError(null)
     try {
       const res = await fetch("/api/admin/users", { credentials: "include" })
       if (!res.ok) {
         const payload = await res.json().catch(() => ({}))
         console.error("Error fetching users:", payload)
+        setUsersError(payload?.error || "Failed to fetch users")
         toast({
           title: "Error",
           description: payload?.error || "Failed to fetch users",
@@ -256,6 +266,7 @@ export default function ManageUsersPage() {
       setUsers(Array.isArray(usersData) ? usersData : [])
     } catch (error) {
       console.error('Error fetching users:', error)
+      setUsersError("Failed to fetch users")
     } finally {
       setUsersLoading(false)
     }
@@ -542,11 +553,7 @@ export default function ManageUsersPage() {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    )
+    return <TablePageSkeleton />
   }
 
   if (!isAdmin) {
@@ -564,10 +571,7 @@ export default function ManageUsersPage() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center space-x-2">
-        <Users className="h-8 w-8 text-primary" />
-        <h1 className="text-3xl font-bold">Manage Users</h1>
-      </div>
+      <PageHeader title="Manage Users" description="Search users, update plans, and review token balances." />
 
       <Tabs defaultValue="user-management" className="space-y-6">
         <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto p-1">
@@ -586,32 +590,47 @@ export default function ManageUsersPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="user-search">Search users</Label>
+                <Field id="user-search" label="Search users">
                   <Input
-                    id="user-search"
                     placeholder="Filter by email or name..."
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                   />
-                </div>
+                </Field>
                 <div className="space-y-3">
                   <Label id="user-list-label">Choose a user to manage</Label>
-                  {usersLoading ? (
+                  {usersError ? (
+                    <ErrorState title="Could not load users" description={usersError} onRetry={() => void fetchUsers()} />
+                  ) : usersLoading ? (
                     <div className="space-y-2" aria-busy="true" aria-labelledby="user-list-label">
                       {Array.from({ length: 6 }).map((_, index) => (
                         <Skeleton key={index} className="h-10 w-full rounded-md" />
                       ))}
                     </div>
                   ) : filteredUsers.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      {users.length === 0
-                        ? "No users found. Refresh the page or check admin API access."
-                        : "No users match your search."}
-                    </p>
+                    <EmptyState
+                      title={users.length === 0 ? "No users found" : "No users match your search"}
+                      description={
+                        users.length === 0
+                          ? "Refresh the page or check admin API access."
+                          : "Clear the search to see every account."
+                      }
+                      action={
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (users.length === 0) void fetchUsers()
+                            else setUserSearch("")
+                          }}
+                        >
+                          {users.length === 0 ? "Refresh users" : "Clear search"}
+                        </Button>
+                      }
+                    />
                   ) : (
                     <>
-                      <div className="rounded-lg border border-border overflow-hidden">
+                      <div className="rounded-lg border border-border">
                         <Table>
                           <TableHeader>
                             <TableRow>
@@ -748,10 +767,9 @@ export default function ManageUsersPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="tier">New Tier</Label>
+                  <Field id="tier" label="New tier">
                     <Select value={newTier} onValueChange={setNewTier}>
-                      <SelectTrigger>
+                      <SelectTrigger id="tier">
                         <SelectValue placeholder="Select tier..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -760,37 +778,29 @@ export default function ManageUsersPage() {
                         <SelectItem value="enterprise">Enterprise</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
+                  </Field>
 
-                  <div>
-                    <Label htmlFor="stripe-id">Stripe Subscription ID *</Label>
+                  <Field
+                    id="stripe-id"
+                    label="Stripe subscription ID"
+                    required
+                    helper="Required for subscription updates. Must be a valid Stripe subscription ID."
+                  >
                     <Input
-                      id="stripe-id"
                       placeholder="sub_..."
                       value={stripeSubscriptionId}
                       onChange={(e) => setStripeSubscriptionId(e.target.value)}
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Required for subscription updates. Must be a valid Stripe subscription ID.
-                    </p>
-                  </div>
+                  </Field>
 
                   <Button 
-                    onClick={updateSubscription} 
-                    disabled={isUpdating || !newTier || !stripeSubscriptionId}
+                    onClick={() => setPendingBulk("subscription")} 
+                    disabled={!newTier || !stripeSubscriptionId}
+                    loading={isUpdating}
                     className="w-full"
                   >
-                    {isUpdating ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Updating...
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="h-4 w-4 mr-2" />
-                        Update Subscription
-                      </>
-                    )}
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    Update Subscription
                   </Button>
                 </CardContent>
               </Card>
@@ -804,36 +814,27 @@ export default function ManageUsersPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="token-balance">New Token Balance</Label>
+                  <Field
+                    id="token-balance"
+                    label="New token balance"
+                    helper={`Current balance: ${userBalance?.balance || 0} tokens`}
+                  >
                     <Input
-                      id="token-balance"
                       type="number"
                       placeholder="1000"
                       value={newTokenBalance}
                       onChange={(e) => setNewTokenBalance(e.target.value)}
                     />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Current balance: {userBalance?.balance || 0} tokens
-                    </p>
-                  </div>
+                  </Field>
 
                   <Button 
-                    onClick={updateTokenBalance} 
+                    onClick={() => setPendingBulk("balance")} 
                     disabled={isUpdating || !newTokenBalance}
+                    loading={isUpdating}
                     className="w-full"
                   >
-                    {isUpdating ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Updating...
-                      </>
-                    ) : (
-                      <>
-                        <Coins className="h-4 w-4 mr-2" />
-                        Update Balance
-                      </>
-                    )}
+                    <Coins className="h-4 w-4 mr-2" />
+                    {isUpdating ? "Updating..." : "Update Balance"}
                   </Button>
                 </CardContent>
               </Card>
@@ -911,22 +912,14 @@ export default function ManageUsersPage() {
               </div>
        
               <Button 
-                onClick={sendBulkTokens} 
+                onClick={() => setPendingBulk("add")} 
                 disabled={isSendingBulk || !bulkTokens}
+                loading={isSendingBulk}
                 className="w-full"
                 variant="outline"
               >
-                {isSendingBulk ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Sending Tokens & Emails...
-                  </>
-                ) : (
-                  <>
-                    <Gift className="h-4 w-4 mr-2" />
-                    Send to All Users
-                  </>
-                )}
+                <Gift className="h-4 w-4 mr-2" />
+                {isSendingBulk ? "Sending Tokens & Emails..." : "Send to All Users"}
               </Button>
             </CardContent>
           </Card>
@@ -992,22 +985,14 @@ export default function ManageUsersPage() {
               </div>
        
               <Button 
-                onClick={deductBulkTokens} 
+                onClick={() => setPendingBulk("deduct")} 
                 disabled={isSendingBulk || !bulkTokens}
+                loading={isSendingBulk}
                 className="w-full"
                 variant="destructive"
               >
-                {isSendingBulk ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Deducting Tokens...
-                  </>
-                ) : (
-                  <>
-                    <Coins className="h-4 w-4 mr-2" />
-                    Deduct from All Users
-                  </>
-                )}
+                <Coins className="h-4 w-4 mr-2" />
+                {isSendingBulk ? "Deducting Tokens..." : "Deduct from All Users"}
               </Button>
             </CardContent>
           </Card>
@@ -1150,23 +1135,50 @@ export default function ManageUsersPage() {
                   !notifyMessage.trim()
                 }
                 className="w-full"
+                loading={isSendingNotify}
               >
-                {isSendingNotify ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Sending test notifications...
-                  </>
-                ) : (
-                  <>
-                    <BellRing className="h-4 w-4 mr-2" />
-                    Send test to selected users
-                  </>
-                )}
+                <BellRing className="h-4 w-4 mr-2" />
+                {isSendingNotify ? "Sending test notifications..." : "Send test to selected users"}
               </Button>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+      <ConfirmDialog
+        open={pendingBulk !== null}
+        onOpenChange={(open) => {
+          if (!open && !isSendingBulk && !isUpdating) setPendingBulk(null)
+        }}
+        title={
+          pendingBulk === "deduct"
+            ? "Deduct tokens from all users?"
+            : pendingBulk === "add"
+              ? "Send tokens to all users?"
+              : pendingBulk === "subscription"
+                ? "Update this user's subscription?"
+                : "Update this user's token balance?"
+        }
+        description={
+          pendingBulk === "deduct"
+            ? `This will deduct ${bulkTokens || "0"} tokens from every user.`
+            : pendingBulk === "add"
+              ? `This will add ${bulkTokens || "0"} tokens to every user.`
+              : pendingBulk === "subscription"
+                ? `This will set the selected user's tier to ${newTier || "the chosen plan"}.`
+                : `This will set the selected user's balance to ${newTokenBalance || "0"} tokens.`
+        }
+        confirmLabel={pendingBulk === "deduct" ? "Deduct tokens" : "Confirm"}
+        destructive={pendingBulk === "deduct"}
+        costly={pendingBulk === "add" || pendingBulk === "balance" || pendingBulk === "subscription"}
+        loading={isSendingBulk || isUpdating}
+        onConfirm={async () => {
+          if (pendingBulk === "add") await sendBulkTokens()
+          if (pendingBulk === "deduct") await deductBulkTokens()
+          if (pendingBulk === "balance") await updateTokenBalance()
+          if (pendingBulk === "subscription") await updateSubscription()
+          setPendingBulk(null)
+        }}
+      />
     </div>
   )
 } 

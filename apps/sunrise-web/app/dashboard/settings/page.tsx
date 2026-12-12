@@ -1,10 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
+import { ErrorState } from "@/components/ui/error-state"
 import { toast } from "@/components/ui/use-toast"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useUserProfile } from "@/components/providers/user-profile-provider"
@@ -12,6 +14,8 @@ import { Settings, User, Bell, Shield, Palette } from "lucide-react"
 import NotificationPermission from "@/components/notification-permission"
 import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
 import { useBrand } from "@repo/ui/brand-provider"
+import { PageHeader } from "@/components/ui/page-header"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
 
 export default function SettingsPage() {
   const isSunset = useBrand() === "sunset"
@@ -21,6 +25,8 @@ export default function SettingsPage() {
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState("")
 
   useEffect(() => {
     if (!user) return
@@ -33,13 +39,16 @@ export default function SettingsPage() {
     let cancelled = false
     ;(async () => {
       try {
+        setLoadError(null)
         const res = await fetch("/api/user/profile", { credentials: "include" })
-        if (res.ok) {
-          const data = (await res.json()) as { full_name: string | null }
-          if (!cancelled) setFullName(data.full_name || "")
+        if (!res.ok) {
+          throw new Error("Could not load your profile")
         }
+        const data = (await res.json()) as { full_name: string | null }
+        if (!cancelled) setFullName(data.full_name || "")
       } catch (error) {
         console.error("Error loading user profile:", error)
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : "Could not load your profile")
       } finally {
         if (!cancelled) setIsLoading(false)
       }
@@ -50,6 +59,12 @@ export default function SettingsPage() {
   }, [user, profile?.full_name])
 
   const handleSaveProfile = async () => {
+    if (!fullName.trim()) {
+      setNameError("Enter the name you want shown in the workspace.")
+      document.getElementById("fullName")?.focus()
+      return
+    }
+    setNameError("")
     try {
       setIsSaving(true)
       const res = await fetch("/api/user/profile", {
@@ -81,21 +96,40 @@ export default function SettingsPage() {
   }
 
   if (isLoading) {
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
-        </div>
+        <ErrorState
+          title="Could not load settings"
+          description={loadError}
+          onRetry={() => {
+            setIsLoading(true)
+            setLoadError(null)
+            void fetch("/api/user/profile", { credentials: "include" })
+              .then(async (res) => {
+                if (!res.ok) throw new Error("Could not load your profile")
+                const data = (await res.json()) as { full_name: string | null }
+                setFullName(data.full_name || "")
+              })
+              .catch((error: unknown) => {
+                setLoadError(error instanceof Error ? error.message : "Could not load your profile")
+              })
+              .finally(() => setIsLoading(false))
+          }}
+        />
       </div>
     )
   }
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Settings className="h-6 w-6" />
-        <h1 className="text-2xl font-bold">Settings</h1>
-      </div>
+      <PageHeader
+        title="Settings"
+        description={isSunset ? "Update your profile and notification preferences." : "Manage your profile, notifications, and account preferences."}
+      />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Profile Settings */}
@@ -107,33 +141,31 @@ export default function SettingsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="fullName">Full Name</Label>
+            <Field id="fullName" label="Full name" required error={nameError}>
               <Input
-                id="fullName"
+                type="text"
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
               />
-            </div>
-            <div>
-              <Label htmlFor="email">Email</Label>
+            </Field>
+            <Field id="email" label="Email" helper="Email cannot be changed. Contact support if needed.">
               <Input
-                id="email"
+                type="email"
+                autoComplete="email"
                 value={email}
                 disabled
                 className="bg-muted"
               />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Email cannot be changed. Contact support if needed.
-              </p>
-            </div>
-            <Button 
-              onClick={handleSaveProfile} 
+            </Field>
+            <Button
+              onClick={handleSaveProfile}
               disabled={isSaving}
+              loading={isSaving}
               className="w-full"
             >
-              {isSaving ? "Saving..." : "Save Profile"}
+              Save Profile
             </Button>
           </CardContent>
         </Card>
@@ -168,11 +200,11 @@ export default function SettingsPage() {
               <p>• We never share your personal information</p>
               <p>• You can delete your account at any time</p>
             </div>
-            <Button variant="outline" className="w-full">
-              Download My Data
+            <Button variant="outline" className="w-full" asChild>
+              <Link href="/dashboard/data-management">Download My Data</Link>
             </Button>
-            <Button variant="destructive" className="w-full">
-              Delete Account
+            <Button variant="destructive" className="w-full" asChild>
+              <Link href="/dashboard/data-management">Delete Account</Link>
             </Button>
           </CardContent>
         </Card>

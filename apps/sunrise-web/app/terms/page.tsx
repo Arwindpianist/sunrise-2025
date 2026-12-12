@@ -31,7 +31,7 @@ export default async function TermsPage() {
   const h2 = "mb-3 text-xl font-semibold text-foreground"
   const body = "text-muted-foreground"
   const meta = "mb-6 text-sm text-muted-foreground"
-  const link = isSunset ? "text-primary hover:text-primary/90 underline-offset-2" : "text-orange-500 hover:text-orange-600"
+  const link = isSunset ? "text-primary hover:text-primary/90 underline-offset-2" : "text-primary hover:text-primary"
   const h3 = "mb-3 text-lg font-semibold text-foreground"
   const borderFoot = "mt-6 border-t border-border pt-6"
 

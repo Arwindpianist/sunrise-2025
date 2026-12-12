@@ -26,7 +26,7 @@ export function MemorialContactBoardDemo({ className, compact }: Props) {
     <div className={cn("rounded-3xl border border-border bg-card/90 p-6 shadow-sm", className)}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-xl font-semibold text-foreground">Audience lists, gently organised</h3>
+          <h2 className="text-xl font-semibold text-foreground">Audience lists, gently organised</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Separate immediate family, wider circles, and logistics contacts so each message reaches the right people with an
             appropriate tone.

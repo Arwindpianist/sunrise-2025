@@ -4,51 +4,50 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field } from "@/components/ui/field"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { toast } from "@/components/ui/use-toast"
-import { Trash2, AlertTriangle, CheckCircle, Mail, Database } from "lucide-react"
+import { Trash2, AlertTriangle } from "lucide-react"
 
 export default function ForceDeleteUserPage() {
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [error, setError] = useState("")
+
+  const validate = () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Enter the email address to clean up.")
+      document.getElementById("email")?.focus()
+      return false
+    }
+    setError("")
+    return true
+  }
 
   const handleForceDelete = async () => {
-    if (!email) {
-      toast({
-        title: "Error",
-        description: "Please enter an email address",
-        variant: "destructive",
-      })
-      return
-    }
-
     setIsLoading(true)
-
     try {
-      const response = await fetch('/api/admin/force-delete-user', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("/api/admin/force-delete-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       })
-
       const result = await response.json()
-
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to clean up user data')
+        throw new Error(result.error || "Failed to clean up user data")
       }
-
       toast({
-        title: "Success",
-        description: result.message || "User data completely cleaned up and email address freed. You can now create a new account with this email.",
+        title: "User data removed",
+        description: result.message || "User data was cleaned up and the email address is free.",
       })
-
       setEmail("")
-    } catch (error: any) {
-      console.error('Error cleaning up user data:', error)
+      setConfirmOpen(false)
+    } catch (err: unknown) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to clean up user data",
+        title: "Could not clean up user data",
+        description: err instanceof Error ? err.message : "Failed to clean up user data",
         variant: "destructive",
       })
     } finally {
@@ -57,89 +56,59 @@ export default function ForceDeleteUserPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-rose-50 to-amber-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="container mx-auto flex min-h-[70vh] max-w-lg items-center px-4 py-10">
+      <Card className="w-full">
         <CardHeader>
-          <CardTitle className="flex items-center text-red-600">
-            <Database className="h-5 w-5 mr-2" />
-            Complete User Data Cleanup
-          </CardTitle>
+          <PageHeader
+            className="mb-0"
+            title="Force delete user"
+            description="Remove an account and free its email address. This cannot be undone."
+          />
+          <CardTitle className="sr-only">Force delete user</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="flex items-center text-yellow-800">
-              <AlertTriangle className="h-4 w-4 mr-2" />
-              <span className="text-sm font-medium">Complete Data Removal</span>
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-foreground">
+            <div className="mb-1 flex items-center gap-2 font-medium">
+              <AlertTriangle className="h-4 w-4" />
+              Complete data removal
             </div>
-            <p className="text-sm text-yellow-700 mt-1">
-              This will completely remove all user data from the database and free up the email address for new account creation.
-            </p>
+            This removes the user's contacts, events, logs, balances, subscriptions, and account record.
           </div>
-
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
-              Email Address to Clean Up
-            </label>
+          <Field id="email" label="Email address to clean up" required error={error}>
             <Input
-              id="email"
               type="email"
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="user@example.com"
-              className="w-full"
             />
-          </div>
-
+          </Field>
           <Button
-            onClick={handleForceDelete}
-            disabled={isLoading || !email}
+            onClick={() => {
+              if (validate()) setConfirmOpen(true)
+            }}
+            disabled={isLoading}
+            loading={isLoading}
             variant="destructive"
             className="w-full"
           >
-            {isLoading ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Cleaning Up Data...
-              </>
-            ) : (
-              <>
-                <Trash2 className="h-4 w-4 mr-2" />
-                Clean Up All User Data
-              </>
-            )}
+            <Trash2 className="mr-2 h-4 w-4" />
+            Clean up all user data
           </Button>
-
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <div className="flex items-center text-blue-800">
-              <CheckCircle className="h-4 w-4 mr-2" />
-              <span className="text-sm font-medium">After Cleanup</span>
-            </div>
-            <p className="text-sm text-blue-700 mt-1">
-              All user data will be completely removed from the database and the email address will be freed for new account creation.
-            </p>
-          </div>
-
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <div className="text-sm text-gray-700">
-              <strong>Data Cleanup Process:</strong>
-              <ul className="mt-1 space-y-1">
-                <li>• Removes all user data from all database tables</li>
-                <li>• Cleans up contacts, events, logs, transactions</li>
-                <li>• Removes user balances and subscriptions</li>
-                <li>• Deletes contact categories and user records</li>
-                <li>• Changes email to free up original address</li>
-                <li>• Maintains audit trail for compliance</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <div className="text-sm text-red-700">
-              <strong>⚠️ Warning:</strong> This action is irreversible. All user data will be permanently deleted from the database.
-            </div>
-          </div>
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          if (!open && !isLoading) setConfirmOpen(false)
+        }}
+        title="Permanently delete this user?"
+        description={`${email} and all related data will be removed. This cannot be undone.`}
+        confirmLabel="Delete user"
+        destructive
+        loading={isLoading}
+        onConfirm={() => void handleForceDelete()}
+      />
     </div>
   )
-} 
+}

@@ -3,8 +3,13 @@
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Badge } from "@/components/ui/badge"
 import {
   Select,
@@ -21,17 +26,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 import { toast } from "@/components/ui/use-toast"
 import { useSession } from "next-auth/react"
 import { useSupabase } from "@/components/providers/supabase-provider"
@@ -111,8 +105,10 @@ export default function SosPage() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null)
   const [selectedContactId, setSelectedContactId] = useState("")
   const [priority, setPriority] = useState("1")
   const [showOnboarding, setShowOnboarding] = useState(false)
@@ -1047,6 +1043,7 @@ export default function SosPage() {
 
   const fetchEmergencyContacts = async () => {
     try {
+      setLoadError(null)
       const res = await fetch("/api/sos/emergency-contacts", { credentials: "include" })
       if (!res.ok) throw new Error("Failed to load emergency contacts")
       const raw = await res.json()
@@ -1114,6 +1111,7 @@ export default function SosPage() {
       setEmergencyContacts(contactsWithUserStatus)
     } catch (error) {
       console.error('Error fetching emergency contacts:', error)
+      setLoadError("Failed to load emergency contacts")
       toast({
         title: "Error",
         description: "Failed to load emergency contacts",
@@ -1521,22 +1519,30 @@ export default function SosPage() {
 
 
   if (isLoading) {
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-        </div>
+        <ErrorState
+          title="Could not load emergency SOS"
+          description={loadError}
+          onRetry={() => {
+            setIsLoading(true)
+            setLoadError(null)
+            void fetchEmergencyContacts()
+          }}
+        />
       </div>
     )
   }
 
   return (
     <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
-      {/* Mobile-friendly header */}
+      <PageHeader title="Emergency SOS" description="Press and hold the SOS button to alert your emergency contacts" />
       <div className="mb-6 sm:mb-8">
         <div className="text-center mb-4">
-          <h1 className="mb-2 text-2xl font-bold text-foreground sm:text-3xl">Emergency SOS</h1>
-          <p className="px-2 text-sm text-muted-foreground sm:text-base">Press and hold the SOS button to alert your emergency contacts</p>
           
           {/* PWA Status Indicators */}
           <div className="flex justify-center gap-2 mt-3 mb-2">
@@ -1738,6 +1744,8 @@ export default function SosPage() {
         <div className="text-center">
           <div className="relative inline-block mb-4">
             <button
+              type="button"
+              aria-label={cooldownTime > 0 ? "SOS cooling down" : "Hold to send emergency SOS"}
               className={cn(
                 "relative w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 transition-all duration-200 ease-out",
                 "focus:outline-none focus:ring-4 focus:ring-red-300",
@@ -1844,7 +1852,7 @@ export default function SosPage() {
                 <div>
                   <Label htmlFor="contact">Contact</Label>
                   <Select value={selectedContactId} onValueChange={setSelectedContactId}>
-                    <SelectTrigger>
+                    <SelectTrigger id="contact">
                       <SelectValue placeholder="Select a contact" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1861,7 +1869,7 @@ export default function SosPage() {
                 <div>
                   <Label htmlFor="priority">Priority</Label>
                   <Select value={priority} onValueChange={setPriority}>
-                    <SelectTrigger>
+                    <SelectTrigger id="priority">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1875,8 +1883,8 @@ export default function SosPage() {
                   <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button onClick={handleAddEmergencyContact} disabled={isSubmitting}>
-                    {isSubmitting ? "Adding..." : "Add Contact"}
+                  <Button onClick={handleAddEmergencyContact} loading={isSubmitting}>
+                    Add Contact
                   </Button>
                 </div>
               </div>
@@ -1885,20 +1893,16 @@ export default function SosPage() {
         </CardHeader>
         <CardContent>
           {emergencyContacts.length === 0 ? (
-            <div className="py-8 text-center text-muted-foreground">
-              <Shield className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
-              <p>No emergency contacts added yet</p>
-              <p className="text-sm mb-4">Add contacts to receive SOS notifications</p>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setShowOnboarding(true)}
-                className="text-xs"
-              >
-                <AlertTriangle className="h-3 w-3 mr-1" />
-                Start Setup Tutorial
-              </Button>
-            </div>
+            <EmptyState
+              icon={<Shield />}
+              title="No emergency contacts yet"
+              description="Add contacts to receive SOS notifications."
+              action={
+                <Button variant="outline" size="sm" onClick={() => setShowOnboarding(true)}>
+                  Start Setup Tutorial
+                </Button>
+              }
+            />
           ) : (
             <div className="space-y-3">
               {emergencyContacts.map((emergencyContact) => (
@@ -1960,30 +1964,15 @@ export default function SosPage() {
                         <SelectItem value="3">3</SelectItem>
                       </SelectContent>
                     </Select>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="sm" className="p-2">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Remove Emergency Contact</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Are you sure you want to remove {emergencyContact.contact.first_name} from your emergency contacts?
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleRemoveEmergencyContact(emergencyContact.id)}
-                            className={buttonVariants({ variant: "destructive" })}
-                          >
-                            Remove
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="p-2"
+                      aria-label={`Remove ${emergencyContact.contact.first_name} from emergency contacts`}
+                      onClick={() => setPendingRemoveId(emergencyContact.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -2043,6 +2032,21 @@ export default function SosPage() {
         onClose={() => setShowPWAInstallGuide(false)}
         isPWAInstalled={isPWAInstalled}
         notificationPermission={notificationPermission}
+      />
+      <ConfirmDialog
+        open={pendingRemoveId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingRemoveId(null)
+        }}
+        title="Remove emergency contact?"
+        description="This contact will no longer receive SOS alerts."
+        confirmLabel="Remove"
+        destructive
+        onConfirm={() => {
+          if (!pendingRemoveId) return
+          void handleRemoveEmergencyContact(pendingRemoveId)
+          setPendingRemoveId(null)
+        }}
       />
     </div>
   )

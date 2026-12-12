@@ -19,6 +19,9 @@ export default function ResetPasswordPage() {
   const searchParams = useSearchParams()
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
+  const [passwordError, setPasswordError] = useState("")
+  const [confirmError, setConfirmError] = useState("")
+  const [formError, setFormError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [passwordReset, setPasswordReset] = useState(false)
   const token = searchParams.get("token")
@@ -46,22 +49,17 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (password !== confirmPassword) {
-      toast({
-        title: "Error",
-        description: "Passwords do not match",
-        variant: "destructive",
-      })
+    setFormError("")
+    setPasswordError("")
+    setConfirmError("")
+
+    if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters long.")
       return
     }
 
-    if (password.length < 6) {
-      toast({
-        title: "Error",
-        description: "Password must be at least 6 characters long",
-        variant: "destructive",
-      })
+    if (password !== confirmPassword) {
+      setConfirmError("Passwords do not match.")
       return
     }
 
@@ -76,9 +74,11 @@ export default function ResetPasswordPage() {
       const payload = await response.json()
 
       if (!response.ok) {
+        const message = payload?.error || "Failed to update password"
+        setFormError(message)
         toast({
           title: "Error",
-          description: payload?.error || "Failed to update password",
+          description: message,
           variant: "destructive",
         })
         return
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
               Redirecting you to the dashboard...
             </p>
             <Link href="/dashboard">
-              <Button className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"}>
+              <Button className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"}>
                 Go to Dashboard
               </Button>
             </Link>
@@ -143,9 +143,9 @@ export default function ResetPasswordPage() {
               {isSunset ? (
                 <Sunset className="h-10 w-10 text-primary" />
               ) : (
-                <Sunrise className="h-10 w-10 text-orange-500" />
+                <Sunrise className="h-10 w-10 text-primary" />
               )}
-              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent"}>
+              <span className={isSunset ? "sunset-wordmark text-3xl font-bold bg-clip-text text-transparent" : "text-3xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"}>
                 {isSunset ? "Sunset-2025" : "Sunrise-2025"}
               </span>
             </div>
@@ -156,7 +156,7 @@ export default function ResetPasswordPage() {
           <div className="space-y-6">
             <div className="flex items-start space-x-4">
               <div className={isSunset ? "bg-primary/15 rounded-full p-2" : "bg-orange-100 rounded-full p-2"}>
-                <Lock className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+                <Lock className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
               </div>
               <div>
                 <h3 className={isSunset ? "font-semibold text-foreground" : "font-semibold text-gray-800"}>Secure Password</h3>
@@ -183,15 +183,26 @@ export default function ResetPasswordPage() {
             <p className={isSunset ? "text-muted-foreground" : "text-gray-600"}>Enter your new password below</p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {formError ? (
+                <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+                  {formError}
+                </p>
+              ) : null}
               <PasswordInput
                 id="password"
                 label="New Password"
                 placeholder="Enter your new password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  if (passwordError) setPasswordError("")
+                }}
                 required
                 minLength={6}
+                autoComplete="new-password"
+                aria-invalid={Boolean(passwordError)}
+                error={passwordError}
               />
 
               <PasswordInput
@@ -199,21 +210,29 @@ export default function ResetPasswordPage() {
                 label="Confirm Password"
                 placeholder="Confirm your new password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value)
+                  if (confirmError) setConfirmError("")
+                }}
                 required
+                autoComplete="new-password"
+                aria-invalid={Boolean(confirmError)}
+                error={confirmError}
               />
 
               <Button
                 type="submit"
-                className={isSunset ? "w-full bg-primary text-primary-foreground hover:bg-primary/90" : "w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"}
+                variant="brand"
+                className="w-full"
                 disabled={isLoading}
+                loading={isLoading}
               >
-                {isLoading ? "Updating..." : "Update Password"}
+                Update Password
               </Button>
             </form>
 
             <div className="mt-6 text-center">
-              <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-orange-500 hover:underline font-semibold"}>
+              <Link href="/login" className={isSunset ? "text-primary hover:underline font-semibold" : "text-primary hover:underline font-semibold"}>
                 ← Back to Login
               </Link>
             </div>

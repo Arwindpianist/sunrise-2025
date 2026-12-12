@@ -105,7 +105,7 @@ export default function PlaygroundClient() {
             <PlaygroundSosPwaSection />
           </section>
 
-          <div className={isSunset ? "sunset-panel flex flex-col items-center justify-center gap-4 rounded-2xl border border-primary/35 bg-primary/12 p-8 text-center text-foreground" : "flex flex-col items-center justify-center gap-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-500 to-rose-500 p-8 text-center text-white"}>
+          <div className={isSunset ? "sunset-panel flex flex-col items-center justify-center gap-4 rounded-2xl border border-primary/35 bg-primary/12 p-8 text-center text-foreground" : "flex flex-col items-center justify-center gap-4 rounded-2xl border border-orange-200 bg-primary text-primary-foreground p-8 text-center text-white"}>
             <p className="text-lg font-semibold">{isSunset ? "Ready to use Sunset for real memorial communication?" : "Ready to use Sunrise for real events?"}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Button asChild variant={isSunset ? "default" : "secondary"} className={isSunset ? "bg-primary text-primary-foreground hover:bg-primary/90" : undefined}>

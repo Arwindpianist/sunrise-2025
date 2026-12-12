@@ -25,6 +25,21 @@ import {
   Coins
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { PageHeader } from '@/components/ui/page-header'
+import { ErrorState } from '@/components/ui/error-state'
+import { EmptyState } from '@/components/ui/empty-state'
+import { toast } from '@/components/ui/use-toast'
+import { Field } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 const AdminAnalyticsCharts = dynamic(
   () =>
@@ -93,12 +108,14 @@ export default function AdminDashboard() {
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])
   const [subscriptionAnalytics, setSubscriptionAnalytics] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [selectedEnquiry, setSelectedEnquiry] = useState<UserEnquiry | null>(null)
   const [showEmailModal, setShowEmailModal] = useState(false)
   const [emailSubject, setEmailSubject] = useState('')
   const [emailMessage, setEmailMessage] = useState('')
   const [sendingEmail, setSendingEmail] = useState(false)
+  const [confirmEmailSend, setConfirmEmailSend] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState({
     search: '',
@@ -151,6 +168,7 @@ export default function AdminDashboard() {
   const fetchAdminData = async () => {
     try {
       setLoading(true)
+      setLoadError(null)
       await Promise.all([
         fetchStats(),
         fetchEnquiries(),
@@ -159,6 +177,7 @@ export default function AdminDashboard() {
       ])
     } catch (error) {
       console.error('Error fetching admin data:', error)
+      setLoadError('Could not load the admin dashboard.')
     } finally {
       setLoading(false)
     }
@@ -167,10 +186,9 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     try {
       const response = await fetch('/api/admin/stats')
-      if (response.ok) {
-        const data = await response.json()
-        setStats(data)
-      }
+      if (!response.ok) throw new Error('Could not load stats')
+      const data = await response.json()
+      setStats(data)
     } catch (error) {
       console.error('Error fetching stats:', error)
     }
@@ -179,10 +197,9 @@ export default function AdminDashboard() {
   const fetchEnquiries = async () => {
     try {
       const response = await fetch('/api/admin/enquiries')
-      if (response.ok) {
-        const data = await response.json()
-        setEnquiries(data)
-      }
+      if (!response.ok) throw new Error('Could not load enquiries')
+      const data = await response.json()
+      setEnquiries(data)
     } catch (error) {
       console.error('Error fetching enquiries:', error)
     }
@@ -191,10 +208,9 @@ export default function AdminDashboard() {
   const fetchRecentActivity = async () => {
     try {
       const response = await fetch('/api/admin/activity')
-      if (response.ok) {
-        const data = await response.json()
-        setRecentActivity(data)
-      }
+      if (!response.ok) throw new Error('Could not load activity')
+      const data = await response.json()
+      setRecentActivity(data)
     } catch (error) {
       console.error('Error fetching activity:', error)
     }
@@ -203,10 +219,9 @@ export default function AdminDashboard() {
   const fetchSubscriptionAnalytics = async () => {
     try {
       const response = await fetch('/api/admin/subscription-analytics')
-      if (response.ok) {
-        const data = await response.json()
-        setSubscriptionAnalytics(data)
-      }
+      if (!response.ok) throw new Error('Could not load subscription analytics')
+      const data = await response.json()
+      setSubscriptionAnalytics(data)
     } catch (error) {
       console.error('Error fetching subscription analytics:', error)
     }
@@ -260,14 +275,22 @@ export default function AdminDashboard() {
         setSelectedEnquiry(null)
         // Refresh enquiries to show updated status
         fetchEnquiries()
-        alert('Email sent successfully!')
+        toast({ title: 'Email sent', description: 'The reply was sent successfully.' })
       } else {
         const error = await response.json()
-        alert(`Failed to send email: ${error.error}`)
+        toast({
+          title: 'Could not send email',
+          description: error.error || 'The reply could not be sent.',
+          variant: 'destructive',
+        })
       }
     } catch (error) {
       console.error('Error sending email:', error)
-      alert('Failed to send email')
+      toast({
+        title: 'Could not send email',
+        description: 'The reply could not be sent.',
+        variant: 'destructive',
+      })
     } finally {
       setSendingEmail(false)
     }
@@ -332,6 +355,14 @@ export default function AdminDashboard() {
     })
   }
 
+  if (!loading && loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState title="Could not load admin dashboard" description={loadError} onRetry={() => void fetchAdminData()} />
+      </div>
+    )
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
@@ -356,22 +387,12 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold text-primary">
-              Admin Dashboard
-            </h1>
-            <p className="text-muted-foreground mt-2">Site analytics and user management</p>
-          </div>
-          <Button 
-            onClick={refreshData} 
-            disabled={refreshing}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+        <PageHeader title="Admin Dashboard" description="Site analytics and user management">
+          <Button onClick={refreshData} disabled={refreshing} loading={refreshing}>
+            <RefreshCw className="h-4 w-4 mr-2" />
             Refresh
           </Button>
-      </div>
+        </PageHeader>
 
         {/* Stats Cards */}
         {stats && (
@@ -588,47 +609,39 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       {/* Search */}
                       <div>
-                        <label className="block text-sm font-medium text-foreground mb-1">
-                          Search
-                        </label>
-                        <div className="relative">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <input
-                            type="text"
+                        <Field id="admin-enquiry-search" label="Search">
+                          <Input
+                            type="search"
                             value={filters.search}
                             onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                             placeholder="Search names, emails, subjects..."
-                            className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                           />
-                        </div>
+                        </Field>
                       </div>
 
                       {/* Status Filter */}
                       <div>
-                        <label className="block text-sm font-medium text-foreground mb-1">
-                          Status
-                        </label>
+                        <Field id="admin-enquiry-status" label="Status">
                         <select
+                          id="admin-enquiry-status"
                           value={filters.status}
                           onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-md border border-input bg-background px-3 py-2"
                         >
                           <option value="all">All Statuses</option>
                           <option value="open">Open</option>
                           <option value="in_progress">In Progress</option>
                           <option value="resolved">Resolved</option>
                         </select>
+                        </Field>
                       </div>
 
                       {/* Priority Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-1">
-                          Priority
-                        </label>
+                      <Field id="enquiry-priority" label="Priority">
                         <select
                           value={filters.priority}
                           onChange={(e) => setFilters(prev => ({ ...prev, priority: e.target.value }))}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-md border border-input bg-background px-3 py-2"
                         >
                           <option value="all">All Priorities</option>
                           <option value="low">Low</option>
@@ -636,17 +649,14 @@ export default function AdminDashboard() {
                           <option value="high">High</option>
                           <option value="urgent">Urgent</option>
                         </select>
-                      </div>
+                      </Field>
 
                       {/* Category Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-1">
-                          Category
-                        </label>
+                      <Field id="enquiry-category" label="Category">
                         <select
                           value={filters.category}
                           onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full rounded-md border border-input bg-background px-3 py-2"
                         >
                           <option value="all">All Categories</option>
                           <option value="general">General</option>
@@ -655,7 +665,7 @@ export default function AdminDashboard() {
                           <option value="feature_request">Feature Request</option>
                           <option value="bug_report">Bug Report</option>
                         </select>
-                      </div>
+                      </Field>
                     </div>
                   </div>
                 )}
@@ -673,22 +683,26 @@ export default function AdminDashboard() {
                 </div>
 
                 {filteredEnquiries.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <AlertCircle className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                    <p>
-                      {enquiries.length === 0 ? 'No enquiries at the moment' : 'No enquiries match your filters'}
-                    </p>
-                    {enquiries.length > 0 && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={clearFilters}
-                        className="mt-2"
-                      >
-                        Clear Filters
-                      </Button>
-                    )}
-                  </div>
+                  <EmptyState
+                    icon={<AlertCircle />}
+                    title={enquiries.length === 0 ? "No enquiries yet" : "No enquiries match your filters"}
+                    description={
+                      enquiries.length === 0
+                        ? "New contact-form messages will appear here."
+                        : "Clear the filters to see every enquiry."
+                    }
+                    action={
+                      enquiries.length > 0 ? (
+                        <Button variant="outline" size="sm" onClick={clearFilters}>
+                          Clear filters
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" onClick={() => void refreshData()}>
+                          Refresh
+                        </Button>
+                      )
+                    }
+                  />
                 ) : (
                                     <Table>
                     <TableHeader>
@@ -733,6 +747,7 @@ export default function AdminDashboard() {
                           <TableCell>
                             <select
                               value={enquiry.status}
+                              aria-label={`Status for ${enquiry.subject}`}
                               onChange={(e) => updateEnquiryStatus(enquiry.id, e.target.value)}
                               className="rounded border border-border bg-card px-2 py-1 text-sm"
                             >
@@ -750,15 +765,20 @@ export default function AdminDashboard() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => {
-                                  alert(`Subject: ${enquiry.subject}\n\nMessage: ${enquiry.message}`)
+                                  toast({
+                                    title: enquiry.subject,
+                                    description: enquiry.message,
+                                  })
                                 }}
                               >
                                 <Eye className="h-4 w-4" />
+                                <span className="sr-only">View enquiry</span>
                               </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={() => openEmailModal(enquiry)}
+                                aria-label={`Email ${enquiry.user_name}`}
                               >
                                 <Mail className="h-4 w-4" />
                               </Button>
@@ -963,62 +983,74 @@ export default function AdminDashboard() {
         </Tabs>
 
         {/* Email Modal */}
-        {showEmailModal && selectedEnquiry && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="mx-4 w-full max-w-2xl rounded-lg border border-border bg-card p-6">
-              <h3 className="text-lg font-semibold mb-4">Send Email to {selectedEnquiry.user_name}</h3>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    value={emailSubject}
-                    onChange={(e) => setEmailSubject(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Email subject"
-                  />
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Message
-                  </label>
-                  <textarea
-                    value={emailMessage}
-                    onChange={(e) => setEmailMessage(e.target.value)}
-                    rows={8}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Type your response here..."
-                  />
-                </div>
-              </div>
-              
-              <div className="flex justify-end gap-3 mt-6">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowEmailModal(false)
-                    setSelectedEnquiry(null)
-                    setEmailSubject('')
-                    setEmailMessage('')
-                  }}
-                  disabled={sendingEmail}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={sendEmailToUser}
-                  disabled={sendingEmail || !emailMessage.trim()}
-                >
-                  {sendingEmail ? 'Sending...' : 'Send Email'}
-                </Button>
-              </div>
+        <Dialog open={showEmailModal && Boolean(selectedEnquiry)} onOpenChange={(open) => {
+          if (!open && !sendingEmail) {
+            setShowEmailModal(false)
+            setSelectedEnquiry(null)
+            setEmailSubject('')
+            setEmailMessage('')
+          }
+        }}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Send Email to {selectedEnquiry?.user_name}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <Field id="admin-email-subject" label="Subject">
+                <Input
+                  type="text"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Email subject"
+                />
+              </Field>
+              <Field id="admin-email-message" label="Message" required>
+                <Textarea
+                  value={emailMessage}
+                  onChange={(e) => setEmailMessage(e.target.value)}
+                  rows={8}
+                  placeholder="Type your response here..."
+                />
+              </Field>
             </div>
-          </div>
-      )}
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowEmailModal(false)
+                  setSelectedEnquiry(null)
+                  setEmailSubject('')
+                  setEmailMessage('')
+                }}
+                disabled={sendingEmail}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => setConfirmEmailSend(true)}
+                loading={sendingEmail}
+                disabled={!emailMessage.trim()}
+              >
+                Send Email
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        <ConfirmDialog
+          open={confirmEmailSend}
+          onOpenChange={(open) => {
+            if (!open && !sendingEmail) setConfirmEmailSend(false)
+          }}
+          title="Send this email?"
+          description="This will send the reply to the enquiry contact."
+          confirmLabel="Send email"
+          costly
+          loading={sendingEmail}
+          onConfirm={async () => {
+            await sendEmailToUser()
+            setConfirmEmailSend(false)
+          }}
+        />
       </div>
     </div>
   )

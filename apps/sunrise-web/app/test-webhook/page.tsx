@@ -5,11 +5,13 @@ import { useSupabase } from "@/components/providers/supabase-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { toast } from "@/components/ui/use-toast"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 export default function TestWebhookPage() {
   const { user } = useSupabase()
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState<any>(null)
+  const [pendingTest, setPendingTest] = useState<string | null>(null)
 
   const runTest = async (testType: string) => {
     if (!user) {
@@ -19,19 +21,6 @@ export default function TestWebhookPage() {
         variant: "destructive",
       })
       return
-    }
-
-    // Add confirmation for subscription creation tests
-    if (testType === 'create_subscription' || testType === 'full_test') {
-      const confirmed = window.confirm(
-        '⚠️ WARNING: This will create a subscription WITHOUT payment!\n\n' +
-        'This is for testing purposes only. The subscription will be created directly in the database without going through Stripe.\n\n' +
-        'Are you sure you want to proceed?'
-      )
-      
-      if (!confirmed) {
-        return
-      }
     }
 
     setLoading(true)
@@ -239,7 +228,7 @@ export default function TestWebhookPage() {
             </Button>
             
             <Button 
-              onClick={() => runTest('create_subscription')} 
+              onClick={() => setPendingTest('create_subscription')} 
               disabled={loading}
               variant="outline"
             >
@@ -247,7 +236,7 @@ export default function TestWebhookPage() {
             </Button>
             
             <Button 
-              onClick={() => runTest('full_test')} 
+              onClick={() => setPendingTest('full_test')} 
               disabled={loading}
               variant="default"
             >
@@ -338,6 +327,23 @@ export default function TestWebhookPage() {
           </CardContent>
         </Card>
       )}
+      <ConfirmDialog
+        open={pendingTest !== null}
+        onOpenChange={(open) => {
+          if (!open && !loading) setPendingTest(null)
+        }}
+        title="Create a subscription without payment?"
+        description="This writes a subscription directly to the database for testing. It does not go through Stripe."
+        confirmLabel="Run test"
+        costly
+        loading={loading}
+        onConfirm={async () => {
+          if (!pendingTest) return
+          const testType = pendingTest
+          setPendingTest(null)
+          await runTest(testType)
+        }}
+      />
     </div>
   )
 } 

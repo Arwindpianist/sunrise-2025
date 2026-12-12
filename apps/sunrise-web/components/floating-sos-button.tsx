@@ -14,6 +14,7 @@ export default function FloatingSosButton() {
       <Link href="/dashboard/sos">
         <Button
           size="lg"
+          aria-label="Open emergency SOS"
           className={cn(
             "h-16 w-16 rounded-full shadow-lg border-4 transition-all duration-200 ease-out",
             "bg-destructive border-destructive/70 hover:bg-destructive/90",

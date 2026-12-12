@@ -18,7 +18,11 @@ import UpgradeNoticeBanner from "@/components/upgrade-notice-banner"
 import { featureFlags } from "@/lib/feature-flags"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await resolveEffectiveBrandId("sunrise")
@@ -117,7 +121,7 @@ export default async function RootLayout({
     brand === "sunset" ? "/og-image-sunset.png?v=20260709" : "/og-image-sunrise-v2.png"
   const ogImageAbs = new URL(ogImagePath, reg.siteOriginDefault).href
   return (
-    <html lang="en" data-brand={brand}>
+    <html lang="en" data-brand={brand} data-motion={reg.motionIntensity}>
       <head>
         <meta name="google-adsense-account" content="ca-pub-8770781309940232" />
         
@@ -192,15 +196,21 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.variable} ${inter.className} font-sans`}>
         <BrandProvider brand={brand}>
         <AuthProvider>
           <SupabaseProvider>
             <UserProfileProvider>
             <div className="flex flex-col min-h-screen">
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                Skip to main content
+              </a>
               {featureFlags.showUpgradeNotice && <UpgradeNoticeBanner />}
               <Header />
-              <main className="flex-1">{children}</main>
+              <main id="main-content" className="flex-1" tabIndex={-1}>{children}</main>
               <ConditionalFooter />
             </div>
             {featureFlags.enablePwaGlobal && <PWAInstallBanner />}

@@ -122,13 +122,13 @@ export default function PricingRedesign({
             {isSunset ? (
               <Sunset className="h-5 w-5 text-primary" />
             ) : (
-              <Sunrise className="h-5 w-5 text-orange-500" />
+              <Sunrise className="h-5 w-5 text-primary" />
             )}
-            <p className={isSunset ? "sunset-wordmark bg-clip-text text-sm font-semibold tracking-wide text-transparent" : "text-sm font-semibold tracking-wide text-orange-700"}>
+            <p className={isSunset ? "sunset-wordmark bg-clip-text text-sm font-semibold tracking-wide text-transparent" : "text-sm font-semibold tracking-wide text-primary"}>
               {isSunset ? "Sunset-2025" : "Sunrise-2025"}
             </p>
           </div>
-          <Badge variant="outline" className={isSunset ? "border-primary/35 bg-primary/10 text-primary" : "border-orange-200 bg-orange-50 text-orange-700"}>
+          <Badge variant="outline" className={isSunset ? "border-primary/35 bg-primary/10 text-primary" : "border-orange-200 bg-orange-50 text-primary"}>
             {isSunset ? "Memorial messaging pricing" : "Upgrade-safe pricing experience"}
           </Badge>
           <h1 className="mt-4 text-4xl font-black tracking-tight text-foreground sm:text-6xl">
@@ -147,9 +147,9 @@ export default function PricingRedesign({
             {
               icon: Sparkles,
               text: isSunset ? "Built for memorials and remembrance" : "Built for celebrations and campaigns",
-              color: "text-orange-500",
+              color: "text-primary",
             },
-            { icon: Coins, text: "Scale usage without surprise billing", color: "text-orange-600" },
+            { icon: Coins, text: "Scale usage without surprise billing", color: "text-primary" },
           ].map((item) => (
             <div
               key={item.text}
@@ -248,10 +248,10 @@ export default function PricingRedesign({
               <CardContent className="p-4">
               <p className={isSunset ? "text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>Token summary</p>
               <div className={isSunset ? "mt-3 space-y-2 text-sm text-muted-foreground" : "mt-3 space-y-2 text-sm text-foreground"}>
-                <p>Total required tokens: <span className={isSunset ? "font-semibold text-primary" : "font-semibold text-orange-700"}>{calculator.totalTokens}</span></p>
+                <p>Total required tokens: <span className={isSunset ? "font-semibold text-primary" : "font-semibold text-primary"}>{calculator.totalTokens}</span></p>
                 <p>Included monthly tokens: <span className="font-semibold">{calculator.includedTokens}</span></p>
                 <p>Additional tokens needed: <span className="font-semibold">{calculator.additionalTokens}</span></p>
-                <p>Estimated top-up budget: <span className={isSunset ? "font-semibold text-primary" : "font-semibold text-orange-700"}>RM{calculator.estimatedTopUp.toFixed(2)}</span></p>
+                <p>Estimated top-up budget: <span className={isSunset ? "font-semibold text-primary" : "font-semibold text-primary"}>RM{calculator.estimatedTopUp.toFixed(2)}</span></p>
               </div>
               <div className="mt-4">
                 <div className={isSunset ? "mb-2 flex items-center justify-between text-xs text-muted-foreground" : "mb-2 flex items-center justify-between text-xs text-muted-foreground"}>
@@ -292,7 +292,7 @@ export default function PricingRedesign({
                   >
                     <div>
                       <h3 className={isSunset ? "flex items-center gap-2 text-xl font-semibold text-foreground" : "flex items-center gap-2 text-xl font-semibold text-foreground"}>
-                        <Icon className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-orange-500"} />
+                        <Icon className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
                         {plan.name}
                       </h3>
                       <p className={isSunset ? "mt-1 text-sm text-muted-foreground" : "mt-1 text-sm text-muted-foreground"}>{isSunset ? (sunsetPlanDescriptions[plan.name] ?? plan.description) : plan.description}</p>
@@ -326,7 +326,7 @@ export default function PricingRedesign({
                         className={
                           isSunset || !plan.popular
                             ? "w-full"
-                            : "w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:from-orange-600 hover:to-rose-600"
+                            : "w-full bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]"
                         }
                         disabled={loading || current}
                         onClick={() => onSelectPlan(plan.name)}
@@ -351,7 +351,7 @@ export default function PricingRedesign({
                 >
                   <div className="space-y-3">
                     <p className={isSunset ? "text-sm text-muted-foreground" : "text-sm text-muted-foreground"}>{pack.name}</p>
-                    <p className={isSunset ? "text-3xl font-bold text-primary" : "text-3xl font-bold text-orange-600"}>{pack.tokens}</p>
+                    <p className={isSunset ? "text-3xl font-bold text-primary" : "text-3xl font-bold text-primary"}>{pack.tokens}</p>
                     <p className={isSunset ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>{isSunset ? (sunsetPackDescriptions[pack.name] ?? pack.description) : pack.description}</p>
                     <Button className="w-full" onClick={onBuyTokens}>
                       Buy Tokens
@@ -423,7 +423,7 @@ export default function PricingRedesign({
                     Overage cost: <span className="font-semibold">RM{bulkEstimate.overageCost.toFixed(2)}</span>
                   </p>
                   <p className={isSunset ? "text-base text-foreground" : "text-base text-foreground"}>
-                    Estimated monthly total: <span className={isSunset ? "font-bold text-primary" : "font-bold text-orange-700"}>RM{bulkEstimate.totalCost.toFixed(2)}</span>
+                    Estimated monthly total: <span className={isSunset ? "font-bold text-primary" : "font-bold text-primary"}>RM{bulkEstimate.totalCost.toFixed(2)}</span>
                   </p>
                   <p className={isSunset ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>
                     Bulk plans use the same channel multipliers and are best for teams with predictable high-volume traffic.

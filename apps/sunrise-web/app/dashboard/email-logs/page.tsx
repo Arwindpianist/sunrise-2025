@@ -5,9 +5,14 @@ import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { format } from "date-fns"
 import { Mail, CheckCircle, XCircle, Clock, Calendar, Users } from "lucide-react"
+import Link from "next/link"
+import { PageHeader } from "@/components/ui/page-header"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
+import { Button } from "@/components/ui/button"
 
 interface EmailLog {
   id: string
@@ -136,23 +141,28 @@ export default function EmailLogsPage() {
   }
 
   if (status === "loading") {
-    return null
+    return <TablePageSkeleton />
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto px-4 py-6">
-        <div className="mb-6">
-          <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">Email Logs</h1>
-          <p className="text-sm text-muted-foreground md:text-base">Track your email sending history and delivery status</p>
-        </div>
+        <PageHeader title="Email Logs" description="Track your email sending history and delivery status" />
 
-        {(loadError || unavailable) && (
-          <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
-            <AlertTitle>{unavailable ? "Logs unavailable" : "Could not load logs"}</AlertTitle>
-            <AlertDescription>{loadError ?? "Try again later."}</AlertDescription>
-          </Alert>
-        )}
+        {loadError ? (
+          <ErrorState
+            className="mb-6"
+            title="Could not load logs"
+            description={loadError}
+            onRetry={() => void fetchEmailLogs()}
+          />
+        ) : unavailable ? (
+          <ErrorState
+            className="mb-6"
+            title="Logs unavailable"
+            description="Try again later."
+          />
+        ) : null}
 
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-5">
           <Card className="border border-border/80 bg-card">
@@ -225,16 +235,18 @@ export default function EmailLogsPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <div className="py-8 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-                <p className="mt-2 text-muted-foreground">Loading email logs...</p>
-              </div>
+              <TablePageSkeleton />
             ) : emailLogs.length === 0 ? (
-              <div className="py-8 text-center">
-                <Mail className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <h3 className="mb-2 text-lg font-medium text-foreground">No email logs found</h3>
-                <p className="text-muted-foreground">Start sending emails to see your activity here</p>
-              </div>
+              <EmptyState
+                icon={<Mail />}
+                title="No email logs yet"
+                description="Start sending emails to see your activity here."
+                action={
+                  <Button asChild variant="brand">
+                    <Link href="/dashboard/events/create">Create an event</Link>
+                  </Button>
+                }
+              />
             ) : (
               <div className="space-y-4">
                 {emailLogs.map((log) => (

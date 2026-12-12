@@ -59,7 +59,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
       <CardHeader>
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-orange-100 p-2">
-            <Link2 className="h-5 w-5 text-orange-600" />
+            <Link2 className="h-5 w-5 text-primary" />
           </div>
           <div>
             <CardTitle className="text-xl">Collect contacts with a shareable link</CardTitle>
@@ -112,7 +112,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
           <div className="grid gap-2">
             <Label>Category</Label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Category">
                 <SelectValue placeholder="Where should we file you?" />
               </SelectTrigger>
               <SelectContent>
@@ -133,10 +133,10 @@ export default function ContactLinkFormDemo({ className }: Props) {
             <Textarea id="demo-notes" placeholder="Dietary needs, plus-one, etc." rows={3} />
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button type="submit" className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+            <Button type="submit" className="bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)]">
               Submit (demo: nothing is stored)
             </Button>
-            <Link href="/register" className="text-sm font-semibold text-orange-700 underline underline-offset-2">
+            <Link href="/register" className="text-sm font-semibold text-primary underline underline-offset-2">
               Create your real collection link
             </Link>
           </div>

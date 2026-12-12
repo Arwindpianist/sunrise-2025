@@ -233,7 +233,7 @@ export function getTierDisplayInfo(userTier: SubscriptionTier) {
   return {
     name: features.name,
     color: userTier === 'enterprise' ? 'text-purple-600' :
-           userTier === 'pro' ? 'text-orange-600' :
+           userTier === 'pro' ? 'text-primary' :
            userTier === 'basic' ? 'text-blue-600' : 'text-muted-foreground',
     bgColor: userTier === 'enterprise' ? 'bg-purple-50' :
              userTier === 'pro' ? 'bg-orange-50' :

@@ -20,6 +20,11 @@ import SubscriptionStatus from "@/components/subscription-status"
 import { canBuyTokens, getRemainingTokenAllowance } from "@/lib/subscription"
 import { getPlanChangeInfo, isPlanUpgrade, formatProrationInfo } from "@/lib/billing-utils"
 import { TokenLimitInfo, TokenLimitWarning } from "@/components/token-limit-warning"
+import { PageHeader } from "@/components/ui/page-header"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
 
@@ -59,6 +64,10 @@ export default function BalancePage() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [totalTokensPurchased, setTotalTokensPurchased] = useState(0)
   const [currentSubscription, setCurrentSubscription] = useState<any>(null)
+  const [walletLoading, setWalletLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [pendingPack, setPendingPack] = useState<(typeof TOKEN_TOPUPS)[0] | null>(null)
+  const [confirmBasic, setConfirmBasic] = useState(false)
 
   useEffect(() => {
     if (!user) {
@@ -90,14 +99,15 @@ export default function BalancePage() {
 
   const fetchUserData = async () => {
     try {
+      setWalletLoading(true)
+      setLoadError(null)
       const res = await fetch("/api/user/wallet", { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
         return
       }
       if (!res.ok) {
-        console.error("Error fetching wallet")
-        return
+        throw new Error("Could not load wallet")
       }
       const data = await res.json()
       setUserBalance(typeof data.balance === "number" ? data.balance : 0)
@@ -124,6 +134,9 @@ export default function BalancePage() {
       setTransactions(Array.isArray(data.transactions) ? data.transactions : [])
     } catch (error) {
       console.error("Error fetching user data:", error)
+      setLoadError(error instanceof Error ? error.message : "Could not load wallet")
+    } finally {
+      setWalletLoading(false)
     }
   }
 
@@ -394,7 +407,19 @@ export default function BalancePage() {
   }
 
   if (!user) {
-    return null
+    return <StatsSkeleton />
+  }
+
+  if (walletLoading) {
+    return <StatsSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState title="Could not load wallet" description={loadError} onRetry={() => void fetchUserData()} />
+      </div>
+    )
   }
 
   const currentTokenPrice = getTokenPrice(userTier)
@@ -403,7 +428,8 @@ export default function BalancePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
-      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+      <div className="container mx-auto px-4 py-4 sm:px-6 sm:py-8">
+        <PageHeader title="Wallet" description="Review your token balance, plan, and top-up options." />
         <div className="grid gap-4 sm:gap-8 grid-cols-1 md:grid-cols-2">
           {/* Balance Card */}
           <Card className="border border-border/80 bg-card">
@@ -415,7 +441,7 @@ export default function BalancePage() {
             </CardHeader>
             <CardContent>
               <div className="text-center">
-                <p className="text-4xl font-bold text-primary">
+                <p className="text-4xl font-bold text-foreground">
                   {userBalance.toLocaleString()} tokens
                 </p>
                 <p className="text-muted-foreground mt-2">
@@ -452,7 +478,9 @@ export default function BalancePage() {
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <Button
                         className="w-full bg-sky-600 text-white hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500"
-                        onClick={() => handleUpgradeToBasic()}
+                        onClick={() => setConfirmBasic(true)}
+                        loading={isLoading && confirmBasic}
+                        disabled={isLoading}
                       >
                         Basic Plan
                       </Button>
@@ -542,7 +570,16 @@ export default function BalancePage() {
           <CardContent>
             <div className="space-y-4">
               {transactions.length === 0 ? (
-                <p className="text-muted-foreground text-center">No successful transactions yet.</p>
+                <EmptyState
+                  icon={<Coins />}
+                  title="No transactions yet"
+                  description="Token purchases and message usage will show up here."
+                  action={
+                    <Button variant="brand" onClick={() => setIsPaymentOpen(true)}>
+                      Top up tokens
+                    </Button>
+                  }
+                />
               ) : (
                 transactions.map((transaction) => (
                   <div
@@ -556,8 +593,9 @@ export default function BalancePage() {
                         {new Date(transaction.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                    <p className="flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                      +{transaction.amount} tokens
+                    <p className={`flex items-center gap-1 font-bold ${transaction.amount < 0 ? "text-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>
+                      {transaction.amount > 0 ? "+" : ""}
+                      {transaction.amount} tokens
                       <CheckCircle className="h-4 w-4" />
                     </p>
                   </div>
@@ -692,8 +730,9 @@ export default function BalancePage() {
                             
                             <Button
                               className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                              onClick={() => handlePurchase(pack)}
+                              onClick={() => setPendingPack(pack)}
                               disabled={isLoading}
+                              loading={isLoading && pendingPack?.name === pack.name}
                             >
                               {isLoading ? "Processing..." : "Purchase Tokens"}
                             </Button>
@@ -735,6 +774,7 @@ export default function BalancePage() {
               <Button
                 type="submit"
                 disabled={isLoading}
+                loading={isLoading}
                 className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 {isLoading ? "Processing..." : "Pay Now"}
@@ -744,6 +784,41 @@ export default function BalancePage() {
           </div>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={pendingPack !== null}
+        onOpenChange={(open) => {
+          if (!open && !isLoading) setPendingPack(null)
+        }}
+        title={pendingPack ? `Buy ${pendingPack.name}?` : "Buy tokens?"}
+        description={
+          pendingPack
+            ? `This opens checkout for ${pendingPack.tokens} tokens. You are charged only after you confirm payment.`
+            : "This opens checkout for the selected token pack."
+        }
+        confirmLabel="Continue to payment"
+        costly
+        loading={isLoading}
+        onConfirm={async () => {
+          if (!pendingPack) return
+          await handlePurchase(pendingPack)
+          setPendingPack(null)
+        }}
+      />
+      <ConfirmDialog
+        open={confirmBasic}
+        onOpenChange={(open) => {
+          if (!open && !isLoading) setConfirmBasic(false)
+        }}
+        title="Upgrade to Basic?"
+        description="This opens checkout for the Basic plan. You review the charge before payment completes."
+        confirmLabel="Continue to checkout"
+        costly
+        loading={isLoading}
+        onConfirm={async () => {
+          await handleUpgradeToBasic()
+          setConfirmBasic(false)
+        }}
+      />
     </div>
   )
 } 

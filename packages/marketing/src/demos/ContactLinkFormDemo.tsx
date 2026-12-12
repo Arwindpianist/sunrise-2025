@@ -118,7 +118,7 @@ export function MemorialContactLinkFormDemo({ className, registerHref = "/regist
           <div className="grid gap-2">
             <Label>Relationship / grouping</Label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Relationship or grouping">
                 <SelectValue placeholder="How should we file your reply?" />
               </SelectTrigger>
               <SelectContent>

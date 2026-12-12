@@ -8,6 +8,8 @@ import { useBrand } from "@repo/ui/brand-provider"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import SubscriptionStatus from "@/components/subscription-status"
 import { Button } from "@/components/ui/button"
+import { PageHeader } from "@/components/ui/page-header"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
 
 export default function PlanPage() {
   const isSunset = useBrand() === "sunset"
@@ -21,25 +23,19 @@ export default function PlanPage() {
   }, [user, router])
 
   if (!user) {
-    return (
-      <div className="container mx-auto flex items-center justify-center px-4 py-16">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-foreground" />
-      </div>
-    )
+    return <StatsSkeleton />
   }
 
   return (
     <div className="container mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6 space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Your plan
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {isSunset
+      <PageHeader
+        title="Your plan"
+        description={
+          isSunset
             ? "See your current tier, included tokens, and memorial messaging features. Upgrade anytime without changing your shared wallet."
-            : "See your current tier, included tokens, and messaging features. Upgrade anytime without changing your shared wallet."}
-        </p>
-      </div>
+            : "See your current tier, included tokens, and messaging features. Upgrade anytime without changing your shared wallet."
+        }
+      />
 
       <SubscriptionStatus />
 

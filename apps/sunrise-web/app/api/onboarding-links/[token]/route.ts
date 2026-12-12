@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: Request, { params }: { params: { token: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
     let supabase
     
@@ -26,7 +26,7 @@ export async function GET(request: Request, { params }: { params: { token: strin
       supabase = createRouteHandlerClient({ cookies })
     }
     
-    const { token } = params
+    const { token } = await params
 
     // Get the onboarding link
     const { data: link, error } = await supabase
@@ -87,7 +87,7 @@ export async function GET(request: Request, { params }: { params: { token: strin
   }
 }
 
-export async function POST(request: Request, { params }: { params: { token: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
   try {
     let supabase
     
@@ -108,7 +108,7 @@ export async function POST(request: Request, { params }: { params: { token: stri
       supabase = createRouteHandlerClient({ cookies })
     }
     
-    const { token } = params
+    const { token } = await params
 
     // Get the onboarding link
     const { data: link, error: linkError } = await supabase

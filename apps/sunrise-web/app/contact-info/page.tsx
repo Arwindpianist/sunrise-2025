@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactInfoPage() {
   const isSunset = (await resolveEffectiveBrandId("sunrise")) === "sunset"
-  const accent = isSunset ? "text-primary" : "text-orange-500"
-  const link = isSunset ? "text-primary hover:text-primary/90" : "text-orange-500 hover:text-orange-600"
+  const accent = isSunset ? "text-primary" : "text-primary"
+  const link = isSunset ? "text-primary hover:text-primary/90" : "text-primary hover:text-primary"
   const domain = isSunset ? "sunset-2025.com" : "sunrise-2025.com"
   const cardBorder = isSunset ? "border-border" : undefined
 
