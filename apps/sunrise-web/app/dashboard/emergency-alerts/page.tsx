@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
 import { PageHeader } from "@/components/ui/page-header"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
 import {
   Select,
   SelectContent,
@@ -81,9 +83,11 @@ export default function EmergencyAlertsPage() {
   const { user } = useSupabase()
   const [alerts, setAlerts] = useState<EmergencyAlert[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [dateFilter, setDateFilter] = useState("all")
+  const [actioningId, setActioningId] = useState<string | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -94,6 +98,7 @@ export default function EmergencyAlertsPage() {
   const fetchEmergencyAlerts = async () => {
     try {
       setIsLoading(true)
+      setLoadError(null)
       const res = await fetch("/api/admin/emergency-alerts", { credentials: "include" })
       if (res.status === 401 || res.status === 403) {
         toast({
@@ -111,6 +116,7 @@ export default function EmergencyAlertsPage() {
       setAlerts(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error('Error fetching emergency alerts:', error)
+      setLoadError("Failed to load emergency alerts")
       toast({
         title: "Error",
         description: "Failed to load emergency alerts",
@@ -123,6 +129,7 @@ export default function EmergencyAlertsPage() {
 
   const handleAcknowledgeAlert = async (alertId: string) => {
     try {
+      setActioningId(alertId)
       const res = await fetch(`/api/admin/emergency-alerts/${alertId}`, {
         method: "PATCH",
         credentials: "include",
@@ -144,11 +151,14 @@ export default function EmergencyAlertsPage() {
         description: "Failed to acknowledge alert",
         variant: "destructive"
       })
+    } finally {
+      setActioningId(null)
     }
   }
 
   const handleResolveAlert = async (alertId: string) => {
     try {
+      setActioningId(alertId)
       const res = await fetch(`/api/admin/emergency-alerts/${alertId}`, {
         method: "PATCH",
         credentials: "include",
@@ -170,6 +180,8 @@ export default function EmergencyAlertsPage() {
         description: "Failed to resolve alert",
         variant: "destructive"
       })
+    } finally {
+      setActioningId(null)
     }
   }
 
@@ -231,7 +243,15 @@ export default function EmergencyAlertsPage() {
   })
 
   if (isLoading) {
-    return <PageSkeleton />
+    return <TablePageSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState title="Could not load emergency alerts" description={loadError} onRetry={() => void fetchEmergencyAlerts()} />
+      </div>
+    )
   }
 
   return (
@@ -269,7 +289,7 @@ export default function EmergencyAlertsPage() {
             <div>
               <Label htmlFor="status">Status</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
+                <SelectTrigger id="status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,7 +304,7 @@ export default function EmergencyAlertsPage() {
             <div>
               <Label htmlFor="date">Date Range</Label>
               <Select value={dateFilter} onValueChange={setDateFilter}>
-                <SelectTrigger>
+                <SelectTrigger id="date">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -320,6 +340,13 @@ export default function EmergencyAlertsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {filteredAlerts.length === 0 ? (
+            <EmptyState
+              icon={<AlertTriangle />}
+              title="No emergency alerts"
+              description="Alerts appear here when someone triggers emergency SOS."
+            />
+          ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -413,6 +440,8 @@ export default function EmergencyAlertsPage() {
                           <Button
                             size="sm"
                             variant="outline"
+                            loading={actioningId === alert.id}
+                            disabled={actioningId === alert.id}
                             onClick={() => handleAcknowledgeAlert(alert.id)}
                           >
                             <CheckCircle className="h-4 w-4 mr-1" />
@@ -423,6 +452,8 @@ export default function EmergencyAlertsPage() {
                           <Button
                             size="sm"
                             variant="outline"
+                            loading={actioningId === alert.id}
+                            disabled={actioningId === alert.id}
                             onClick={() => handleResolveAlert(alert.id)}
                           >
                             <CheckCircle className="h-4 w-4 mr-1" />
@@ -436,6 +467,7 @@ export default function EmergencyAlertsPage() {
               </TableBody>
             </Table>
           </div>
+          )}
         </CardContent>
       </Card>
     </div>

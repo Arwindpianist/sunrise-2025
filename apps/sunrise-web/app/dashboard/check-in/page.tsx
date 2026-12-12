@@ -13,7 +13,8 @@ import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
 import { CHECK_IN_TIMEZONE } from "@/lib/check-in"
 import { cn } from "@/lib/utils"
 import { PageHeader } from "@/components/ui/page-header"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
 import {
   ArrowLeft,
   CalendarCheck,
@@ -21,7 +22,6 @@ import {
   Coins,
   Flame,
   Gift,
-  Loader2,
   Lock,
   Sparkles,
 } from "lucide-react"
@@ -85,6 +85,7 @@ export default function CheckInPage() {
   const [mounted, setMounted] = useState(false)
   const [status, setStatus] = useState<CheckInStatus | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [claiming, setClaiming] = useState(false)
   const [burst, setBurst] = useState<{ id: number; amount: number } | null>(null)
   const [countdownMs, setCountdownMs] = useState(0)
@@ -102,6 +103,7 @@ export default function CheckInPage() {
 
   const fetchStatus = useCallback(async () => {
     try {
+      setLoadError(null)
       const res = await fetch("/api/check-in", { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
@@ -114,6 +116,7 @@ export default function CheckInPage() {
       setStatus(data)
     } catch (error) {
       console.error(error)
+      setLoadError("Please try again in a moment.")
       toast({
         title: "Could not load check-in",
         description: "Please try again in a moment.",
@@ -213,6 +216,14 @@ export default function CheckInPage() {
       )}
     >
       <div className="container mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <PageHeader
+          title="Daily check-in"
+          description={
+            isSunset
+              ? "Visit each day for a small token gift and keep a gentle streak."
+              : "Check in every day to earn free tokens and keep your streak."
+          }
+        />
         <div className="mb-5">
           <Link href="/dashboard" className="inline-flex">
             <Button
@@ -226,8 +237,17 @@ export default function CheckInPage() {
           </Link>
         </div>
 
-        {loading || !status ? (
-          <PageSkeleton cards={2} />
+        {loading ? (
+          <StatsSkeleton />
+        ) : loadError || !status ? (
+          <ErrorState
+            title="Could not load check-in"
+            description={loadError || "Check-in status is unavailable."}
+            onRetry={() => {
+              setLoading(true)
+              void fetchStatus()
+            }}
+          />
         ) : (
           <div className="flex flex-col gap-6 sm:gap-8">
             {/* Hero */}
@@ -267,9 +287,9 @@ export default function CheckInPage() {
                       MYT calendar day
                     </span>
                   </div>
-                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                    Daily check-in
-                  </h1>
+                  <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                    Today&apos;s reward
+                  </h2>
                   <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {isSunset
                       ? `Visit ${appName} each day for a small token gift. Build a gentle 7-day streak for larger rewards.`
@@ -325,6 +345,7 @@ export default function CheckInPage() {
                   ) : (
                     <Button
                       size="lg"
+                      loading={claiming}
                       disabled={claiming}
                       onClick={() => void handleClaim()}
                       className={cn(
@@ -334,10 +355,7 @@ export default function CheckInPage() {
                       variant="brand"
                     >
                       {claiming ? (
-                        <>
-                          <Loader2 className="mr-2 size-4 animate-spin" />
-                          Claiming…
-                        </>
+                        "Claiming…"
                       ) : (
                         <>
                           <Sparkles className="mr-2 size-4" />
@@ -496,19 +514,13 @@ export default function CheckInPage() {
                 {!isLocked && !status.checkedInToday ? (
                   <Button
                     size="sm"
+                    loading={claiming}
                     disabled={claiming}
                     onClick={() => void handleClaim()}
                     variant="brand"
                     className="mt-2 hidden sm:inline-flex"
                   >
-                    {claiming ? (
-                      <>
-                        <Loader2 className="mr-2 size-3.5 animate-spin" />
-                        Claiming…
-                      </>
-                    ) : (
-                      claimLabel
-                    )}
+                    {claiming ? "Claiming…" : claimLabel}
                   </Button>
                 ) : null}
               </div>

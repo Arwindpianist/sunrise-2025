@@ -112,7 +112,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
           <div className="grid gap-2">
             <Label>Category</Label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Category">
                 <SelectValue placeholder="Where should we file you?" />
               </SelectTrigger>
               <SelectContent>

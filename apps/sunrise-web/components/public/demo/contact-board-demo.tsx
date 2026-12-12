@@ -22,7 +22,7 @@ export default function ContactBoardDemo({ className, compact }: Props) {
     <div className={cn("rounded-3xl border border-border bg-card/90 p-6 shadow-sm", className)}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 className="text-xl font-semibold text-foreground">Group contacts your way</h3>
+          <h2 className="text-xl font-semibold text-foreground">Group contacts your way</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Categories carry colours in Sunrise so you can scan lists quickly, filter an audience for an event, and keep
             vendors separate from guests; try toggling a group below.

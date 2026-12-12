@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
 import {
   buildEmailChannelPreviewHtml,
@@ -52,7 +52,7 @@ export default function MessageChannelPreviewSection({
   return (
     <section className={className}>
       <div className="text-center">
-        <h3 className="text-xl font-semibold text-foreground">{heading}</h3>
+        <h2 className="text-xl font-semibold text-foreground">{heading}</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">{subheading}</p>
       </div>
 
@@ -80,6 +80,9 @@ export default function MessageChannelPreviewSection({
             Telegram
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="email" className="hidden" />
+        <TabsContent value="whatsapp" className="hidden" />
+        <TabsContent value="telegram" className="hidden" />
       </Tabs>
 
       <div key={previewKey} className={cn("mt-4", panelMotion)}>

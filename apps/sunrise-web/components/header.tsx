@@ -63,7 +63,7 @@ export default function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 flex-shrink-0">
+          <Link href="/" className="flex items-center space-x-2 flex-shrink-0" aria-label={brand === "sunset" ? "Sunset home" : "Sunrise home"}>
             <span
               className={
                 isSunset
@@ -151,7 +151,7 @@ export default function Header() {
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button size="sm" className={ctaClass} aria-label="Get started free">
+                  <Button size="sm" className={ctaClass}>
                     <span className="hidden sm:inline">Get Started</span>
                     <span className="sm:hidden">Start</span>
                   </Button>

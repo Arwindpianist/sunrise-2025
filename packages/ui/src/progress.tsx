@@ -15,6 +15,10 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
     return (
       <div
         ref={ref}
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
         className={cn(
           "relative h-4 w-full overflow-hidden rounded-full bg-muted/50",
           className

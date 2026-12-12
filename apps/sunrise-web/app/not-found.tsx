@@ -3,12 +3,15 @@ import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 
-export const metadata: Metadata = {
-  title: "Page not found",
-  robots: {
-    index: false,
-    follow: false,
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await resolveEffectiveBrandId("sunrise")
+  return {
+    title: `Page not found | ${brand === "sunset" ? "Sunset" : "Sunrise"}`,
+    robots: {
+      index: false,
+      follow: false,
+    },
+  }
 }
 
 export default async function NotFound() {

@@ -3,7 +3,11 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import Link from "next/link"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
+import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
+import { PageHeader } from "@/components/ui/page-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -35,6 +39,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
 interface DataSummary {
   account: {
@@ -79,6 +85,7 @@ export default function DataManagementPage() {
   const [dataSummary, setDataSummary] = useState<DataSummary | null>(null)
   const [consentSettings, setConsentSettings] = useState<ConsentSettings | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -102,6 +109,7 @@ export default function DataManagementPage() {
   const fetchDataSummary = async () => {
     try {
       setIsLoading(true)
+      setLoadError(null)
       const res = await fetch("/api/user/data-summary", { credentials: "include" })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -110,6 +118,7 @@ export default function DataManagementPage() {
       setDataSummary(data as DataSummary)
     } catch (error) {
       console.error("Error fetching data summary:", error)
+      setLoadError(error instanceof Error ? error.message : "Failed to load your data summary")
       toast({
         title: "Error",
         description: error instanceof Error ? error.message : "Failed to load your data summary",
@@ -247,33 +256,35 @@ export default function DataManagementPage() {
   }
 
   if (!mounted || isLoading) {
-    return <PageSkeleton />
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState title="Could not load data management" description={loadError} onRetry={() => void fetchDataSummary()} />
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
       <div className="container mx-auto py-16 px-4">
         <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-4">
-              <Shield className="h-10 w-10 text-primary mr-3" />
-              <h1 className="text-4xl font-bold text-foreground">Data Management</h1>
-            </div>
-            <p className="text-muted-foreground text-lg">
-              Manage your personal data and privacy settings in compliance with PDPA
-            </p>
-          </div>
+          <PageHeader
+            title="Data management"
+            description="Manage your personal data and privacy settings in compliance with PDPA."
+          />
 
           {/* Action Buttons */}
           <div className="flex flex-wrap gap-4 justify-center mb-8">
             <Button
               onClick={handleDataExport}
-              disabled={isExporting}
+              loading={isExporting}
               className="bg-green-600 hover:bg-green-700"
             >
               <Download className="h-4 w-4 mr-2" />
-              {isExporting ? "Exporting..." : "Export My Data"}
+              Export My Data
             </Button>
             
             <Button
@@ -297,7 +308,7 @@ export default function DataManagementPage() {
 
           {/* Data Summary */}
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="account">Account</TabsTrigger>
               <TabsTrigger value="data">Your Data</TabsTrigger>
@@ -458,7 +469,15 @@ export default function DataManagementPage() {
                         </div>
                       ))}
                       {Object.keys(dataSummary?.contacts.categories || {}).length === 0 && (
-                        <p className="text-muted-foreground text-sm">No contacts found</p>
+                        <EmptyState
+                          title="No contacts yet"
+                          description="Add your first contact to see category totals here."
+                          action={
+                            <Button asChild variant="brand">
+                              <Link href="/dashboard/contacts">Add contacts</Link>
+                            </Button>
+                          }
+                        />
                       )}
                     </div>
                   </CardContent>
@@ -647,28 +666,23 @@ export default function DataManagementPage() {
           </div>
           
           <div className="space-y-4">
-            <div>
-              <label htmlFor="delete-confirmation" className="block text-sm font-medium text-foreground mb-2">
-                Type "DELETE_MY_DATA" to confirm
-              </label>
-              <input
-                id="delete-confirmation"
+            <Field
+              id="delete-confirmation"
+              label='Type "DELETE_MY_DATA" to confirm'
+              required
+              error={deleteConfirmation && !isDeleteConfirmed ? 'Please type exactly "DELETE_MY_DATA" to confirm deletion' : undefined}
+            >
+              <Input
                 type="text"
+                autoComplete="off"
                 value={deleteConfirmation}
                 onChange={(e) => {
                   setDeleteConfirmation(e.target.value)
-                  setIsDeleteConfirmed(e.target.value === 'DELETE_MY_DATA')
+                  setIsDeleteConfirmed(e.target.value === "DELETE_MY_DATA")
                 }}
                 placeholder="DELETE_MY_DATA"
-                className="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500"
               />
-            </div>
-            
-            {deleteConfirmation && !isDeleteConfirmed && (
-              <p className="text-sm text-red-600">
-                Please type exactly "DELETE_MY_DATA" to confirm deletion
-              </p>
-            )}
+            </Field>
           </div>
           
           <DialogFooter>
@@ -685,9 +699,10 @@ export default function DataManagementPage() {
             <Button 
               variant="destructive" 
               onClick={handleDataDeletion}
-              disabled={isDeleting || !isDeleteConfirmed}
+              loading={isDeleting}
+              disabled={!isDeleteConfirmed}
             >
-              {isDeleting ? "Deleting..." : "Permanently Delete Account"}
+              Permanently Delete Account
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -13,8 +13,9 @@ import { dispatchEventChannels } from "@/lib/event-dispatch"
 import { useBrand } from "@repo/ui/brand-provider"
 import { PageHeader } from "@/components/ui/page-header"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
-import { estimateSendTokenCharge, formatSendConfirmCopy } from "@/lib/send-token-charge"
+import { DetailSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { fetchSendChargePreview, formatSendConfirmCopy } from "@/lib/send-token-charge"
 
 interface Event {
   id: string
@@ -55,6 +56,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   const [pendingAction, setPendingAction] = useState<"delete" | "send" | "sendAgain" | null>(null)
   const [confirmCopy, setConfirmCopy] = useState("")
   const [confirmLoading, setConfirmLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchEvent()
@@ -62,6 +64,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
 
   const fetchEvent = async () => {
     try {
+      setLoadError(null)
       if (!id || id === "new" || id === "create") {
         router.replace("/dashboard/events/create")
         return
@@ -96,12 +99,12 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
       setEvent(data)
     } catch (error: any) {
       console.error("Error fetching event:", error)
+      setLoadError(error.message || "Failed to fetch event")
       toast({
         title: "Error",
         description: error.message || "Failed to fetch event",
         variant: "destructive",
       })
-      router.push("/dashboard/events")
     } finally {
       setIsLoading(false)
     }
@@ -225,54 +228,13 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
       }
 
       const currentBalance = balanceData?.balance || 0
+      const charge = await fetchSendChargePreview(id, "sendAgain")
+      const totalCost = charge.tokens
 
-      // Count contacts for this event
-      let countContactsQuery = supabase
-        .from("contacts")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", session.user.id)
-
-      if (event?.category) {
-        countContactsQuery = countContactsQuery.eq("category", event.category)
-      }
-
-      const { count: contactCount } = await countContactsQuery
-
-      // Calculate total cost
-      let totalCost = 0
-      if (event?.send_email) {
-        totalCost += contactCount || 0
-      }
-      if (event?.send_telegram) {
-        // Count contacts with telegram_chat_id
-        let telegramContactsQuery = supabase
-          .from("contacts")
-          .select("*", { count: "exact", head: true })
-          .eq("user_id", session.user.id)
-          .not("telegram_chat_id", "is", null)
-
-        // Note: "general" category means "all contacts", so don't filter
-        if (event.category && event.category !== "general") {
-          telegramContactsQuery = telegramContactsQuery.eq("category", event.category)
-        }
-
-        const { count: telegramCount } = await telegramContactsQuery
-        totalCost += telegramCount || 0
-      }
-      if (event?.send_discord) {
-        // Discord costs only 1 token regardless of contact count
-        totalCost += 1
-      }
-      if (event?.send_slack) {
-        // Slack costs only 1 token regardless of contact count
-        totalCost += 1
-      }
-
-      // Check if user has enough balance
       if (currentBalance < totalCost) {
         toast({
           title: "Insufficient Balance",
-          description: `You need ${totalCost} credits to send this event again. Current balance: ${currentBalance} credits.`,
+          description: `You need up to ${totalCost} tokens to send this event again. Current balance: ${currentBalance} tokens.`,
           variant: "destructive",
         })
         return
@@ -422,44 +384,14 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   const openSendConfirm = async (type: "send" | "sendAgain") => {
     if (!event) return
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error("Not authenticated")
-
-      let contactsQuery = supabase
-        .from("contacts")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", session.user.id)
-      if (event.category && event.category !== "general") {
-        contactsQuery = contactsQuery.eq("category", event.category)
-      }
-      const { count: emailCount } = await contactsQuery
-
-      let telegramCount = 0
-      if (event.send_telegram) {
-        let telegramQuery = supabase
-          .from("contacts")
-          .select("*", { count: "exact", head: true })
-          .eq("user_id", session.user.id)
-          .not("telegram_chat_id", "is", null)
-        if (event.category && event.category !== "general") {
-          telegramQuery = telegramQuery.eq("category", event.category)
-        }
-        const { count } = await telegramQuery
-        telegramCount = count || 0
-      }
-
-      const charge = estimateSendTokenCharge(
-        {
-          sendEmail: event.send_email,
-          sendTelegram: event.send_telegram,
-          sendDiscord: event.send_discord,
-          sendSlack: event.send_slack,
-        },
-        { emailRecipients: emailCount || 0, telegramRecipients: telegramCount },
-      )
+      const charge = await fetchSendChargePreview(id, type === "sendAgain" ? "sendAgain" : "existing")
       setConfirmCopy(formatSendConfirmCopy(charge))
       setPendingAction(type)
     } catch (error: any) {
+      if (error.message === "Unauthorized") {
+        router.push("/login")
+        return
+      }
       toast({
         title: "Error",
         description: error.message || "Could not prepare send confirmation",
@@ -469,13 +401,33 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   }
 
   if (isLoading) {
-    return <PageSkeleton />
+    return <DetailSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState
+          title={brand === "sunset" ? "Could not load this notice" : "Could not load this event"}
+          description={loadError}
+          onRetry={() => {
+            setIsLoading(true)
+            void fetchEvent()
+          }}
+        />
+      </div>
+    )
   }
 
   if (!event) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <p className="text-muted-foreground">{brand === "sunset" ? "This memorial notice could not be found." : "This event could not be found."}</p>
+        <ErrorState
+          title={brand === "sunset" ? "This memorial notice could not be found." : "This event could not be found."}
+          description="Go back to the list and try again."
+          onRetry={() => router.push("/dashboard/events")}
+          retryLabel="Back to list"
+        />
       </div>
     )
   }
@@ -504,32 +456,32 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
         <CardContent>
           <div className="space-y-6">
             <div>
-              <h3 className="font-medium mb-2">Description</h3>
+              <h2 className="font-medium mb-2">Description</h2>
               <p className="text-muted-foreground">{event.description}</p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h3 className="font-medium mb-2">Event Date</h3>
+                <h2 className="font-medium mb-2">Event Date</h2>
                 <p className="text-muted-foreground">
                   {formatDate(event.event_date, "PPP p")}
                 </p>
               </div>
 
               <div>
-                <h3 className="font-medium mb-2">Location</h3>
+                <h2 className="font-medium mb-2">Location</h2>
                 <p className="text-muted-foreground">{event.location}</p>
               </div>
 
               <div>
-                <h3 className="font-medium mb-2">Scheduled Send Time</h3>
+                <h2 className="font-medium mb-2">Scheduled Send Time</h2>
                 <p className="text-muted-foreground">
                   {formatDate(event.scheduled_send_time, "PPP p")}
                 </p>
               </div>
 
               <div>
-                <h3 className="font-medium mb-2">Created At</h3>
+                <h2 className="font-medium mb-2">Created At</h2>
                 <p className="text-muted-foreground">
                   {formatDate(event.created_at, "PPP p")}
                 </p>
@@ -538,7 +490,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
 
             {/* Communication Methods */}
             <div>
-              <h3 className="font-medium mb-2">Communication Methods</h3>
+              <h2 className="font-medium mb-2">Communication Methods</h2>
               <div className="flex gap-2">
                 {event.send_email && (
                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
@@ -567,7 +519,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             {event.send_email && (
               <>
                 <div>
-                  <h3 className="font-medium mb-2">Email Subject</h3>
+                  <h2 className="font-medium mb-2">Email Subject</h2>
                   <p className="text-muted-foreground">{event.email_subject}</p>
                 </div>
 
@@ -584,7 +536,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             {/* Telegram Section - Only show if Telegram is enabled */}
             {event.send_telegram && (
               <div>
-                <h3 className="font-medium mb-2">Telegram Template</h3>
+                <h2 className="font-medium mb-2">Telegram Template</h2>
                 <div className="rounded-lg border border-border bg-muted/40 p-4">
                   <pre className="whitespace-pre-wrap text-sm font-mono">{event.telegram_template || "No template set"}</pre>
                 </div>
@@ -594,7 +546,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             {/* Discord Section - Only show if Discord is enabled */}
             {event.send_discord && (
               <div>
-                <h3 className="font-medium mb-2">Discord Template</h3>
+                <h2 className="font-medium mb-2">Discord Template</h2>
                 <div className="rounded-lg border border-border bg-muted/40 p-4">
                   <pre className="whitespace-pre-wrap text-sm font-mono">{event.discord_template || "No template set"}</pre>
                 </div>
@@ -604,7 +556,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             {/* Slack Section - Only show if Slack is enabled */}
             {event.send_slack && (
               <div>
-                <h3 className="font-medium mb-2">Slack Template</h3>
+                <h2 className="font-medium mb-2">Slack Template</h2>
                 <div className="rounded-lg border border-border bg-muted/40 p-4">
                   <pre className="whitespace-pre-wrap text-sm font-mono">{event.slack_template || "No template set"}</pre>
                 </div>
@@ -667,6 +619,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
         }
         confirmLabel={pendingAction === "delete" ? "Delete" : "Send"}
         destructive={pendingAction === "delete"}
+        costly={pendingAction === "send" || pendingAction === "sendAgain"}
         loading={confirmLoading}
         onConfirm={async () => {
           if (!pendingAction) return

@@ -81,8 +81,8 @@ export function CheckInStreak({
                   "mt-2 flex size-8 items-center justify-center rounded-full transition-all duration-200",
                   completed &&
                     (isSunset
-                      ? "bg-gradient-to-br from-rose-500 to-orange-500 text-white"
-                      : "bg-gradient-to-br from-amber-500 to-orange-500 text-white"),
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-primary text-primary-foreground"),
                   isNext &&
                     (isSunset
                       ? "bg-rose-500/15 text-rose-600 dark:text-rose-300"

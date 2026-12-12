@@ -28,7 +28,9 @@ export function Field({ id, label, required, helper, error, className, children 
         ) : null}
         {required ? <span className="sr-only"> (required)</span> : null}
       </Label>
-      {React.isValidElement(children)
+      {React.isValidElement(children) &&
+      (children.type as { displayName?: string; name?: string })?.displayName !== "Select" &&
+      (children.type as { name?: string })?.name !== "Select"
         ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
             id,
             required,

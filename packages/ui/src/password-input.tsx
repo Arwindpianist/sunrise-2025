@@ -39,6 +39,8 @@ export function PasswordInput({
         <Input
           {...props}
           type={showPassword ? "text" : "password"}
+          aria-invalid={Boolean(error) || props["aria-invalid"]}
+          aria-describedby={error && props.id ? `${props.id}-error` : props["aria-describedby"]}
           className={cn(
             "pr-10",
             error && "border-destructive focus-visible:border-destructive",
@@ -61,7 +63,7 @@ export function PasswordInput({
         </Button>
       </div>
       {error && (
-        <p className="text-sm text-destructive" role="alert">{error}</p>
+        <p id={props.id ? `${props.id}-error` : undefined} className="text-sm text-destructive" role="alert">{error}</p>
       )}
     </div>
   )

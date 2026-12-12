@@ -9,7 +9,7 @@ import { useSupabase } from "@/components/providers/supabase-provider"
 import SubscriptionStatus from "@/components/subscription-status"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
 
 export default function PlanPage() {
   const isSunset = useBrand() === "sunset"
@@ -23,7 +23,7 @@ export default function PlanPage() {
   }, [user, router])
 
   if (!user) {
-    return <PageSkeleton cards={2} />
+    return <StatsSkeleton />
   }
 
   return (

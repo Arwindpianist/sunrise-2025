@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { format } from "date-fns"
 import { Mail, CheckCircle, XCircle, Clock, Calendar, Users } from "lucide-react"
+import Link from "next/link"
 import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
+import { Button } from "@/components/ui/button"
 
 interface EmailLog {
   id: string
@@ -139,7 +141,7 @@ export default function EmailLogsPage() {
   }
 
   if (status === "loading") {
-    return <PageSkeleton />
+    return <TablePageSkeleton />
   }
 
   return (
@@ -147,12 +149,20 @@ export default function EmailLogsPage() {
       <div className="container mx-auto px-4 py-6">
         <PageHeader title="Email Logs" description="Track your email sending history and delivery status" />
 
-        {(loadError || unavailable) && (
-          <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
-            <AlertTitle>{unavailable ? "Logs unavailable" : "Could not load logs"}</AlertTitle>
-            <AlertDescription>{loadError ?? "Try again later."}</AlertDescription>
-          </Alert>
-        )}
+        {loadError ? (
+          <ErrorState
+            className="mb-6"
+            title="Could not load logs"
+            description={loadError}
+            onRetry={() => void fetchEmailLogs()}
+          />
+        ) : unavailable ? (
+          <ErrorState
+            className="mb-6"
+            title="Logs unavailable"
+            description="Try again later."
+          />
+        ) : null}
 
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-5">
           <Card className="border border-border/80 bg-card">
@@ -225,12 +235,17 @@ export default function EmailLogsPage() {
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <PageSkeleton cards={2} />
+              <TablePageSkeleton />
             ) : emailLogs.length === 0 ? (
               <EmptyState
                 icon={<Mail />}
                 title="No email logs yet"
                 description="Start sending emails to see your activity here."
+                action={
+                  <Button asChild variant="brand">
+                    <Link href="/dashboard/events/create">Create an event</Link>
+                  </Button>
+                }
               />
             ) : (
               <div className="space-y-4">

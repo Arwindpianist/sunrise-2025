@@ -4,62 +4,56 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field } from "@/components/ui/field"
+import { PageHeader } from "@/components/ui/page-header"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { toast } from "@/components/ui/use-toast"
-import { Mail, ArrowRight, CheckCircle, AlertTriangle } from "lucide-react"
+import { Mail, ArrowRight, AlertTriangle } from "lucide-react"
 
 export default function ChangeEmailPage() {
   const [email, setEmail] = useState("")
   const [newEmail, setNewEmail] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const next: Record<string, string> = {}
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = "Enter the current email address."
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.trim())) next.newEmail = "Enter the new email address."
+    if (email && newEmail && email === newEmail) next.newEmail = "The new email must be different."
+    setErrors(next)
+    const first = Object.keys(next)[0]
+    if (first) {
+      document.getElementById(first)?.focus()
+      return false
+    }
+    return true
+  }
 
   const handleEmailChange = async () => {
-    if (!email || !newEmail) {
-      toast({
-        title: "Error",
-        description: "Please enter both email addresses",
-        variant: "destructive",
-      })
-      return
-    }
-
-    if (email === newEmail) {
-      toast({
-        title: "Error",
-        description: "New email must be different from current email",
-        variant: "destructive",
-      })
-      return
-    }
-
     setIsLoading(true)
-
     try {
-      const response = await fetch('/api/admin/change-user-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("/api/admin/change-user-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, newEmail }),
       })
-
       const result = await response.json()
-
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to change email')
+        throw new Error(result.error || "Failed to change email")
       }
-
       toast({
-        title: "Success",
+        title: "Email updated",
         description: result.message || "Email address changed successfully",
       })
-
       setEmail("")
       setNewEmail("")
-    } catch (error: any) {
-      console.error('Error changing email:', error)
+      setConfirmOpen(false)
+    } catch (error: unknown) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to change email address",
+        title: "Could not change email",
+        description: error instanceof Error ? error.message : "Failed to change email address",
         variant: "destructive",
       })
     } finally {
@@ -68,98 +62,70 @@ export default function ChangeEmailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <div className="container mx-auto flex min-h-[70vh] max-w-lg items-center px-4 py-10">
+      <Card className="w-full">
         <CardHeader>
-          <CardTitle className="flex items-center text-blue-600">
-            <Mail className="h-5 w-5 mr-2" />
-            Change User Email
-          </CardTitle>
+          <PageHeader
+            className="mb-0"
+            title="Change user email"
+            description="Update an account email and free the original address."
+          />
+          <CardTitle className="sr-only">Change user email</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <div className="flex items-center text-blue-800">
-              <CheckCircle className="h-4 w-4 mr-2" />
-              <span className="text-sm font-medium">Email Change Tool</span>
-            </div>
-            <p className="text-sm text-blue-700 mt-1">
-              Change a user's email address to free up the original email for new account creation.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-gray-700">
-              Current Email Address
-            </label>
+          <Field id="email" label="Current email" required error={errors.email}>
             <Input
-              id="email"
               type="email"
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="current@example.com"
-              className="w-full"
             />
+          </Field>
+          <div className="flex justify-center" aria-hidden>
+            <ArrowRight className="h-4 w-4 text-muted-foreground" />
           </div>
-
-          <div className="flex items-center justify-center">
-            <ArrowRight className="h-4 w-4 text-gray-400" />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="newEmail" className="text-sm font-medium text-gray-700">
-              New Email Address
-            </label>
+          <Field id="newEmail" label="New email" required error={errors.newEmail}>
             <Input
-              id="newEmail"
               type="email"
+              autoComplete="off"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="new@example.com"
-              className="w-full"
             />
-          </div>
-
+          </Field>
           <Button
-            onClick={handleEmailChange}
-            disabled={isLoading || !email || !newEmail}
+            onClick={() => {
+              if (validate()) setConfirmOpen(true)
+            }}
+            disabled={isLoading}
+            loading={isLoading}
             className="w-full"
           >
-            {isLoading ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Changing Email...
-              </>
-            ) : (
-              <>
-                <Mail className="h-4 w-4 mr-2" />
-                Change Email Address
-              </>
-            )}
+            <Mail className="mr-2 h-4 w-4" />
+            Change email address
           </Button>
-
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="flex items-center text-yellow-800">
-              <AlertTriangle className="h-4 w-4 mr-2" />
-              <span className="text-sm font-medium">Important</span>
+          <div className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
+              <AlertTriangle className="h-4 w-4" />
+              Important
             </div>
-            <p className="text-sm text-yellow-700 mt-1">
-              This will change the user's email address. The original email will be freed for new account creation.
-            </p>
-          </div>
-
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <div className="text-sm text-gray-700">
-              <strong>How to use:</strong>
-              <ol className="mt-1 space-y-1 list-decimal list-inside">
-                <li>Enter the current email address</li>
-                <li>Enter a new email address (e.g., deleted_timestamp_original@domain.com)</li>
-                <li>Click "Change Email Address"</li>
-                <li>The original email will be freed for new registration</li>
-              </ol>
-            </div>
+            This changes the user's email address. The original email is freed for a new account.
           </div>
         </CardContent>
       </Card>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          if (!open && !isLoading) setConfirmOpen(false)
+        }}
+        title="Change this email address?"
+        description={`This will change ${email} to ${newEmail}. The original address can be used for a new account.`}
+        confirmLabel="Change email"
+        costly
+        loading={isLoading}
+        onConfirm={() => void handleEmailChange()}
+      />
     </div>
   )
-} 
+}

@@ -149,7 +149,7 @@ export function TokenLimitInfo({ tier, currentBalance, totalTokensPurchased = 0 
       <CardHeader className="pb-3">
         <CardTitle className="text-sm">Token Usage</CardTitle>
         <CardDescription>
-          {currentBalance} of {limitInfo.currentLimit} tokens used
+          {limitInfo.tokensUsed} of {limitInfo.currentLimit} tokens used
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

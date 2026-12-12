@@ -20,7 +20,7 @@ import { EmptyState } from "@/components/ui/empty-state"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { ErrorState } from "@/components/ui/error-state"
-import { estimateSendTokenCharge, formatSendConfirmCopy } from "@/lib/send-token-charge"
+import { fetchSendChargePreview, formatSendConfirmCopy } from "@/lib/send-token-charge"
 
 interface Event {
   id: string
@@ -112,27 +112,13 @@ export default function EventsPage() {
 
   const openSendConfirm = async (eventId: string, type: "send" | "sendAgain") => {
     try {
-      const evRes = await fetch(`/api/events/${eventId}`, { credentials: "include" })
-      if (!evRes.ok) {
-        const payload = await evRes.json().catch(() => ({}))
-        throw new Error(payload?.error || "Could not load event")
-      }
-      const event = await evRes.json()
-      const emailRecipients = Number(event.contact_count ?? events.find((item) => item.id === eventId)?.contact_count ?? 0)
-      const charge = estimateSendTokenCharge(
-        {
-          sendEmail: !!event.send_email,
-          sendTelegram: !!event.send_telegram,
-          sendDiscord: !!event.send_discord,
-          sendSlack: !!event.send_slack,
-        },
-        {
-          emailRecipients,
-          telegramRecipients: event.send_telegram ? emailRecipients : 0,
-        },
-      )
+      const charge = await fetchSendChargePreview(eventId, "rebuild")
       setPendingAction({ type, eventId, copy: formatSendConfirmCopy(charge) })
     } catch (error: any) {
+      if (error.message === "Unauthorized") {
+        router.push("/login")
+        return
+      }
       toast({
         title: "Error",
         description: error.message || "Could not prepare send confirmation",
@@ -455,6 +441,7 @@ export default function EventsPage() {
           }
           confirmLabel={pendingAction?.type === "delete" ? "Delete" : "Send"}
           destructive={pendingAction?.type === "delete"}
+          costly={pendingAction?.type === "send" || pendingAction?.type === "sendAgain"}
           loading={confirmLoading}
           onConfirm={async () => {
             if (!pendingAction) return

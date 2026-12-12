@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
   cn,
@@ -54,7 +55,7 @@ export function MemorialMessageChannelPreview({ className }: Props) {
   return (
     <section className={className}>
       <div className="text-center">
-        <h3 className="text-xl font-semibold text-foreground">Preview your message</h3>
+        <h2 className="text-xl font-semibold text-foreground">Preview your message</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground">
           Calm, respectful layouts for email and messaging channels. Switch tabs to compare how the same notice reads on each
           surface.
@@ -85,6 +86,9 @@ export function MemorialMessageChannelPreview({ className }: Props) {
             Telegram
           </TabsTrigger>
         </TabsList>
+        <TabsContent value="email" className="hidden" />
+        <TabsContent value="whatsapp" className="hidden" />
+        <TabsContent value="telegram" className="hidden" />
       </Tabs>
 
       <div key={previewKey} className={cn("mt-4", panelMotion)}>
@@ -94,7 +98,7 @@ export function MemorialMessageChannelPreview({ className }: Props) {
               <div className="grid gap-2">
                 <Label className="text-xs uppercase tracking-wide text-muted-foreground">Email template</Label>
                 <Select value={emailVariant} onValueChange={(v) => setEmailVariant(v as MemorialEmailVariant)}>
-                  <SelectTrigger className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-primary/40">
+                  <SelectTrigger aria-label="Email template" className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-primary/40">
                     <SelectValue placeholder="Template" />
                   </SelectTrigger>
                   <SelectContent>

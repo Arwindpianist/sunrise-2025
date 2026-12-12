@@ -14,6 +14,7 @@ import {
 import { toast } from "@/components/ui/use-toast"
 import { Plus, Edit2, Trash2, Palette } from "lucide-react"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { Field } from "@/components/ui/field"
 
 interface Category {
   id: string
@@ -177,26 +178,22 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="name" className="text-sm font-medium">
-                  Category Name
-                </label>
+              <Field id="category-name" label="Category name" required>
                 <Input
-                  id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleFormChange}
                   placeholder="e.g., Work, Family, Friends"
                   required
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Color</label>
+              <Field id="category-color" label="Color">
                 <div className="flex items-center gap-2">
                   <div
                     className="w-8 h-8 rounded border-2 border-border"
                     style={{ backgroundColor: formData.color }}
+                    aria-hidden
                   />
                   <Input
                     name="color"
@@ -206,6 +203,8 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
                     className="flex-1"
                   />
                 </div>
+              </Field>
+              <div className="space-y-2">
                 <div className="flex flex-wrap gap-1 mt-2">
                   {PRESET_COLORS.map((color) => (
                     <button
@@ -231,7 +230,7 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
                 >
                   Cancel
                 </Button>
-                <Button type="submit" className="flex-1" disabled={isSubmitting}>
+                <Button type="submit" className="flex-1" disabled={isSubmitting} loading={isSubmitting}>
                   {isSubmitting ? "Saving..." : (isEditing ? "Update" : "Create")}
                 </Button>
               </div>
@@ -258,6 +257,7 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
                 variant="ghost"
                 size="sm"
                 onClick={() => openEditDialog(category)}
+                aria-label={`Edit ${category.name}`}
               >
                 <Edit2 className="h-4 w-4" />
               </Button>
@@ -265,6 +265,7 @@ export default function CategoryManager({ onCategoryChange }: CategoryManagerPro
                 variant="ghost"
                 size="sm"
                 onClick={() => setPendingDeleteId(category.id)}
+                aria-label={`Delete ${category.name}`}
               >
                 <Trash2 className="h-4 w-4" />
               </Button>

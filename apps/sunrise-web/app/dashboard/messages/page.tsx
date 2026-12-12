@@ -7,7 +7,10 @@ import { useSubscription } from "@/components/providers/subscription-provider"
 import { SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { toast } from "@/components/ui/use-toast"
 import { useBrand } from "@repo/ui/brand-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -123,7 +126,9 @@ export default function MessagesPage() {
     }
   })
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [resending, setResending] = useState<string | null>(null)
+  const [pendingResendId, setPendingResendId] = useState<string | null>(null)
   const { subscription } = useSubscription()
   const tokenPrice =
     subscription?.features?.tokenPrice ??
@@ -145,6 +150,7 @@ export default function MessagesPage() {
   const fetchMessages = async () => {
     try {
       setLoading(true)
+      setLoadError(null)
 
       const res = await fetch("/api/dashboard/messages", { credentials: "include" })
       if (res.status === 401) {
@@ -347,6 +353,7 @@ export default function MessagesPage() {
       calculateStats(allMessages)
     } catch (error) {
       console.error('Error fetching messages:', error)
+      setLoadError(error instanceof Error ? error.message : "Could not load messages")
     } finally {
       setLoading(false)
     }
@@ -397,7 +404,11 @@ export default function MessagesPage() {
       const balance = typeof balJson.balance === "number" ? balJson.balance : 0
 
       if (balance < 1) {
-        alert('Insufficient tokens to resend. Please purchase more tokens.')
+        toast({
+          title: "Not enough tokens",
+          description: "Add tokens before you resend this message.",
+          variant: "destructive",
+        })
         return
       }
 
@@ -405,7 +416,11 @@ export default function MessagesPage() {
       router.push(`/dashboard/events/${eventId}?resend=true`)
     } catch (error) {
       console.error('Error preparing resend:', error)
-      alert('Error preparing resend. Please try again.')
+      toast({
+        title: "Could not prepare resend",
+        description: "Please try again.",
+        variant: "destructive",
+      })
     } finally {
       setResending(null)
     }
@@ -465,7 +480,7 @@ export default function MessagesPage() {
   }
 
   if (!user || !mounted) {
-    return null
+    return <TablePageSkeleton />
   }
 
   return (
@@ -475,7 +490,7 @@ export default function MessagesPage() {
         <div className="mb-6 sm:mb-8">
           <Card className="border border-border/80 bg-card shadow-lg">
             <CardContent className="pt-6 pb-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <PageHeader
                     className="mb-0"
@@ -485,11 +500,10 @@ export default function MessagesPage() {
                 </div>
                 <Button
                   onClick={fetchMessages}
-                  disabled={loading}
+                  loading={loading}
                   variant="outline"
-                  className="border-primary text-primary hover:bg-primary/10"
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className="h-4 w-4 mr-2" />
                   Refresh
                 </Button>
               </div>
@@ -694,7 +708,15 @@ export default function MessagesPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <PageSkeleton cards={2} />
+              <TablePageSkeleton />
+            ) : loadError ? (
+              <ErrorState
+                title="Could not load messages"
+                description={loadError}
+                onRetry={() => {
+                  void fetchMessages()
+                }}
+              />
             ) : eventMessages.length === 0 ? (
               <EmptyState
                 icon={<Send />}
@@ -741,9 +763,9 @@ export default function MessagesPage() {
                             </div>
                           )}
                         </div>
-                        <h3 className="font-medium text-foreground truncate">
+                        <h2 className="font-medium text-foreground truncate">
                           {eventMessage.event_title}
-                        </h3>
+                        </h2>
                         <div className="flex gap-1">
                           {eventMessage.email_recipients > 0 && (
                             <Badge variant="outline" className="text-xs">
@@ -825,11 +847,12 @@ export default function MessagesPage() {
                             variant="outline"
                             size="sm"
                             className="border-green-600 text-green-600 hover:bg-green-500/10 dark:border-green-500 dark:text-green-400"
-                            onClick={() => handleResendEvent(eventMessage.event_id)}
+                            onClick={() => setPendingResendId(eventMessage.event_id)}
                             disabled={resending === eventMessage.event_id}
+                            loading={resending === eventMessage.event_id}
                           >
-                            <RefreshCw className={`h-4 w-4 mr-1 ${resending === eventMessage.event_id ? 'animate-spin' : ''}`} />
-                            {resending === eventMessage.event_id ? 'Preparing...' : 'Re-send'}
+                            <RefreshCw className="h-4 w-4 mr-1" />
+                            Re-send
                           </Button>
                         </>
                       ) : (
@@ -851,6 +874,22 @@ export default function MessagesPage() {
           </CardContent>
         </Card>
       </div>
+      <ConfirmDialog
+        open={pendingResendId !== null}
+        onOpenChange={(open) => {
+          if (!open && !resending) setPendingResendId(null)
+        }}
+        title="Resend this event?"
+        description="You will open the event and confirm the send. Tokens are charged only for successful sends."
+        confirmLabel="Continue"
+        costly
+        loading={Boolean(resending)}
+        onConfirm={async () => {
+          if (!pendingResendId) return
+          await handleResendEvent(pendingResendId)
+          setPendingResendId(null)
+        }}
+      />
     </div>
   )
 } 

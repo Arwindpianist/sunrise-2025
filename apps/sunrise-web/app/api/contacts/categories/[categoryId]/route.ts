@@ -6,9 +6,10 @@ export const dynamic = 'force-dynamic'
 
 export async function PUT(
   request: Request,
-  { params }: { params: { categoryId: string } }
+  { params }: { params: Promise<{ categoryId: string }> }
 ) {
   try {
+    const { categoryId } = await params
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
 
@@ -43,7 +44,7 @@ export async function PUT(
     const { data: existingCategory, error: fetchError } = await supabase
       .from('contact_categories')
       .select('*')
-      .eq('id', params.categoryId)
+      .eq('id', categoryId)
       .eq('user_id', session.user.id)
       .single()
 
@@ -64,7 +65,7 @@ export async function PUT(
         name: name.trim(),
         color: color || existingCategory.color,
       })
-      .eq('id', params.categoryId)
+      .eq('id', categoryId)
       .eq('user_id', session.user.id)
       .select()
       .single()
@@ -110,9 +111,10 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { categoryId: string } }
+  { params }: { params: Promise<{ categoryId: string }> }
 ) {
   try {
+    const { categoryId } = await params
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
 
@@ -133,7 +135,7 @@ export async function DELETE(
     const { data: existingCategory, error: fetchError } = await supabase
       .from('contact_categories')
       .select('*')
-      .eq('id', params.categoryId)
+      .eq('id', categoryId)
       .eq('user_id', session.user.id)
       .single()
 
@@ -162,7 +164,7 @@ export async function DELETE(
     const { error: deleteError } = await supabase
       .from('contact_categories')
       .delete()
-      .eq('id', params.categoryId)
+      .eq('id', categoryId)
       .eq('user_id', session.user.id)
 
     if (deleteError) {

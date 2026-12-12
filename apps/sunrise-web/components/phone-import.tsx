@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/use-toast"
+import { Field } from "@/components/ui/field"
 import { Upload, FileText, Smartphone, Users, Share2, AlertCircle, ExternalLink, Plus, User } from "lucide-react"
 
 interface Category {
@@ -1202,88 +1203,69 @@ export default function PhoneImport({ categories, onImportComplete }: PhoneImpor
               <div className="space-y-3">
                 <label className="text-sm font-medium text-foreground">👤 Contact Details</label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label htmlFor="first_name" className="text-sm font-medium">
-                      First Name *
-                    </label>
+                  <Field id="first_name" label="First name" required>
                     <Input
-                      id="first_name"
                       name="first_name"
+                      autoComplete="given-name"
                       value={manualFormData.first_name}
                       onChange={(e) => setManualFormData({...manualFormData, first_name: e.target.value})}
                       required
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="last_name" className="text-sm font-medium">
-                      Last Name
-                    </label>
+                  </Field>
+                  <Field id="last_name" label="Last name">
                     <Input
-                      id="last_name"
                       name="last_name"
+                      autoComplete="family-name"
                       value={manualFormData.last_name}
                       onChange={(e) => setManualFormData({...manualFormData, last_name: e.target.value})}
                     />
-                  </div>
+                  </Field>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="text-sm font-medium">
-                      Email *
-                    </label>
+                  <Field id="email" label="Email" required>
                     <Input
-                      id="email"
                       name="email"
                       type="email"
+                      autoComplete="email"
                       value={manualFormData.email}
                       onChange={(e) => setManualFormData({...manualFormData, email: e.target.value})}
                       required
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="phone" className="text-sm font-medium">
-                      Phone
-                    </label>
+                  </Field>
+                  <Field id="phone" label="Phone">
                     <Input
-                      id="phone"
                       name="phone"
                       type="tel"
+                      autoComplete="tel"
                       value={manualFormData.phone}
                       onChange={(e) => setManualFormData({...manualFormData, phone: e.target.value})}
                     />
-                  </div>
+                  </Field>
                 </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="telegram_chat_id" className="text-sm font-medium">
-                    Telegram Chat ID
-                  </label>
+                <Field
+                  id="telegram_chat_id"
+                  label="Telegram chat ID"
+                  helper="Optional: Allows sending Telegram messages to this contact"
+                >
                   <Input
-                    id="telegram_chat_id"
                     name="telegram_chat_id"
                     value={manualFormData.telegram_chat_id}
                     onChange={(e) => setManualFormData({...manualFormData, telegram_chat_id: e.target.value})}
                     placeholder="e.g., 123456789"
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Optional: Allows sending Telegram messages to this contact
-                  </p>
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <label htmlFor="notes" className="text-sm font-medium">
-                    Notes
-                  </label>
+                <Field id="notes" label="Notes">
                   <textarea
-                    id="notes"
                     name="notes"
                     value={manualFormData.notes}
                     onChange={(e) => setManualFormData({...manualFormData, notes: e.target.value})}
                     rows={3}
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   />
-                </div>
+                </Field>
               </div>
 
               <div className="space-y-3">

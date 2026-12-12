@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { TablePageSkeleton } from "@/components/ui/page-skeleton"
 
 export default function ContactsLoading() {
-  return <PageSkeleton />
+  return <TablePageSkeleton />
 }

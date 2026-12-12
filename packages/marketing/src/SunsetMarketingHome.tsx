@@ -18,6 +18,7 @@ import {
   CardContent,
   Progress,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
   cn,
@@ -206,6 +207,9 @@ export function SunsetMarketingHome({
               Follow up
             </TabsTrigger>
           </TabsList>
+          <TabsContent value="create" className="hidden" />
+          <TabsContent value="send" className="hidden" />
+          <TabsContent value="track" className="hidden" />
         </Tabs>
         <div
           key={marketingTab}
@@ -270,7 +274,7 @@ export function SunsetMarketingHome({
 
         <section className="sunset-panel rounded-3xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Explore by moment</h3>
+            <h2 className="text-xl font-semibold text-foreground">Explore by moment</h2>
             <div className="inline-flex rounded-full border border-border bg-muted/50 p-1 text-sm">
               {[
                 { key: "service", label: "Service" },
@@ -284,7 +288,7 @@ export function SunsetMarketingHome({
                   className={cn(
                     "rounded-full px-3 py-1.5 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
                     activeUseCase === item.key
-                      ? "scale-[1.02] bg-card font-medium text-primary shadow-sm ring-1 ring-primary/30"
+                      ? "scale-[1.02] bg-card font-medium text-foreground shadow-sm ring-1 ring-primary/40"
                       : "text-muted-foreground hover:scale-[1.02] hover:text-foreground",
                   )}
                 >
@@ -318,7 +322,7 @@ export function SunsetMarketingHome({
 
         <section className="sunset-panel rounded-3xl border border-border bg-card/80 p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-xl font-semibold text-foreground">Interactive send estimator</h3>
+            <h2 className="text-xl font-semibold text-foreground">Interactive send estimator</h2>
             <p className="text-sm text-muted-foreground">Preview cost behaviour as recipient volume grows (shared wallet).</p>
           </div>
 
@@ -410,7 +414,7 @@ export function SunsetMarketingHome({
         </section>
 
         <div className="sunset-panel rounded-3xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur">
-          <h3 className="text-xl font-semibold text-foreground">Why teams choose Sunset</h3>
+          <h2 className="text-xl font-semibold text-foreground">Why teams choose Sunset</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
               '"Finally a tool that does not feel like party invitations when we are grieving."',

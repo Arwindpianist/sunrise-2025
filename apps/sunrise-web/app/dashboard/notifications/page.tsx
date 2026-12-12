@@ -20,7 +20,9 @@ import {
 import { cn } from "@/lib/utils"
 import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { ListSkeleton } from "@/components/ui/page-skeleton"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 interface Notification {
   id: string
@@ -39,6 +41,11 @@ export default function NotificationsPage() {
   const { user } = useSupabase()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [markingAll, setMarkingAll] = useState(false)
+  const [markingId, setMarkingId] = useState<string | null>(null)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     if (!user) {
@@ -50,6 +57,7 @@ export default function NotificationsPage() {
 
   const fetchNotifications = async () => {
     try {
+      setLoadError(null)
       const res = await fetch("/api/notifications", { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
@@ -62,6 +70,7 @@ export default function NotificationsPage() {
       setNotifications(payload.notifications || [])
     } catch (error) {
       console.error("Error fetching notifications:", error)
+      setLoadError("Failed to load notifications")
       toast({
         title: "Error",
         description: "Failed to load notifications",
@@ -74,6 +83,7 @@ export default function NotificationsPage() {
 
   const markAsRead = async (notificationId: string) => {
     try {
+      setMarkingId(notificationId)
       const res = await fetch(`/api/notifications/${notificationId}`, {
         method: "PATCH",
         credentials: "include",
@@ -97,6 +107,8 @@ export default function NotificationsPage() {
         description: error.message || "Failed to mark notification as read",
         variant: "destructive",
       })
+    } finally {
+      setMarkingId(null)
     }
   }
 
@@ -123,6 +135,7 @@ export default function NotificationsPage() {
   }
 
   const markAllAsRead = async () => {
+    setMarkingAll(true)
     try {
       const res = await fetch("/api/notifications", {
         method: "PATCH",
@@ -152,6 +165,8 @@ export default function NotificationsPage() {
         description: error.message || "Failed to mark all notifications as read",
         variant: "destructive",
       })
+    } finally {
+      setMarkingAll(false)
     }
   }
 
@@ -180,7 +195,22 @@ export default function NotificationsPage() {
   }
 
   if (isLoading) {
-    return <PageSkeleton cards={2} />
+    return <ListSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState
+          title="Could not load notifications"
+          description={loadError}
+          onRetry={() => {
+            setIsLoading(true)
+            void fetchNotifications()
+          }}
+        />
+      </div>
+    )
   }
 
   const unreadCount = notifications.filter((n) => !n.is_read).length
@@ -208,6 +238,7 @@ export default function NotificationsPage() {
             variant="outline"
             size="sm"
             className="w-full sm:w-auto"
+            loading={markingAll}
           >
             Mark all as read
           </Button>
@@ -219,6 +250,11 @@ export default function NotificationsPage() {
           icon={<Bell />}
           title="No notifications yet"
           description="You will see important alerts and messages here."
+          action={
+            <Button variant="brand" onClick={() => router.push("/dashboard/events")}>
+              Open events
+            </Button>
+          }
         />
       ) : (
         <div className="space-y-3">
@@ -303,6 +339,8 @@ export default function NotificationsPage() {
                           size="sm"
                           variant="outline"
                           className="flex-1 sm:flex-none"
+                          loading={markingId === notification.id}
+                          disabled={markingId === notification.id}
                           onClick={() => void markAsRead(notification.id)}
                         >
                           Mark as read
@@ -311,7 +349,7 @@ export default function NotificationsPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => void deleteNotification(notification.id)}
+                          onClick={() => setPendingDeleteId(notification.id)}
                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         aria-label="Delete notification"
                       >
@@ -325,6 +363,27 @@ export default function NotificationsPage() {
           ))}
         </div>
       )}
+      <ConfirmDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setPendingDeleteId(null)
+        }}
+        title="Delete this notification?"
+        description="This notification will be removed from your list."
+        confirmLabel="Delete"
+        destructive
+        loading={deleting}
+        onConfirm={async () => {
+          if (!pendingDeleteId) return
+          setDeleting(true)
+          try {
+            await deleteNotification(pendingDeleteId)
+            setPendingDeleteId(null)
+          } finally {
+            setDeleting(false)
+          }
+        }}
+      />
     </div>
   )
 }

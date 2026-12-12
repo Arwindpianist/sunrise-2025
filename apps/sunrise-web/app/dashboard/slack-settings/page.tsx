@@ -8,7 +8,8 @@ import SlackSetup from '@/components/slack-setup'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, MessageSquare, Settings, Lock } from 'lucide-react'
-import { PageSkeleton } from '@/components/ui/page-skeleton'
+import { FormSkeleton } from '@/components/ui/page-skeleton'
+import { PageHeader } from '@/components/ui/page-header'
 
 export default function SlackSettingsPage() {
   const router = useRouter()
@@ -31,7 +32,7 @@ export default function SlackSettingsPage() {
 
   if (!mounted || subscriptionLoading) {
     return (
-      <PageSkeleton />
+      <FormSkeleton />
     )
   }
 
@@ -67,12 +68,7 @@ export default function SlackSettingsPage() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold text-primary">
-              Slack Settings
-            </h1>
-            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Configure your Slack integration</p>
-          </div>
+          <PageHeader className="mb-0 min-w-0 flex-1" title="Slack settings" description="Configure your Slack integration" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">

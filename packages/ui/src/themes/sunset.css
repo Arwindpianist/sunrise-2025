@@ -70,7 +70,7 @@
     --sunset-wordmark-mid: color-mix(in oklab, var(--color-primary) 70%, var(--color-sunset-pink));
     --sunset-slider-fill-start: color-mix(in oklab, var(--color-primary) 78%, var(--color-sunset-pink));
     --sunset-slider-fill-end: color-mix(in oklab, var(--color-primary) 58%, var(--color-sunset-cyan));
-    --sunset-slider-track: color-mix(in oklab, var(--color-muted) 84%, transparent);
+    --sunset-slider-track: color-mix(in oklab, var(--color-foreground) 42%, var(--color-muted));
     --sunset-success-bg: color-mix(in oklab, var(--color-sunset-green) 18%, transparent);
     --sunset-success-border: color-mix(in oklab, var(--color-sunset-green) 38%, transparent);
     --sunset-success-fg: color-mix(in oklab, var(--color-foreground) 80%, var(--color-sunset-green));

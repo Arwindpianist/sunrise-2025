@@ -1,6 +1,6 @@
 "use client"
 
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import {
   Select,
   SelectContent,
@@ -20,13 +20,12 @@ type Props = {
 export default function AudienceStep({ categories, estimatedRecipients, value, onChange }: Props) {
   return (
     <div className="grid gap-4">
-      <div className="grid gap-2">
-        <Label>Recipient group</Label>
+      <Field id="event-recipient-group" label="Recipient group">
         <Select
           value={value.categoryId}
           onValueChange={(nextValue) => onChange("categoryId", nextValue)}
         >
-          <SelectTrigger>
+          <SelectTrigger id="event-recipient-group">
             <SelectValue placeholder="Choose who should receive this event" />
           </SelectTrigger>
           <SelectContent>
@@ -47,7 +46,7 @@ export default function AudienceStep({ categories, estimatedRecipients, value, o
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </Field>
       <p className="text-sm text-muted-foreground">
         Estimated recipients: <span className="font-semibold">{estimatedRecipients}</span>
       </p>

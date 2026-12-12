@@ -11,6 +11,9 @@ import { Badge } from '@/components/ui/badge'
 import { MessageSquare, ExternalLink, CheckCircle, XCircle, Settings } from 'lucide-react'
 import { toast } from '@/components/ui/use-toast'
 import { useBrand } from "@repo/ui/brand-provider"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { Field } from "@/components/ui/field"
+import { ErrorState } from "@/components/ui/error-state"
 
 export default function DiscordSetup() {
   const isSunset = useBrand() === "sunset"
@@ -20,6 +23,8 @@ export default function DiscordSetup() {
   const [isTesting, setIsTesting] = useState(false)
   const [isConnected, setIsConnected] = useState(false)
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null)
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     if (user) {
@@ -29,8 +34,9 @@ export default function DiscordSetup() {
 
   const fetchDiscordSettings = async () => {
     try {
+      setLoadError(null)
       const res = await fetch("/api/user/integrations/discord", { credentials: "include" })
-      if (!res.ok) return
+      if (!res.ok) throw new Error("Could not load Discord settings")
       const data = await res.json()
       if (data.discord_webhook_url) {
         setWebhookUrl(data.discord_webhook_url)
@@ -38,6 +44,7 @@ export default function DiscordSetup() {
       }
     } catch (error) {
       console.error('Error fetching Discord settings:', error)
+      setLoadError('Could not load Discord settings.')
     }
   }
 
@@ -168,6 +175,13 @@ export default function DiscordSetup() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 sm:space-y-6">
+        {loadError ? (
+          <ErrorState
+            title="Could not load Discord settings"
+            description={loadError}
+            onRetry={() => void fetchDiscordSettings()}
+          />
+        ) : null}
         {isConnected && (
           <Alert className="border-green-200 bg-green-50">
             <CheckCircle className="h-4 w-4 text-green-600" />
@@ -177,20 +191,21 @@ export default function DiscordSetup() {
           </Alert>
         )}
 
-        <div className="space-y-2">
-          <Label htmlFor="webhook-url">Discord Webhook URL</Label>
+        <Field
+          id="webhook-url"
+          label="Discord webhook URL"
+          required
+          helper="This webhook URL will be used to send all your Discord messages. Supports both main Discord and PTB domains."
+        >
           <Input
-            id="webhook-url"
             type="url"
             placeholder="https://discord.com/api/webhooks/..."
             value={webhookUrl}
             onChange={(e) => setWebhookUrl(e.target.value)}
             className="font-mono text-xs sm:text-sm"
+            autoComplete="off"
           />
-          <p className="text-xs sm:text-sm text-gray-600">
-            This webhook URL will be used to send all your Discord messages. Supports both main Discord and PTB (Public Test Build) domains.
-          </p>
-        </div>
+        </Field>
 
         <div className="space-y-2">
           <Label>How to get your Discord Webhook URL:</Label>
@@ -218,6 +233,7 @@ export default function DiscordSetup() {
             <Button 
               onClick={saveWebhookUrl} 
               disabled={!webhookUrl || isLoading}
+              loading={isLoading}
               className="w-full sm:flex-1"
             >
               {isLoading ? "Saving..." : "Connect Discord"}
@@ -227,14 +243,16 @@ export default function DiscordSetup() {
               <Button 
                 onClick={testWebhook} 
                 disabled={isTesting}
+                loading={isTesting}
                 variant="outline"
                 className="w-full sm:flex-1"
               >
                 {isTesting ? "Testing..." : "Test Connection"}
               </Button>
               <Button 
-                onClick={removeWebhook} 
+                onClick={() => setConfirmDisconnect(true)} 
                 disabled={isLoading}
+                loading={isLoading}
                 variant="destructive"
                 className="w-full sm:w-auto"
               >
@@ -270,6 +288,19 @@ export default function DiscordSetup() {
           </ul>
         </div>
       </CardContent>
+      <ConfirmDialog
+        open={confirmDisconnect}
+        onOpenChange={setConfirmDisconnect}
+        title="Disconnect Discord?"
+        description="This removes the saved Discord webhook. Event messages will stop posting to Discord until you connect again."
+        confirmLabel="Disconnect"
+        destructive
+        loading={isLoading}
+        onConfirm={async () => {
+          await removeWebhook()
+          setConfirmDisconnect(false)
+        }}
+      />
     </Card>
   )
 } 

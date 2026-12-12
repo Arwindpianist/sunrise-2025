@@ -13,7 +13,10 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { useBrand } from "@repo/ui/brand-provider"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
+import { PageHeader } from "@/components/ui/page-header"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
 
 interface Contact {
   id: string
@@ -36,6 +39,7 @@ export default function ExportContactsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isExporting, setIsExporting] = useState(false)
   const [contactCount, setContactCount] = useState(0)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) {
@@ -49,6 +53,7 @@ export default function ExportContactsPage() {
   const fetchContacts = async () => {
     try {
       setIsLoading(true)
+      setLoadError(null)
 
       const res = await fetch("/api/contacts", { credentials: "include" })
       if (res.status === 401) {
@@ -64,6 +69,7 @@ export default function ExportContactsPage() {
       setContactCount(Array.isArray(data) ? data.length : 0)
     } catch (error) {
       console.error('Error fetching contacts:', error)
+      setLoadError("Failed to fetch contacts")
       toast({
         title: "Error",
         description: "Failed to fetch contacts",
@@ -177,11 +183,32 @@ export default function ExportContactsPage() {
   }
 
   if (isLoading) {
-    return <PageSkeleton cards={2} />
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto p-6">
+        <ErrorState title="Could not load contacts" description={loadError} onRetry={() => void fetchContacts()} />
+      </div>
+    )
   }
 
   return (
     <div className="container mx-auto p-6 space-y-6">
+      <PageHeader title="Export contacts" description="Download your contacts as a CSV or Google Contacts file." />
+      {contacts.length === 0 ? (
+        <EmptyState
+          icon={<Users />}
+          title="No contacts to export"
+          description="Add contacts before you export them."
+          action={
+            <Button variant="brand" onClick={() => router.push("/dashboard/contacts")}>
+              Add contacts
+            </Button>
+          }
+        />
+      ) : null}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -238,7 +265,7 @@ export default function ExportContactsPage() {
 
           {/* Export Options */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Export Options</h3>
+            <h2 className="text-lg font-semibold">Export Options</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Simple CSV Export */}
@@ -246,7 +273,7 @@ export default function ExportContactsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Download className="h-4 w-4 text-primary" />
-                    <h4 className="font-medium">Simple CSV Format</h4>
+                    <h3 className="font-medium">Simple CSV Format</h3>
                   </div>
                   <p className="text-sm text-muted-foreground mb-4">
                     Export contacts in a simple CSV format with basic fields. 
@@ -254,11 +281,12 @@ export default function ExportContactsPage() {
                   </p>
                   <Button 
                     onClick={exportToCSV}
-                    disabled={isExporting || contactCount === 0}
+                    loading={isExporting}
+                    disabled={contactCount === 0}
                     className="w-full"
                     variant="outline"
                   >
-                    {isExporting ? 'Exporting...' : 'Export Simple CSV'}
+                    Export Simple CSV
                   </Button>
                 </CardContent>
               </Card>
@@ -268,7 +296,7 @@ export default function ExportContactsPage() {
                 <CardContent className="p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <Download className="h-4 w-4 text-blue-500" />
-                    <h4 className="font-medium">Google Contacts Format</h4>
+                    <h3 className="font-medium">Google Contacts Format</h3>
                   </div>
                   <p className="text-sm text-muted-foreground mb-4">
                     Export contacts in Google Contacts format.
@@ -276,11 +304,12 @@ export default function ExportContactsPage() {
                   </p>
                   <Button 
                     onClick={exportToGoogleFormat}
-                    disabled={isExporting || contactCount === 0}
+                    loading={isExporting}
+                    disabled={contactCount === 0}
                     className="w-full"
                     variant="outline"
                   >
-                    {isExporting ? 'Exporting...' : 'Export Google Format'}
+                    Export Google Format
                   </Button>
                 </CardContent>
               </Card>
@@ -289,7 +318,7 @@ export default function ExportContactsPage() {
 
           {/* Export Instructions */}
           <div className={isSunset ? "bg-primary/10 border border-primary/35 rounded-lg p-4" : "bg-blue-50 border border-blue-200 rounded-lg p-4"}>
-            <h4 className={`font-medium mb-2 ${isSunset ? "text-foreground" : "text-sky-600"}`}>How to Import Exported Contacts</h4>
+            <h3 className={`font-medium mb-2 ${isSunset ? "text-foreground" : "text-sky-600"}`}>How to Import Exported Contacts</h3>
             <div className={`text-sm space-y-2 ${isSunset ? "text-muted-foreground" : "text-blue-700"}`}>
               <p><strong>{`For ${productName} Import:`}</strong> Use the "Simple CSV Format" export and import via the contacts page.</p>
               <p><strong>For Google Contacts:</strong> Use the "Google Contacts Format" export and import into Google Contacts.</p>

@@ -178,7 +178,7 @@ export default function GDPRBanner() {
             <div className="p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-foreground">Cookie Preferences</h3>
-                <Button variant="ghost" size="sm" onClick={() => setShowSettings(false)}>
+                <Button variant="ghost" size="sm" onClick={() => setShowSettings(false)} aria-label="Close cookie preferences">
                   <X className="h-4 w-4" />
                 </Button>
               </div>

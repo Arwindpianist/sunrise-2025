@@ -6,7 +6,16 @@ import { useBrand } from "@repo/ui/brand-provider"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
 type BrandKey = "sunrise" | "sunset"
@@ -58,23 +67,23 @@ function MixBar({
     <div className="space-y-2">
       <div className="flex h-3 overflow-hidden rounded-full bg-muted">
         <div
-          className="bg-orange-500 transition-all"
+          className="bg-primary transition-all"
           style={{ width: `${sunrisePct}%` }}
           title={`${sunriseLabel}: ${sunrise}`}
         />
         <div
-          className="bg-primary transition-all"
+          className="bg-foreground/70 transition-all"
           style={{ width: `${sunsetPct}%` }}
           title={`${sunsetLabel}: ${sunset}`}
         />
       </div>
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span>
-          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-orange-500" />
+          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-primary" />
           {sunriseLabel}: {sunrise}
         </span>
         <span>
-          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-primary" />
+          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-foreground/70" />
           {sunsetLabel}: {sunset}
         </span>
       </div>
@@ -124,7 +133,7 @@ export default function StatisticsPage() {
   }, [user, range, load, router])
 
   if (!user) {
-    return <PageSkeleton />
+    return <StatsSkeleton />
   }
 
   return (
@@ -154,11 +163,15 @@ export default function StatisticsPage() {
       </div>
 
       {loading ? (
-        <PageSkeleton cards={2} />
+        <StatsSkeleton />
       ) : error ? (
-        <p className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </p>
+        <ErrorState
+          title="Could not load statistics"
+          description={error}
+          onRetry={() => {
+            void load(range)
+          }}
+        />
       ) : data ? (
         <div className="space-y-10">
           <section className="grid gap-4 sm:grid-cols-3">
@@ -209,37 +222,37 @@ export default function StatisticsPage() {
 
           <section className="space-y-4">
             <h2 className="text-lg font-semibold tracking-tight">By channel</h2>
-            <div className="overflow-x-auto rounded-2xl border border-border/80">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <thead className="border-b border-border bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Channel</th>
-                    <th className="px-4 py-3 font-medium">Sunrise msgs</th>
-                    <th className="px-4 py-3 font-medium">Sunset msgs</th>
-                    <th className="px-4 py-3 font-medium">Sunrise tokens</th>
-                    <th className="px-4 py-3 font-medium">Sunset tokens</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <div className="rounded-2xl border border-border/80">
+              <Table className="min-w-[32rem] text-left text-sm">
+                <TableHeader className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="px-4 py-3 font-medium">Channel</TableHead>
+                    <TableHead className="px-4 py-3 font-medium">Sunrise msgs</TableHead>
+                    <TableHead className="px-4 py-3 font-medium">Sunset msgs</TableHead>
+                    <TableHead className="px-4 py-3 font-medium">Sunrise tokens</TableHead>
+                    <TableHead className="px-4 py-3 font-medium">Sunset tokens</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {CHANNELS.map((channel) => (
-                    <tr key={channel} className="border-b border-border/60 last:border-0">
-                      <td className="px-4 py-3 capitalize text-foreground">{channel}</td>
-                      <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                    <TableRow key={channel}>
+                      <TableCell className="px-4 py-3 capitalize text-foreground">{channel}</TableCell>
+                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
                         {data.byBrandChannel.messages.sunrise[channel]}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
                         {data.byBrandChannel.messages.sunset[channel]}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
                         {Math.round(data.byBrandChannel.tokens.sunrise[channel])}
-                      </td>
-                      <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
                         {Math.round(data.byBrandChannel.tokens.sunset[channel])}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </section>
 

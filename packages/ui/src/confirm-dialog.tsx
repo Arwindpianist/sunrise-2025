@@ -22,6 +22,7 @@ export interface ConfirmDialogProps {
   confirmLabel?: string
   cancelLabel?: string
   destructive?: boolean
+  costly?: boolean
   loading?: boolean
   onConfirm: () => void | Promise<void>
 }
@@ -34,16 +35,18 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   destructive = false,
+  costly = false,
   loading = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const cancelRef = React.useRef<HTMLButtonElement>(null)
+  const focusCancel = destructive || costly
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         onOpenAutoFocus={(event) => {
-          if (destructive) {
+          if (focusCancel) {
             event.preventDefault()
             cancelRef.current?.focus()
           }

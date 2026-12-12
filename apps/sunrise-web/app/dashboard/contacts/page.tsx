@@ -37,6 +37,8 @@ import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { ErrorState } from "@/components/ui/error-state"
+import { Field } from "@/components/ui/field"
 
 const PhoneImport = dynamic(() => import("@/components/phone-import"), {
   loading: () => (
@@ -96,6 +98,8 @@ export default function ContactsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const [pendingDelete, setPendingDelete] = useState<
     | { kind: "contact"; id: string }
     | { kind: "batch" }
@@ -204,12 +208,14 @@ export default function ContactsPage() {
 
   const fetchContacts = async () => {
     try {
+      setLoadError(null)
       const response = await fetch("/api/contacts", { credentials: "include" })
       if (!response.ok) throw new Error("Failed to fetch contacts")
       const data = await response.json()
       setContacts(data)
       setFilteredContacts(data)
     } catch (error: any) {
+      setLoadError(error.message || "Failed to load contacts")
       toast({
         title: "Error",
         description: error.message || "Failed to load contacts",
@@ -409,7 +415,25 @@ export default function ContactsPage() {
     }
   }
 
+  const validateContactForm = () => {
+    const nextErrors: Record<string, string> = {}
+    if (!formData.first_name.trim()) nextErrors.first_name = "Enter a first name."
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) nextErrors.email = "Enter a valid email address."
+    setFormErrors(nextErrors)
+    const firstError = Object.keys(nextErrors)[0]
+    if (firstError) {
+      const prefix = editingContact ? "edit" : "add"
+      document.getElementById(`${prefix}_${firstError}`)?.focus()
+      return false
+    }
+    return true
+  }
+
   const handleAddContact = async (e: React.FormEvent) => {
+    if (!validateContactForm()) {
+      e.preventDefault()
+      return
+    }
     e.preventDefault()
     setIsSubmitting(true)
 
@@ -476,6 +500,7 @@ export default function ContactsPage() {
   const handleEditContact = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingContact) return
+    if (!validateContactForm()) return
     setIsSubmitting(true)
 
     try {
@@ -962,38 +987,32 @@ Your info will stay private and only be used if I need to contact you. Thank You
                         }
                       }} className="space-y-3">
                         <div className="space-y-3">
-                          <div className="space-y-2">
-                            <Label htmlFor="title">Title</Label>
+                          <Field id="title" label="Title">
                             <Input
-                              id="title"
                               value={onboardingFormData.title}
                               onChange={(e) => setOnboardingFormData(prev => ({ ...prev, title: e.target.value }))}
                               placeholder={isSunset ? "e.g., Join the Family List" : "e.g., Join My Events"}
                             />
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="max_uses">Max Uses</Label>
+                          </Field>
+                          <Field id="max_uses" label="Max uses">
                             <Input
-                              id="max_uses"
                               type="number"
                               value={onboardingFormData.max_uses}
                               onChange={(e) => setOnboardingFormData(prev => ({ ...prev, max_uses: parseInt(e.target.value) || 100 }))}
                               min="1"
                               max="1000"
                             />
-                          </div>
+                          </Field>
                         </div>
                         
-                        <div className="space-y-2">
-                          <Label htmlFor="description">Description</Label>
+                        <Field id="description" label="Description">
                           <Textarea
-                            id="description"
                             value={onboardingFormData.description}
                             onChange={(e) => setOnboardingFormData(prev => ({ ...prev, description: e.target.value }))}
                             placeholder={isSunset ? "e.g., Join my contact list to receive memorial notices and remembrance updates" : "e.g., Join my contact list to receive event invitations and updates"}
                             rows={3}
                           />
-                        </div>
+                        </Field>
                         
                         <div className="space-y-2">
                           <Label htmlFor="expires_at">Expires At (Optional)</Label>
@@ -1031,38 +1050,32 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 
                 <form onSubmit={handleEditLink} className="space-y-4">
                   <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="edit_title">Title</Label>
+                    <Field id="edit_title" label="Title">
                       <Input
-                        id="edit_title"
                         value={onboardingFormData.title}
                         onChange={(e) => setOnboardingFormData(prev => ({ ...prev, title: e.target.value }))}
                         placeholder={isSunset ? "e.g., Join the Family List" : "e.g., Join My Events"}
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="edit_max_uses">Max Uses</Label>
+                    </Field>
+                    <Field id="edit_max_uses" label="Max uses">
                       <Input
-                        id="edit_max_uses"
                         type="number"
                         value={onboardingFormData.max_uses}
                         onChange={(e) => setOnboardingFormData(prev => ({ ...prev, max_uses: parseInt(e.target.value) || 100 }))}
                         min="1"
                         max="1000"
                       />
-                    </div>
+                    </Field>
                   </div>
                   
-                  <div className="space-y-2">
-                    <Label htmlFor="edit_description">Description</Label>
+                  <Field id="edit_description" label="Description">
                     <Textarea
-                      id="edit_description"
                       value={onboardingFormData.description}
                       onChange={(e) => setOnboardingFormData(prev => ({ ...prev, description: e.target.value }))}
                       placeholder={isSunset ? "e.g., Join my contact list to receive memorial notices and remembrance updates" : "e.g., Join my contact list to receive event invitations and updates"}
                       rows={3}
                     />
-                  </div>
+                  </Field>
                   
                   <div className="space-y-2">
                     <Label htmlFor="edit_expires_at">Expires At (Optional)</Label>
@@ -1114,6 +1127,8 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
+                    id="contact-search"
+                    aria-label="Search contacts"
                     placeholder="Search contacts..."
                     value={searchQuery}
                     onChange={(e) => handleSearch(e.target.value)}
@@ -1125,7 +1140,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 value={selectedCategory}
                 onValueChange={handleFilterCategoryChange}
               >
-                <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectTrigger id="contact-category-filter" aria-label="Filter contacts by category" className="w-full sm:w-[180px]">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1204,6 +1219,15 @@ Your info will stay private and only be used if I need to contact you. Thank You
         {/* Contacts Grid - Mobile Card Layout */}
         {isLoading ? (
           <PageSkeleton />
+        ) : loadError ? (
+          <ErrorState
+            title="Could not load contacts"
+            description={loadError}
+            onRetry={() => {
+              setIsLoading(true)
+              void fetchContacts()
+            }}
+          />
         ) : filteredContacts.length === 0 ? (
           <EmptyState
             icon={<User />}
@@ -1263,7 +1287,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Actions for ${contact.name || "contact"}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -1359,85 +1383,63 @@ Your info will stay private and only be used if I need to contact you. Thank You
             </DialogHeader>
             <form onSubmit={handleEditContact} className="space-y-4 px-4 sm:px-0 pb-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="edit_first_name" className="text-sm font-medium">
-                    First Name *
-                  </label>
+                <Field id="edit_first_name" label="First name" required error={formErrors.first_name}>
                   <Input
-                    id="edit_first_name"
                     name="first_name"
+                    autoComplete="given-name"
                     value={formData.first_name}
                     onChange={handleFormChange}
-                    required
                   />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="edit_last_name" className="text-sm font-medium">
-                    Last Name
-                  </label>
+                </Field>
+                <Field id="edit_last_name" label="Last name">
                   <Input
-                    id="edit_last_name"
                     name="last_name"
+                    autoComplete="family-name"
                     value={formData.last_name}
                     onChange={handleFormChange}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="edit_email" className="text-sm font-medium">
-                  Email *
-                </label>
+              <Field id="edit_email" label="Email" required error={formErrors.email}>
                 <Input
-                  id="edit_email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleFormChange}
-                  required
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <label htmlFor="edit_phone" className="text-sm font-medium">
-                  Phone
-                </label>
+              <Field id="edit_phone" label="Phone">
                 <Input
-                  id="edit_phone"
                   name="phone"
                   type="tel"
+                  autoComplete="tel"
                   value={formData.phone}
                   onChange={handleFormChange}
                   placeholder="+60 12-345 6789"
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <label htmlFor="edit_telegram_chat_id" className="text-sm font-medium">
-                  Telegram Chat ID
-                </label>
+              <Field id="edit_telegram_chat_id" label="Telegram chat ID" helper="Optional. Allows sending Telegram messages to this contact.">
                 <Input
-                  id="edit_telegram_chat_id"
                   name="telegram_chat_id"
                   value={formData.telegram_chat_id}
                   onChange={handleFormChange}
                   placeholder="e.g., 123456789"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Optional: Allows sending Telegram messages to this contact. 
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="h-auto p-0 text-xs text-primary hover:text-primary/90"
-                    onClick={() => {
-                      // Open onboarding link dialog to help user get chat ID
-                      setIsOnboardingDialogOpen(true)
-                    }}
-                  >
-                    Need help getting Chat ID?
-                  </Button>
-                </p>
-              </div>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-xs"
+                  onClick={() => {
+                    setIsOnboardingDialogOpen(true)
+                  }}
+                >
+                  Need help getting Chat ID?
+                </Button>
+              </Field>
 
               <div className="space-y-2">
                 <label htmlFor="edit_categories" className="text-sm font-medium">
@@ -1477,12 +1479,8 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="edit_notes" className="text-sm font-medium">
-                  Notes
-                </label>
+              <Field id="edit_notes" label="Notes">
                 <Textarea
-                  id="edit_notes"
                   name="notes"
                   value={formData.notes}
                   onChange={handleFormChange}
@@ -1490,7 +1488,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   className="resize-none"
                   placeholder="Add any additional notes about this contact..."
                 />
-              </div>
+              </Field>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-2">
                 <Button
@@ -1504,7 +1502,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 >
                   Cancel
                 </Button>
-                <Button type="submit" className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base" disabled={isSubmitting}>
+                <Button type="submit" className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base" disabled={isSubmitting} loading={isSubmitting}>
                   {isSubmitting ? "Saving..." : "Save Changes"}
                 </Button>
               </div>
@@ -1529,7 +1527,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   value={batchEditCategory}
                   onValueChange={setBatchEditCategory}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="batch_category">
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1561,9 +1559,9 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 <Button 
                   onClick={handleBatchEditCategory} 
                   className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base"
-                  disabled={isSubmitting}
+                  loading={isSubmitting}
                 >
-                  {isSubmitting ? "Updating..." : "Update Category"}
+                  Update Category
                 </Button>
               </div>
             </div>
@@ -1581,54 +1579,36 @@ Your info will stay private and only be used if I need to contact you. Thank You
             </DialogHeader>
             <form onSubmit={handleAddContact} className="space-y-4 px-4 sm:px-0 pb-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="add_first_name" className="text-sm font-medium">
-                    First Name *
-                  </label>
+                <Field id="add_first_name" label="First name" required error={formErrors.first_name}>
                   <Input
-                    id="add_first_name"
                     name="first_name"
                     autoComplete="given-name"
                     value={formData.first_name}
                     onChange={handleFormChange}
-                    required
                   />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="add_last_name" className="text-sm font-medium">
-                    Last Name
-                  </label>
+                </Field>
+                <Field id="add_last_name" label="Last name">
                   <Input
-                    id="add_last_name"
                     name="last_name"
                     autoComplete="family-name"
                     value={formData.last_name}
                     onChange={handleFormChange}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="add_email" className="text-sm font-medium">
-                  Email *
-                </label>
+              <Field id="add_email" label="Email" required error={formErrors.email}>
                 <Input
-                  id="add_email"
                   name="email"
                   type="email"
                   autoComplete="email"
                   value={formData.email}
                   onChange={handleFormChange}
-                  required
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <label htmlFor="add_phone" className="text-sm font-medium">
-                  Phone
-                </label>
+              <Field id="add_phone" label="Phone">
                 <Input
-                  id="add_phone"
                   name="phone"
                   type="tel"
                   autoComplete="tel"
@@ -1636,23 +1616,16 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   onChange={handleFormChange}
                   placeholder="+60 12-345 6789"
                 />
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <label htmlFor="add_telegram_chat_id" className="text-sm font-medium">
-                  Telegram Chat ID
-                </label>
+              <Field id="add_telegram_chat_id" label="Telegram chat ID" helper="Optional. Allows sending Telegram messages to this contact.">
                 <Input
-                  id="add_telegram_chat_id"
                   name="telegram_chat_id"
                   value={formData.telegram_chat_id}
                   onChange={handleFormChange}
                   placeholder="e.g., 123456789"
                 />
-                <p className="text-xs text-muted-foreground">
-                  Optional: Allows sending Telegram messages to this contact.
-                </p>
-              </div>
+              </Field>
 
               <div className="space-y-2">
                 <label htmlFor="add_categories" className="text-sm font-medium">
@@ -1692,12 +1665,8 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="add_notes" className="text-sm font-medium">
-                  Notes
-                </label>
+              <Field id="add_notes" label="Notes">
                 <Textarea
-                  id="add_notes"
                   name="notes"
                   value={formData.notes}
                   onChange={handleFormChange}
@@ -1705,7 +1674,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                   className="resize-none"
                   placeholder="Add any additional notes about this contact..."
                 />
-              </div>
+              </Field>
 
               <div className="flex flex-col sm:flex-row gap-2 pt-2">
                 <Button
@@ -1718,7 +1687,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                 >
                   Cancel
                 </Button>
-                <Button type="submit" className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base" disabled={isSubmitting}>
+                <Button type="submit" className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base" disabled={isSubmitting} loading={isSubmitting}>
                   {isSubmitting ? "Adding..." : "Add Contact"}
                 </Button>
               </div>

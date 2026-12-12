@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -59,6 +60,8 @@ export default function RegisterPage() {
     }
     setFieldErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
+      const firstId = Object.keys(nextErrors)[0]
+      document.getElementById(firstId)?.focus()
       setFormError(Object.values(nextErrors)[0])
       toast({
         title: "Check the form",
@@ -236,62 +239,48 @@ export default function RegisterPage() {
                   {formError}
                 </p>
               ) : null}
-              <div className="space-y-2">
-                <Label htmlFor="fullName">
-                  Preferred Name/Username <span className="text-destructive" aria-hidden>*</span>
-                </Label>
+              <Field id="fullName" label="Preferred Name/Username" required error={fieldErrors.fullName}>
                 <Input
-                  id="fullName"
                   type="text"
                   autoComplete="name"
                   placeholder="Your preferred name"
                   value={formData.fullName}
                   onChange={(e) => handleInputChange("fullName", e.target.value)}
-                  required
-                  aria-invalid={Boolean(fieldErrors.fullName)}
                 />
-                {fieldErrors.fullName ? <p className="text-sm text-destructive">{fieldErrors.fullName}</p> : null}
-              </div>
+              </Field>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">
-                  Email <span className="text-destructive" aria-hidden>*</span>
-                </Label>
+              <Field id="email" label="Email" required error={fieldErrors.email}>
                 <Input
-                  id="email"
                   type="email"
                   autoComplete="email"
                   placeholder="your@email.com"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  required
-                  aria-invalid={Boolean(fieldErrors.email)}
                 />
-                {fieldErrors.email ? <p className="text-sm text-destructive">{fieldErrors.email}</p> : null}
-              </div>
+              </Field>
 
-              <PasswordInput
-                id="password"
-                label="Password"
-                placeholder="Create a strong password"
-                value={formData.password}
-                onChange={(e) => handleInputChange("password", e.target.value)}
-                required
-                minLength={6}
-                autoComplete="new-password"
-                error={fieldErrors.password}
-              />
+              <Field id="password" label="Password" required error={fieldErrors.password}>
+                <PasswordInput
+                  placeholder="Create a strong password"
+                  value={formData.password}
+                  onChange={(e) => handleInputChange("password", e.target.value)}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  error={fieldErrors.password}
+                />
+              </Field>
 
-              <PasswordInput
-                id="confirmPassword"
-                label="Confirm Password"
-                placeholder="Confirm your password"
-                value={formData.confirmPassword}
-                onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                required
-                autoComplete="new-password"
-                error={fieldErrors.confirmPassword}
-              />
+              <Field id="confirmPassword" label="Confirm password" required error={fieldErrors.confirmPassword}>
+                <PasswordInput
+                  placeholder="Confirm your password"
+                  value={formData.confirmPassword}
+                  onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+                  required
+                  autoComplete="new-password"
+                  error={fieldErrors.confirmPassword}
+                />
+              </Field>
 
               <div className="space-y-4">
                 <div className="flex items-center space-x-2">

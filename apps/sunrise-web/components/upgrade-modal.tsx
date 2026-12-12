@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Check, X, Crown, Zap, Coins } from "lucide-react"
 import { SUBSCRIPTION_FEATURES, SubscriptionTier, getFeatureComparison } from "@/lib/subscription"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 interface UpgradeModalProps {
   isOpen: boolean
@@ -44,6 +45,7 @@ export default function UpgradeModal({
   onUpgrade
 }: UpgradeModalProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const [confirmUpgrade, setConfirmUpgrade] = useState(false)
   
   // Add safety checks to prevent undefined errors
   const currentFeatures = SUBSCRIPTION_FEATURES[currentTier] || SUBSCRIPTION_FEATURES.free
@@ -240,13 +242,29 @@ export default function UpgradeModal({
               Maybe Later
             </Button>
             <Button
-              onClick={handleUpgrade}
+              onClick={() => setConfirmUpgrade(true)}
               disabled={isLoading}
+              loading={isLoading}
               className={`flex-1 ${targetTier !== "free" ? tierCtaClass[targetTier] : "bg-muted text-foreground hover:bg-muted/80"}`}
             >
               {isLoading ? "Processing..." : `Upgrade to ${targetFeatures.name}`}
             </Button>
           </div>
+          <ConfirmDialog
+            open={confirmUpgrade}
+            onOpenChange={(open) => {
+              if (!open && !isLoading) setConfirmUpgrade(false)
+            }}
+            title={`Upgrade to ${targetFeatures.name}?`}
+            description="This starts the plan change. You review the charge before payment completes."
+            confirmLabel={`Upgrade to ${targetFeatures.name}`}
+            costly
+            loading={isLoading}
+            onConfirm={async () => {
+              await handleUpgrade()
+              setConfirmUpgrade(false)
+            }}
+          />
           
           {/* Money-back guarantee */}
           <div className="text-center text-sm text-muted-foreground">

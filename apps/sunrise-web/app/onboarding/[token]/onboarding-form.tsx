@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Field } from "@/components/ui/field"
+import { ErrorState } from "@/components/ui/error-state"
+import { FormSkeleton } from "@/components/ui/page-skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/use-toast"
 import { CheckCircle, User, Mail, Phone, MessageCircle, ExternalLink } from "lucide-react"
@@ -31,6 +33,8 @@ export function OnboardingForm({ token }: { token: string }) {
 
   const [link, setLink] = useState<OnboardingLink | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [showTelegramHelp, setShowTelegramHelp] = useState(false)
@@ -50,6 +54,7 @@ export function OnboardingForm({ token }: { token: string }) {
 
   const fetchLink = async () => {
     try {
+      setLoadError(null)
       const response = await fetch(`/api/onboarding-links/${token}`)
       const data = await response.json()
 
@@ -66,12 +71,12 @@ export function OnboardingForm({ token }: { token: string }) {
       setLink(data)
     } catch (error: unknown) {
       console.error("Error fetching link:", error)
+      setLoadError("Failed to load the onboarding link")
       toast({
         title: "Error",
         description: "Failed to load the onboarding link",
         variant: "destructive",
       })
-      router.push("/")
     } finally {
       setIsLoading(false)
     }
@@ -80,10 +85,17 @@ export function OnboardingForm({ token }: { token: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!formData.first_name || !formData.email || !formData.telegram_chat_id) {
+    const nextErrors: Record<string, string> = {}
+    if (!formData.first_name.trim()) nextErrors.first_name = "Enter your first name."
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) nextErrors.email = "Enter a valid email address."
+    if (!formData.telegram_chat_id.trim()) nextErrors.telegram_chat_id = "Enter your Telegram chat ID."
+    setFieldErrors(nextErrors)
+    const firstError = Object.keys(nextErrors)[0]
+    if (firstError) {
+      document.getElementById(firstError)?.focus()
       toast({
-        title: "Required Fields",
-        description: "First name, email, and Telegram Chat ID are required",
+        title: "Check the form",
+        description: nextErrors[firstError],
         variant: "destructive",
       })
       return
@@ -139,12 +151,20 @@ export function OnboardingForm({ token }: { token: string }) {
   }
 
   if (isLoading) {
+    return <FormSkeleton />
+  }
+
+  if (loadError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-muted border-t-primary" />
-          <p className="text-muted-foreground">Loading your invitation form…</p>
-        </div>
+      <div className="container mx-auto max-w-2xl px-4 py-12">
+        <ErrorState
+          title="Could not load this invitation"
+          description={loadError}
+          onRetry={() => {
+            setIsLoading(true)
+            void fetchLink()
+          }}
+        />
       </div>
     )
   }
@@ -174,7 +194,7 @@ export function OnboardingForm({ token }: { token: string }) {
       <div className="container mx-auto max-w-2xl px-4">
         <Card className="border-border bg-card/90 backdrop-blur-sm">
           <CardHeader className="text-center">
-            <CardTitle className="mb-2 text-3xl font-bold text-foreground">{link?.title || "Join Contact List"}</CardTitle>
+            <h1 className="mb-2 text-3xl font-bold text-foreground">{link?.title || "Join Contact List"}</h1>
             <p className="text-lg text-muted-foreground">
               {link?.description || "Add yourself to receive event invitations and updates"}
             </p>
@@ -194,109 +214,98 @@ export function OnboardingForm({ token }: { token: string }) {
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-4">
-                <h3 className="flex items-center text-lg font-semibold text-foreground">
+                <h2 className="flex items-center text-lg font-semibold text-foreground">
                   <User className="mr-2 h-5 w-5" />
                   Basic Information
-                </h3>
+                </h2>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="first_name">First Name *</Label>
+                  <Field id="first_name" label="First name" required error={fieldErrors.first_name}>
                     <Input
-                      id="first_name"
+                      autoComplete="given-name"
                       value={formData.first_name}
                       onChange={(e) => handleInputChange("first_name", e.target.value)}
                       placeholder="Enter your first name"
-                      required
                     />
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="last_name">Last Name</Label>
+                  <Field id="last_name" label="Last name">
                     <Input
-                      id="last_name"
+                      autoComplete="family-name"
                       value={formData.last_name}
                       onChange={(e) => handleInputChange("last_name", e.target.value)}
                       placeholder="Enter your last name"
                     />
-                  </div>
+                  </Field>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address *</Label>
+                <Field id="email" label="Email address" required error={fieldErrors.email}>
                   <Input
-                    id="email"
                     type="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     placeholder="Enter your email address"
-                    required
                   />
-                </div>
+                </Field>
               </div>
 
               <div className="space-y-4">
-                <h3 className="flex items-center text-lg font-semibold text-foreground">
+                <h2 className="flex items-center text-lg font-semibold text-foreground">
                   <Phone className="mr-2 h-5 w-5" />
                   Contact Methods
-                </h3>
+                </h2>
 
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone Number</Label>
+                <Field id="phone" label="Phone number">
                   <Input
-                    id="phone"
                     type="tel"
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value)}
                     placeholder="Enter your phone number"
                   />
-                </div>
+                </Field>
 
-                <div className="space-y-2">
-                  <Label htmlFor="telegram_chat_id" className="flex flex-wrap items-center gap-2">
-                    <MessageCircle className="h-4 w-4" />
-                    Telegram Chat ID *
-                    <Button type="button" variant="outline" size="sm" onClick={getTelegramChatId} className="h-6 px-2 text-xs">
-                      Get ID
-                    </Button>
-                  </Label>
-                  <div className="flex space-x-2">
-                    <Input
-                      id="telegram_chat_id"
-                      value={formData.telegram_chat_id}
-                      onChange={(e) => handleInputChange("telegram_chat_id", e.target.value)}
-                      placeholder="Enter your Telegram Chat ID"
-                      required
-                    />
-                    <Button type="button" variant="outline" onClick={() => setShowTelegramHelp(true)} className="px-3">
-                      Help
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">This allows us to send you Telegram messages for events</p>
+                <Field
+                  id="telegram_chat_id"
+                  label="Telegram chat ID"
+                  required
+                  error={fieldErrors.telegram_chat_id}
+                  helper="This allows us to send you Telegram messages for events."
+                >
+                  <Input
+                    value={formData.telegram_chat_id}
+                    onChange={(e) => handleInputChange("telegram_chat_id", e.target.value)}
+                    placeholder="Enter your Telegram Chat ID"
+                    inputMode="numeric"
+                  />
+                </Field>
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={getTelegramChatId}>
+                    Get ID
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setShowTelegramHelp(true)}>
+                    Help
+                  </Button>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">Additional Information</h3>
+                <h2 className="text-lg font-semibold text-foreground">Additional Information</h2>
 
-                <div className="space-y-2">
-                  <Label htmlFor="notes">Notes (Optional)</Label>
+                <Field id="notes" label="Notes">
                   <Textarea
-                    id="notes"
                     value={formData.notes}
                     onChange={(e) => handleInputChange("notes", e.target.value)}
                     placeholder="Any additional information you would like to share..."
                     rows={3}
                   />
-                </div>
+                </Field>
               </div>
 
-              <Button type="submit" disabled={isSubmitting} className="h-12 w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90">
+              <Button type="submit" disabled={isSubmitting} loading={isSubmitting} className="h-12 w-full">
                 {isSubmitting ? (
-                  <>
-                    <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                    Adding...
-                  </>
+                  "Adding..."
                 ) : (
                   <>
                     <CheckCircle className="mr-2 h-4 w-4" />

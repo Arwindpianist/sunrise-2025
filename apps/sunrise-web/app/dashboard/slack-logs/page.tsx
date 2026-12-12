@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { ArrowLeft, MessageSquare, CheckCircle, XCircle, Clock, Lock } from "lucide-react"
-import { PageSkeleton, ListSkeleton } from "@/components/ui/page-skeleton"
+import { TablePageSkeleton, ListSkeleton } from "@/components/ui/page-skeleton"
 import { PageHeader } from "@/components/ui/page-header"
 import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
 
 interface SlackLog {
   id: string
@@ -107,7 +108,7 @@ export default function SlackLogsPage() {
 
   if (!mounted || subscriptionLoading || status === "loading") {
     return (
-      <PageSkeleton />
+      <TablePageSkeleton />
     )
   }
 
@@ -137,12 +138,20 @@ export default function SlackLogsPage() {
           <PageHeader className="mb-0 min-w-0 flex-1" title="Slack Logs" description="View your Slack message history" />
         </div>
 
-        {(loadError || unavailable) && (
-          <Alert className="mb-6" variant={unavailable ? "default" : "destructive"}>
-            <AlertTitle>{unavailable ? "Logs unavailable" : "Could not load logs"}</AlertTitle>
-            <AlertDescription>{loadError ?? "Try again later or contact support if this persists."}</AlertDescription>
-          </Alert>
-        )}
+        {loadError ? (
+          <ErrorState
+            className="mb-6"
+            title="Could not load logs"
+            description={loadError}
+            onRetry={() => void fetchSlackLogs()}
+          />
+        ) : unavailable ? (
+          <ErrorState
+            className="mb-6"
+            title="Logs unavailable"
+            description="Try again later or contact support if this persists."
+          />
+        ) : null}
 
         {loading ? (
           <ListSkeleton />

@@ -11,8 +11,11 @@ import { toast } from "@/components/ui/use-toast"
 import { Copy, Share2, Users, Gift, CheckCircle, ArrowLeft, TrendingUp, Eye } from "lucide-react"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
 import { PageHeader } from "@/components/ui/page-header"
+import { ErrorState } from "@/components/ui/error-state"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Field } from "@/components/ui/field"
 
 export default function ReferralsPage() {
   const brand = useBrand()
@@ -22,6 +25,7 @@ export default function ReferralsPage() {
   const [mounted, setMounted] = useState(false)
   const [referralLink, setReferralLink] = useState("")
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [referralStats, setReferralStats] = useState({
     total: 0,
     completed: 0,
@@ -50,14 +54,14 @@ export default function ReferralsPage() {
     if (!user) return
     
     try {
+      setLoadError(null)
       const res = await fetch("/api/referrals", { credentials: "include" })
       if (res.status === 401) {
         router.push("/login")
         return
       }
       if (!res.ok) {
-        console.error("Error fetching referrals:", await res.text())
-        return
+        throw new Error("Could not load referrals")
       }
       const payload = await res.json()
       const referrals = (payload.referrals || []) as any[]
@@ -73,6 +77,7 @@ export default function ReferralsPage() {
       setReferrals(referrals)
     } catch (error) {
       console.error('Error fetching referral data:', error)
+      setLoadError(error instanceof Error ? error.message : "Could not load referrals")
     }
   }
 
@@ -125,8 +130,16 @@ export default function ReferralsPage() {
     }
   }
 
-  if (!mounted || !user) {
-    return <PageSkeleton cards={2} />
+  if (!mounted || !user || isLoading) {
+    return <StatsSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <ErrorState title="Could not load referrals" description={loadError} onRetry={() => void fetchReferralData()} />
+      </div>
+    )
   }
 
   return (
@@ -178,30 +191,34 @@ export default function ReferralsPage() {
                 <span className="font-semibold text-primary">10 tokens</span>!
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
-                <Input 
-                  value={referralLink} 
-                  readOnly 
-                  className="flex-1 border-border focus:border-primary focus:ring-primary"
-                  placeholder="Generating referral link..."
-                />
-                <div className="flex gap-2">
+                <Field id="referral-link" label="Referral link" className="flex-1">
+                  <Input 
+                    value={referralLink} 
+                    readOnly 
+                    className="flex-1 border-border focus:border-primary focus:ring-primary"
+                    placeholder="Generating referral link..."
+                  />
+                </Field>
+                <div className="flex gap-2 sm:items-end">
                   <Button 
                     onClick={copyReferralLink} 
                     variant="outline" 
                     size="sm"
+                    aria-label="Copy referral link"
                     className="flex-1 sm:flex-none border-border hover:border-primary hover:text-primary transition-colors"
                   >
                     <Copy className="h-4 w-4 mr-2" />
-                    <span className="sm:hidden">Copy</span>
+                    Copy
                   </Button>
                   <Button 
                     onClick={shareReferralLink} 
                     variant="outline" 
                     size="sm"
+                    aria-label="Share referral link"
                     className="flex-1 sm:flex-none border-border hover:border-primary hover:text-primary transition-colors"
                   >
                     <Share2 className="h-4 w-4 mr-2" />
-                    <span className="sm:hidden">Share</span>
+                    Share
                   </Button>
                 </div>
               </div>
@@ -274,32 +291,23 @@ export default function ReferralsPage() {
           </CardHeader>
           <CardContent>
             {referrals.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/15">
-                  <Users className="h-10 w-10 text-primary" />
-                </div>
-                <h3 className="mb-3 text-xl font-semibold text-foreground">No referrals yet</h3>
-                <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                  Share your referral link with friends to start earning tokens! Every successful referral earns you 10 tokens.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Button 
-                    onClick={copyReferralLink}
-                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
-                  >
-                    <Copy className="h-4 w-4 mr-2" />
-                    Copy Link
-                  </Button>
-                  <Button 
-                    onClick={shareReferralLink}
-                    variant="outline"
-                    className="w-full border-primary/40 text-primary hover:border-primary hover:bg-primary/10 sm:w-auto"
-                  >
-                    <Share2 className="h-4 w-4 mr-2" />
-                    Share
-                  </Button>
-                </div>
-              </div>
+              <EmptyState
+                icon={<Users />}
+                title="No referrals yet"
+                description="Share your referral link with friends to start earning tokens. Every successful referral earns you 10 tokens."
+                action={
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <Button onClick={copyReferralLink} variant="brand">
+                      <Copy className="mr-2 h-4 w-4" />
+                      Copy link
+                    </Button>
+                    <Button onClick={shareReferralLink} variant="outline">
+                      <Share2 className="mr-2 h-4 w-4" />
+                      Share
+                    </Button>
+                  </div>
+                }
+              />
             ) : (
               <div className="space-y-4">
                 {referrals.map((referral: any) => (

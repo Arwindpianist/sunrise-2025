@@ -204,7 +204,7 @@ export default function PlaygroundAccountTools() {
                 max={maxSlide}
                 value={balance}
                 onChange={(e) => setBalance(Number(e.target.value))}
-                className={isSunset ? "w-full cursor-pointer accent-primary" : "w-full cursor-pointer accent-orange-500"}
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-stone-400 accent-primary"
               />
             </div>
             <div className={isSunset ? "rounded-xl border border-primary/35 bg-primary/10 p-4 text-sm text-foreground" : "rounded-xl border border-orange-100 bg-orange-50/50 p-4 text-sm"}>

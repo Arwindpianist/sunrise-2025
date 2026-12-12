@@ -26,6 +26,8 @@ import { useSubscription } from "@/lib/use-subscription"
 import { SubscriptionTier, SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import UpgradeModal from "./upgrade-modal"
 import { TokenLimitInfo, TokenLimitWarning } from "@/components/token-limit-warning"
+import { ErrorState } from "@/components/ui/error-state"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
 
 const tierIcons = {
   free: User,
@@ -67,26 +69,17 @@ export default function SubscriptionStatus() {
   const [upgradeReason, setUpgradeReason] = useState('')
 
   if (loading) {
-    return (
-      <Card className="border border-border/80 bg-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <div className="h-5 w-5 animate-pulse rounded bg-muted"></div>
-            <div className="h-4 w-24 animate-pulse rounded bg-muted"></div>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse space-y-3">
-            <div className="h-4 w-full rounded bg-muted"></div>
-            <div className="h-4 w-3/4 rounded bg-muted"></div>
-          </div>
-        </CardContent>
-      </Card>
-    )
+    return <StatsSkeleton />
   }
 
   if (!subscription) {
-    return null
+    return (
+      <ErrorState
+        title="Could not load your plan"
+        description="Refresh the page to try again."
+        onRetry={() => window.location.reload()}
+      />
+    )
   }
 
   const TierIcon = tierIcons[subscription.tier] || tierIcons.free

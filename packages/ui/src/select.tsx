@@ -7,6 +7,7 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "./lib/utils"
 
 const Select = SelectPrimitive.Root
+Select.displayName = "Select"
 
 const SelectGroup = SelectPrimitive.Group
 

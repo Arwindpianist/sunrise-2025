@@ -21,8 +21,9 @@ import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
 import { syncCheckInReminderOnVisit } from "@/lib/check-in-reminder"
 import { featureFlags } from "@/lib/feature-flags"
-import { PageSkeleton } from "@/components/ui/page-skeleton"
+import { StatsSkeleton } from "@/components/ui/page-skeleton"
 import { EmptyState } from "@/components/ui/empty-state"
+import { ErrorState } from "@/components/ui/error-state"
 import { PageHeader } from "@/components/ui/page-header"
 
 export default function DashboardPage() {
@@ -41,6 +42,8 @@ export default function DashboardPage() {
     Array<{ id: string; title: string; status: string }>
   >([])
   const [checkedInToday, setCheckedInToday] = useState<boolean | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     setMounted(true)
@@ -58,6 +61,8 @@ export default function DashboardPage() {
 
   const fetchDashboardOverview = async () => {
     try {
+      setIsLoading(true)
+      setLoadError(null)
       const response = await fetch("/api/dashboard/overview", { credentials: "include" })
       const payload = await response.json()
       if (!response.ok) {
@@ -75,6 +80,9 @@ export default function DashboardPage() {
       setRecentEvents(payload.recentEvents || [])
     } catch (error) {
       console.error("Error fetching dashboard overview:", error)
+      setLoadError(error instanceof Error ? error.message : "Could not load your workspace")
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -90,7 +98,7 @@ export default function DashboardPage() {
   }
 
   if (!user || !mounted) {
-    return <PageSkeleton />
+    return <StatsSkeleton />
   }
 
   const glance = [
@@ -119,6 +127,24 @@ export default function DashboardPage() {
       href: "/dashboard/balance",
     },
   ]
+
+  if (isLoading) {
+    return <StatsSkeleton />
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <ErrorState
+          title="Could not load your workspace"
+          description={loadError}
+          onRetry={() => {
+            void fetchDashboardOverview()
+          }}
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-full bg-background">
