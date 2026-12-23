@@ -43,6 +43,30 @@ const nextConfig = {
     return config
   },
   async headers() {
+    const publicCdnCache = "public, s-maxage=600, stale-while-revalidate=86400"
+    const publicCdnSources = [
+      "/",
+      "/about",
+      "/features",
+      "/pricing",
+      "/blog",
+      "/blog/:path*",
+      "/resources",
+      "/case-studies",
+      "/case-studies/:path*",
+      "/faq",
+      "/help",
+      "/contact",
+      "/contact-info",
+      "/privacy",
+      "/terms",
+      "/cookie-policy",
+      "/pdpa-compliance",
+      "/memorial",
+      "/maintenance",
+      "/robots.txt",
+      "/sitemap.xml",
+    ]
     return [
       {
         source: "/:path*",
@@ -53,6 +77,13 @@ const nextConfig = {
           },
         ],
       },
+      ...publicCdnSources.map((source) => ({
+        source,
+        headers: [
+          { key: "CDN-Cache-Control", value: publicCdnCache },
+          { key: "Vercel-CDN-Cache-Control", value: publicCdnCache },
+        ],
+      })),
     ]
   },
   async redirects() {
@@ -65,6 +96,30 @@ const nextConfig = {
     ]
     const removedCaseStudies = ["birthday-celebration", "charity-fundraiser"]
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.sunrise-2025.com" }],
+        destination: "https://sunrise-2025.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/",
+        has: [{ type: "host", value: "www.sunrise-2025.com" }],
+        destination: "https://sunrise-2025.com/",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.sunset-2025.com" }],
+        destination: "https://sunset-2025.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/",
+        has: [{ type: "host", value: "www.sunset-2025.com" }],
+        destination: "https://sunset-2025.com/",
+        permanent: true,
+      },
       {
         source: "/signup",
         destination: "/register",

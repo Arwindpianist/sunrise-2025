@@ -41,6 +41,34 @@
           "value": "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; child-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; img-src 'self' data: blob: https:; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://*.js.stripe.com https://link.com https://*.link.com https:; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'"
         }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(about|features|pricing|blog|resources|case-studies|faq|help|contact|contact-info|privacy|terms|cookie-policy|pdpa-compliance|memorial|maintenance|robots.txt|sitemap.xml)",
+      "headers": [
+        { "key": "CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/blog/(.*)",
+      "headers": [
+        { "key": "CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/case-studies/(.*)",
+      "headers": [
+        { "key": "CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" },
+        { "key": "Vercel-CDN-Cache-Control", "value": "public, s-maxage=600, stale-while-revalidate=86400" }
+      ]
     }
   ],
   "redirects": [

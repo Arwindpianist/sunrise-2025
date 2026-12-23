@@ -1,0 +1,31 @@
+# Keep CLI deploys small. A present .vercelignore replaces .gitignore.
+node_modules
+.next
+.turbo
+.vercel
+.git
+coverage
+dist
+out
+build
+*.log
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# Local review / browser artifacts
+.tmp-edge-profile
+.tmp-edge-profile-*
+.tmp-lh
+.tmp-screens
+.tmp-*
+docs/ui-review
+
+# Dumps and local exports
+db_cluster*
+*.backup.gz
+*.sql
+*.csv
+*.pem
