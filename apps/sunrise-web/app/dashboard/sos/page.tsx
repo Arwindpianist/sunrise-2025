@@ -74,6 +74,49 @@ interface EmergencyContact {
   contact: Contact
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {}
+}
+
+function asString(value: unknown, fallback = ""): string {
+  return typeof value === "string" ? value : fallback
+}
+
+function asContact(value: unknown): Contact {
+  const parsed = typeof value === "string" ? (() => {
+    try {
+      return JSON.parse(value) as unknown
+    } catch {
+      return {}
+    }
+  })() : value
+  const row = asRecord(parsed)
+  return {
+    id: asString(row.id),
+    first_name: asString(row.first_name),
+    last_name: typeof row.last_name === "string" ? row.last_name : undefined,
+    email: asString(row.email),
+    phone: asString(row.phone),
+    telegram_chat_id: typeof row.telegram_chat_id === "string" ? row.telegram_chat_id : undefined,
+    category: asString(row.category),
+    created_at: asString(row.created_at),
+    isSunriseUser: typeof row.isSunriseUser === "boolean" ? row.isSunriseUser : undefined,
+    userId: typeof row.userId === "string" ? row.userId : undefined,
+  }
+}
+
+function asEmergencyContact(value: unknown): EmergencyContact {
+  const row = asRecord(value)
+  return {
+    id: asString(row.id),
+    contact_id: asString(row.contact_id),
+    is_active: Boolean(row.is_active),
+    priority: typeof row.priority === "number" ? row.priority : 0,
+    created_at: asString(row.created_at),
+    contact: asContact(row.contact),
+  }
+}
+
 function SosUnavailable() {
   const router = useRouter()
   useEffect(() => {
@@ -532,7 +575,9 @@ export default function SosPage() {
           const registration = await navigator.serviceWorker.ready
           if (registration.pushManager) {
             console.log('📡 Push Manager Capabilities:', {
-              supportedContentEncodings: (registration.pushManager as PushManager & { supportedContentEncodings?: string[] }).supportedContentEncodings || 'not available',
+              supportedContentEncodings: "supportedContentEncodings" in PushManager
+                ? ((PushManager as typeof PushManager & { supportedContentEncodings?: string[] }).supportedContentEncodings || "not available")
+                : "not available",
               hasPermission: await registration.pushManager.permissionState()
             })
           }
@@ -1047,17 +1092,7 @@ export default function SosPage() {
       const res = await fetch("/api/sos/emergency-contacts", { credentials: "include" })
       if (!res.ok) throw new Error("Failed to load emergency contacts")
       const raw = await res.json()
-      const data = (Array.isArray(raw) ? raw : []).map((row: Record<string, unknown>) => {
-        let contact = row.contact
-        if (typeof contact === "string") {
-          try {
-            contact = JSON.parse(contact)
-          } catch {
-            contact = {}
-          }
-        }
-        return { ...row, contact: (contact && typeof contact === "object" ? contact : {}) as Contact }
-      })
+      const data = (Array.isArray(raw) ? raw : []).map(asEmergencyContact)
 
       console.log("Fetched emergency contacts:", data)
       
@@ -1108,7 +1143,7 @@ export default function SosPage() {
       )
       
       console.log('Final emergency contacts with user status:', contactsWithUserStatus)
-      setEmergencyContacts(contactsWithUserStatus as EmergencyContact[])
+      setEmergencyContacts(contactsWithUserStatus)
     } catch (error) {
       console.error('Error fetching emergency contacts:', error)
       setLoadError("Failed to load emergency contacts")

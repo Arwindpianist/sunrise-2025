@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { useBrand } from "@repo/ui/brand-provider"
 import { cn } from "@/lib/utils"
-import { X, Settings, Shield, Cookie } from "lucide-react"
+import { X, Cookie } from "lucide-react"
 import Link from "next/link"
 
 export default function GDPRBanner() {
@@ -118,10 +118,8 @@ export default function GDPRBanner() {
                 <Cookie className={cn("h-5 w-5", isSunset ? "text-primary" : "text-primary")} />
                 <h3 className="font-semibold text-foreground">We value your privacy</h3>
               </div>
-              <p className="text-sm text-muted-foreground">
-                We use cookies to enhance your browsing experience, serve personalized content, and
-                analyze our traffic. By clicking &quot;Accept All&quot;, you consent to our use of
-                cookies.{" "}
+              <p className="line-clamp-2 text-sm text-muted-foreground sm:line-clamp-none">
+                We use cookies to keep the site working and, with your consent, to understand traffic.{" "}
                 <Link
                   href="/cookie-policy"
                   className={cn(
@@ -131,37 +129,37 @@ export default function GDPRBanner() {
                       : "text-orange-800 hover:text-orange-900",
                   )}
                 >
-                  Learn more about cookies
+                  Cookie policy
                 </Link>
               </p>
             </div>
 
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-              <Button
-                variant="outline"
-                size="sm"
+            <div className="flex w-full flex-col gap-2 sm:w-auto">
+              <div className="flex w-full gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={rejectAll}
+                  className="min-h-11 flex-1 sm:flex-none"
+                >
+                  Reject
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={acceptAll}
+                  variant="brand"
+                  className="min-h-11 flex-1 sm:flex-none"
+                >
+                  Accept
+                </Button>
+              </div>
+              <button
+                type="button"
                 onClick={() => setShowSettings(true)}
-                className="flex items-center gap-2"
+                className="min-h-11 text-sm font-medium text-primary underline-offset-2 hover:underline sm:min-h-8"
               >
-                <Settings className="h-4 w-4" />
                 Customize
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={rejectAll}
-                className="flex items-center gap-2"
-              >
-                <Shield className="h-4 w-4" />
-                Reject All
-              </Button>
-              <Button
-                size="sm"
-                onClick={acceptAll}
-                variant="brand"
-              >
-                Accept All
-              </Button>
+              </button>
             </div>
           </div>
         </div>

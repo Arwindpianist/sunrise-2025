@@ -39,6 +39,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { PageSkeleton } from "@/components/ui/page-skeleton"
 import { ErrorState } from "@/components/ui/error-state"
 import { Field } from "@/components/ui/field"
+import { useUserProfile } from "@/components/providers/user-profile-provider"
 
 const PhoneImport = dynamic(() => import("@/components/phone-import"), {
   loading: () => (
@@ -92,6 +93,15 @@ export default function ContactsPage() {
   const isSunset = useBrand() === "sunset"
   const router = useRouter()
   const { user } = useSupabase()
+  const { profile } = useUserProfile()
+  const hostName = profile?.full_name?.trim() || ""
+  const contactShareMessage = (link: string) => {
+    const intro = hostName
+      ? `Hi, I'm ${hostName}. I'm updating my contact list and would appreciate it if you could fill in this short form with your details (email, phone number, and telegram id).`
+      : `Hi, I'm updating my contact list and would appreciate it if you could fill in this short form with your details (email, phone number, and telegram id).`
+    const thanks = hostName ? ` Thank You ${hostName}` : " Thank You"
+    return `${intro}\n\n${link}\n\nYour info will stay private and only be used if I need to contact you.${thanks}`
+  }
   const [contacts, setContacts] = useState<Contact[]>([])
   const [filteredContacts, setFilteredContacts] = useState<Contact[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -765,20 +775,18 @@ export default function ContactsPage() {
                       <div className="rounded border border-emerald-500/40 bg-card p-3 text-xs">
                         <p className="text-foreground mb-2">Copy this message to share with your contacts:</p>
                         <div className="rounded border border-border bg-muted/50 p-2 font-mono text-xs leading-relaxed text-foreground">
-                          Hi, I'm {user?.user_metadata?.full_name || 'updating my contact list'}. I'm updating my contact list and would appreciate it if you could fill in this short form with your details (email, phone number, and telegram id).<br/><br/>
-                          {shareableLink}<br/><br/>
-                          Your info will stay private and only be used if I need to contact you. Thank You {user?.user_metadata?.full_name || ''}
+                          {contactShareMessage(shareableLink).split("\n").map((line, index) => (
+                            <span key={`${index}-${line}`}>
+                              {line}
+                              <br />
+                            </span>
+                          ))}
                         </div>
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => {
-                            const message = `Hi, I'm ${user?.user_metadata?.full_name || 'updating my contact list'}. I'm updating my contact list and would appreciate it if you could fill in this short form with your details (email, phone number, and telegram id).
-
-${shareableLink}
-
-Your info will stay private and only be used if I need to contact you. Thank You ${user?.user_metadata?.full_name || ''}`
-                            navigator.clipboard.writeText(message)
+                            navigator.clipboard.writeText(contactShareMessage(shareableLink))
                             toast({
                               title: "Copied!",
                               description: "Message copied to clipboard",
@@ -890,12 +898,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                                   size="sm"
                                   onClick={() => {
                                     const url = `${window.location.origin}/onboarding/${link.token}`
-                                    const message = `Hi, I'm ${user?.user_metadata?.full_name || 'updating my contact list'}. I'm updating my contact list and would appreciate it if you could fill in this short form with your details (email, phone number, and telegram id).
-
-${url}
-
-Your info will stay private and only be used if I need to contact you. Thank You ${user?.user_metadata?.full_name || ''}`
-                                    navigator.clipboard.writeText(message)
+                                    navigator.clipboard.writeText(contactShareMessage(url))
                                     toast({
                                       title: "Copied!",
                                       description: "Message copied to clipboard",

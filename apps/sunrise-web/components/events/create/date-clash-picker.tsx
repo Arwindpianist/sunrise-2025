@@ -219,6 +219,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
                   const status = [
                     !past && !busy && !clash && copy.freeLabel,
                     busy && copy.busyLabel,
+                    clash && "Event",
                     clash && copy.clashLabel,
                     suggested && copy.suggestionLabel,
                   ].filter(Boolean).join(", ")
