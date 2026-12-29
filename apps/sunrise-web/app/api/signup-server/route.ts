@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { hash } from 'bcryptjs'
 import { db } from '@/lib/db'
+import { completePendingReferralForEmail, createPendingReferral } from '@/lib/referrals'
 
 export async function POST(request: Request) {
   try {
-    const { email, password, fullName } = await request.json()
+    const { email, password, fullName, referrerId } = await request.json()
 
     if (!email || !password) {
       return NextResponse.json({ 
@@ -57,6 +58,21 @@ export async function POST(request: Request) {
     } catch (dbError) {
       await db.query('ROLLBACK')
       throw dbError
+    }
+
+    if (typeof referrerId === 'string' && referrerId) {
+      try {
+        await createPendingReferral(referrerId, email)
+        await completePendingReferralForEmail(email)
+      } catch (referralError) {
+        console.error('Referral tracking after signup failed:', referralError)
+      }
+    } else {
+      try {
+        await completePendingReferralForEmail(email)
+      } catch (referralError) {
+        console.error('Referral completion after signup failed:', referralError)
+      }
     }
 
     const response = {

@@ -86,6 +86,7 @@ export default function RegisterPage() {
           email: formData.email,
           password: formData.password,
           fullName: formData.fullName,
+          referrerId: referrerId || undefined,
         }),
       })
 
@@ -112,31 +113,6 @@ export default function RegisterPage() {
 
       // User record creation is handled by server-side signup API
       console.log('User record creation handled by server-side API')
-
-      // Track referral if referrerId exists
-      if (referrerId) {
-        try {
-          const response = await fetch('/api/referrals/create', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              referrerId: referrerId,
-              email: formData.email
-            }),
-          })
-
-          if (response.ok) {
-            console.log('Referral tracked successfully')
-          } else {
-            const errorData = await response.json()
-            console.error('Failed to track referral:', errorData)
-          }
-        } catch (error) {
-          console.error('Error tracking referral:', error)
-        }
-      }
 
       // Show success message for server-side signup
       toast({

@@ -1,143 +1,56 @@
-import { NextResponse } from 'next/server'
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { NextResponse } from "next/server"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { db } from "@/lib/db"
+import { createPendingReferral, completePendingReferralForEmail, referredUserExists } from "@/lib/referrals"
 
-export const dynamic = 'force-dynamic'
+export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = cookies()
-    const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-
-    // Get the session
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-
-    if (sessionError || !session) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { 
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     const { referrerId, email } = await request.json()
-
     if (!referrerId || !email) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Missing required fields' }),
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
+    }
+    if (referrerId !== userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Check if referral already exists
-    const { data: existingReferral } = await supabase
-      .from('referrals')
-      .select('id')
-      .eq('referrer_id', referrerId)
-      .eq('referred_email', email)
-      .single()
-
-    if (existingReferral) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Referral already exists' }),
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const referral = await createPendingReferral(referrerId, email)
+    if (!referral) {
+      return NextResponse.json({ error: "Referral already exists" }, { status: 400 })
     }
-
-    // Create referral record
-    const { data: referral, error: referralError } = await supabase
-      .from('referrals')
-      .insert({
-        referrer_id: referrerId,
-        referred_email: email,
-        status: 'pending',
-        tokens_awarded: 0
-      })
-      .select()
-      .single()
-
-    if (referralError) {
-      console.error('Error creating referral:', referralError)
-      return new NextResponse(
-        JSON.stringify({ error: 'Failed to create referral' }),
-        { 
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    if (await referredUserExists(email)) {
+      await completePendingReferralForEmail(email)
     }
-
-    return NextResponse.json({ 
-      success: true, 
-      referral 
-    })
-
-  } catch (error: any) {
-    console.error('Error in referral creation:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Internal server error' }),
-      { 
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    )
+    return NextResponse.json({ success: true, referral })
+  } catch (error) {
+    console.error("Error creating referral:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const cookieStore = cookies()
-    const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-
-    // Get the session
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-
-    if (sessionError || !session) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { 
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Get referrals for the current user
-    const { data: referrals, error: referralsError } = await supabase
-      .from('referrals')
-      .select('*')
-      .eq('referrer_id', session.user.id)
-      .order('created_at', { ascending: false })
-
-    if (referralsError) {
-      console.error('Error fetching referrals:', referralsError)
-      return new NextResponse(
-        JSON.stringify({ error: 'Failed to fetch referrals' }),
-        { 
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
-    }
-
-    return NextResponse.json({ referrals: referrals || [] })
-
-  } catch (error: any) {
-    console.error('Error fetching referrals:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Internal server error' }),
-      { 
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
+    const referrals = await db.query(
+      `select * from referrals where referrer_id = $1::uuid order by created_at desc`,
+      [userId],
     )
+    return NextResponse.json({ referrals: referrals.rows })
+  } catch (error) {
+    console.error("Error fetching referrals:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
-} 
+}
