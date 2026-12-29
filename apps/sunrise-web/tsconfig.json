@@ -9,6 +9,7 @@
       "@repo/db": ["../../packages/db/src/index.ts"],
       "@repo/auth": ["../../packages/auth/src/index.ts"],
       "@repo/billing": ["../../packages/billing/src/index.ts"],
+      "@repo/billing/channel-rates": ["../../packages/billing/src/channel-rates.ts"],
       "@repo/email": ["../../packages/email/src/index.ts"],
       "@repo/notifications": ["../../packages/notifications/src/index.ts"],
       "@repo/core": ["../../packages/core/src/index.ts"],

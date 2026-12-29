@@ -12,21 +12,18 @@ import {
   Users, 
   Calendar,
   CheckCircle,
-  Clock,
   Zap
 } from "lucide-react"
 import { channelRate } from "@/lib/channel-rates"
 
 interface FeatureAvailabilityProps {
   className?: string
-  showComingSoon?: boolean
   /** When false, hides the promotional banner at the top (e.g. playground comparisons). */
   showPromoBanner?: boolean
 }
 
 export default function FeatureAvailability({
   className = "",
-  showComingSoon = true,
   showPromoBanner = true,
 }: FeatureAvailabilityProps) {
   const features: Array<{
@@ -57,7 +54,27 @@ export default function FeatureAvailability({
       pro: true,
       enterprise: true,
       description: "Send messages via Telegram bot",
-      tokenCost: "2 tokens per message"
+      tokenCost: `${channelRate("telegram")} token per message`
+    },
+    {
+      name: "WhatsApp Messaging",
+      icon: MessageSquare,
+      free: false,
+      basic: false,
+      pro: true,
+      enterprise: true,
+      description: "Direct WhatsApp messages from the same wallet",
+      tokenCost: `${channelRate("whatsapp")} tokens per message`
+    },
+    {
+      name: "SMS Messaging",
+      icon: TrendingUp,
+      free: true,
+      basic: true,
+      pro: true,
+      enterprise: true,
+      description: "Text messages charged per segment",
+      tokenCost: `${channelRate("sms")} tokens per segment`
     },
     {
       name: "Discord Integration",
@@ -121,43 +138,6 @@ export default function FeatureAvailability({
     }
   ]
 
-  const comingSoonFeatures: Array<{
-    name: string
-    icon: React.ComponentType<any>
-    availableFor: string
-    description: string
-    tokenCost: string
-  }> = [
-    {
-      name: "WhatsApp Integration",
-      icon: MessageSquare,
-      availableFor: "Pro, Enterprise",
-      description: "Direct WhatsApp Business messaging",
-      tokenCost: `${channelRate("whatsapp")} tokens per message`
-    },
-    {
-      name: "SMS Messaging",
-      icon: TrendingUp,
-      availableFor: "All plans",
-      description: "Reliable SMS delivery",
-      tokenCost: `${channelRate("sms")} tokens per segment`
-    },
-    {
-      name: "Signal Integration",
-      icon: MessageSquare,
-      availableFor: "Pro, Enterprise",
-      description: "End-to-end encrypted messaging",
-      tokenCost: "2 tokens per message"
-    },
-    {
-      name: "Viber Integration",
-      icon: MessageSquare,
-      availableFor: "Pro, Enterprise",
-      description: "Viber Business messaging",
-      tokenCost: "2 tokens per message"
-    }
-  ]
-
   const tiers = [
     { name: "Free", color: "bg-muted text-muted-foreground" },
     { name: "Basic", color: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
@@ -205,29 +185,6 @@ export default function FeatureAvailability({
         })}
       </div>
 
-      {/* Coming Soon Features */}
-      {showComingSoon && (
-        <div className="space-y-3">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Coming Soon</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">Channels on our roadmap</p>
-          </div>
-          {comingSoonFeatures.map((feature) => {
-            const IconComponent = feature.icon
-            return (
-              <div
-                key={feature.name}
-                className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 p-3"
-              >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-                  <IconComponent className="h-4 w-4 text-primary" />
-                </div>
-                <p className="text-sm font-medium text-foreground">{feature.name}</p>
-              </div>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
 } 

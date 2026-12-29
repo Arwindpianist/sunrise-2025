@@ -65,7 +65,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: "What messaging channels are supported?",
-    answer: "All tiers support email messaging. Telegram messaging is available on Basic and higher tiers. Discord, Slack, Signal, and Viber are coming soon for Pro and Enterprise tiers.",
+    answer: "All tiers support email messaging. Telegram is available on Basic and higher. Discord and Slack are available on Pro and Enterprise. WhatsApp and SMS use the same wallet, at 4 tokens per WhatsApp message and 2 tokens per SMS segment.",
     category: "features"
   },
   // Subscription & Billing

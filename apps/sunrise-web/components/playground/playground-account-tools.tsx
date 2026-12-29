@@ -390,7 +390,7 @@ export default function PlaygroundAccountTools() {
           <CardDescription>How features map to plans; identical framing as subscription tooling.</CardDescription>
         </CardHeader>
         <CardContent>
-          <FeatureAvailability showComingSoon={false} showPromoBanner={false} />
+          <FeatureAvailability showPromoBanner={false} />
         </CardContent>
       </Card>
 

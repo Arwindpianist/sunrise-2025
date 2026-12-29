@@ -8,6 +8,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./channel-rates": {
+      "types": "./src/channel-rates.ts",
+      "default": "./src/channel-rates.ts"
     }
   },
   "scripts": {

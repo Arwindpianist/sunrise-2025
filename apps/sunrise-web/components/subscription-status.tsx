@@ -178,6 +178,17 @@ export default function SubscriptionStatus() {
               />
               <FeatureItem 
                 icon={MessageSquare}
+                title="WhatsApp Messaging"
+                enabled={subscription.tier === 'pro' || subscription.tier === 'enterprise'}
+                onUpgrade={() => handleUpgradeClick('pro', 'Unlock WhatsApp messaging')}
+              />
+              <FeatureItem 
+                icon={TrendingUp}
+                title="SMS Messaging"
+                enabled={true}
+              />
+              <FeatureItem 
+                icon={MessageSquare}
                 title="Discord Integration"
                 enabled={subscription.tier === 'pro' || subscription.tier === 'enterprise'}
                 onUpgrade={() => handleUpgradeClick('pro', 'Unlock Discord integration')}
@@ -211,32 +222,6 @@ export default function SubscriptionStatus() {
                 title={features.maxEvents === -1 ? "Unlimited Events" : `${features.maxEvents} Events`}
                 enabled={true}
                 unlimited={features.maxEvents === -1}
-              />
-            </div>
-          </div>
-
-          {/* Coming Soon Features */}
-          <div className="space-y-3">
-            <div>
-              <h4 className="font-medium text-foreground">Coming Soon</h4>
-              <p className="mt-0.5 text-xs text-muted-foreground">Channels on our roadmap</p>
-            </div>
-            <div className="space-y-2">
-              <ComingSoonFeature 
-                icon={MessageSquare}
-                title="WhatsApp Integration"
-              />
-              <ComingSoonFeature 
-                icon={TrendingUp}
-                title="SMS Messaging"
-              />
-              <ComingSoonFeature 
-                icon={MessageSquare}
-                title="Signal Integration"
-              />
-              <ComingSoonFeature 
-                icon={MessageSquare}
-                title="Viber Integration"
               />
             </div>
           </div>
@@ -332,16 +317,15 @@ interface FeatureItemProps {
   title: string
   enabled: boolean
   unlimited?: boolean
-  comingSoon?: boolean
   onUpgrade?: () => void
 }
 
-function FeatureItem({ icon: Icon, title, enabled, unlimited, comingSoon, onUpgrade }: FeatureItemProps) {
+function FeatureItem({ icon: Icon, title, enabled, unlimited, onUpgrade }: FeatureItemProps) {
   return (
     <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 p-2">
       <div className="flex items-center gap-2">
         <Icon
-          className={`h-3 w-3 ${enabled ? "text-emerald-600 dark:text-emerald-400" : comingSoon ? "text-primary" : "text-muted-foreground"}`}
+          className={`h-3 w-3 ${enabled ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}`}
         />
         <span className="text-xs font-medium text-foreground">{title}</span>
         {unlimited && (
@@ -351,10 +335,6 @@ function FeatureItem({ icon: Icon, title, enabled, unlimited, comingSoon, onUpgr
       <div className="flex items-center gap-2">
         {enabled ? (
           <CheckCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-        ) : comingSoon ? (
-          <Badge variant="outline" className="border-primary/40 bg-primary/10 text-xs text-primary">
-            Coming Soon
-          </Badge>
         ) : (
           onUpgrade && (
             <Button
@@ -368,22 +348,6 @@ function FeatureItem({ icon: Icon, title, enabled, unlimited, comingSoon, onUpgr
           )
         )}
       </div>
-    </div>
-  )
-}
-
-interface ComingSoonFeatureProps {
-  icon: React.ComponentType<any>
-  title: string
-}
-
-function ComingSoonFeature({ icon: Icon, title }: ComingSoonFeatureProps) {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/30 p-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-        <Icon className="h-4 w-4 text-primary" />
-      </div>
-      <p className="text-sm font-medium text-foreground">{title}</p>
     </div>
   )
 } 

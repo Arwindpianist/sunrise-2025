@@ -141,7 +141,7 @@ export default function PricingRedesign({
           <p className="mx-auto mt-4 max-w-3xl text-base text-muted-foreground sm:text-lg">
             {isSunset
               ? "Keep one shared wallet with Sunrise while using Sunset-specific memorial templates, flows, and channel economics."
-              : "Subscribe for better token value and unlock richer messaging tools as new channels return after upgrade."}
+              : "Subscribe for better token value and unlock richer messaging tools on paid plans."}
           </p>
         </div>
 

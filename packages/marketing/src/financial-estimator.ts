@@ -1,24 +1,27 @@
+import { CHANNEL_COSTS_RM, channelRate } from "@repo/billing/channel-rates"
+
 /** Mirrors Sunrise homepage estimator math without coupling to the full billing module. */
 const TARGET_GROSS_MARGIN_FLOOR = 0.55
 const MARGIN_DENOMINATOR = 1 - TARGET_GROSS_MARGIN_FLOOR
 
 const COST_INPUTS_BASE = {
-  emailCostPerMessage: 0.012,
-  twilioCostPerMessage: 0.18,
+  emailCostPerMessage: CHANNEL_COSTS_RM.email,
+  whatsappCostPerMessage: CHANNEL_COSTS_RM.whatsapp,
+  smsCostPerMessage: CHANNEL_COSTS_RM.sms,
 } as const
 
 const TOKEN_VALUE_PRO = 0.18
 
-type ChannelType = "email" | "whatsapp_utility"
+type ChannelType = "email" | "whatsapp"
 
 const CHANNEL_COST_BY_TYPE: Record<ChannelType, number> = {
   email: COST_INPUTS_BASE.emailCostPerMessage,
-  whatsapp_utility: COST_INPUTS_BASE.twilioCostPerMessage,
+  whatsapp: COST_INPUTS_BASE.whatsappCostPerMessage,
 }
 
 const CHANNEL_BURN_BY_TYPE: Record<ChannelType, number> = {
-  email: 1,
-  whatsapp_utility: 2,
+  email: channelRate("email"),
+  whatsapp: channelRate("whatsapp"),
 }
 
 function estimateRequiredRevenuePerMessage(providerCost: number): number {
@@ -46,7 +49,7 @@ export function estimateMonthlyMessageSpend(
   const whatsappRatio = safeWhatsappShare / normalizedTotal
 
   const emailPrice = getChannelTokenBurn("email") * TOKEN_VALUE_PRO
-  const whatsappPrice = getChannelTokenBurn("whatsapp_utility") * TOKEN_VALUE_PRO
+  const whatsappPrice = getChannelTokenBurn("whatsapp") * TOKEN_VALUE_PRO
   const platformUnitPrice = emailPrice * emailRatio + whatsappPrice * whatsappRatio
 
   const competitorEmailUnit = 0.24
@@ -62,3 +65,5 @@ export function estimateMonthlyMessageSpend(
 
   return { platformEstimate, competitorEstimate, cheaperPercent }
 }
+
+export { COST_INPUTS_BASE }

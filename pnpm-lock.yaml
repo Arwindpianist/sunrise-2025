@@ -264,6 +264,9 @@ importers:
 
   packages/marketing:
     dependencies:
+      '@repo/billing':
+        specifier: workspace:*
+        version: link:../billing
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui

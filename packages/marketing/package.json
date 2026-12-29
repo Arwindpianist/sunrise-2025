@@ -16,6 +16,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
+    "@repo/billing": "workspace:*",
     "@repo/ui": "workspace:*",
     "date-fns": "^4.1.0",
     "lucide-react": "^0.513.0"

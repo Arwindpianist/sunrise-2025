@@ -76,16 +76,16 @@ const CHANNEL_ROWS: { key: string; channel: ChannelType; title: string; descript
     description: "Workplace-friendly notifications for internal events and meetings.",
   },
   {
-    key: "whatsapp_utility",
+    key: "whatsapp",
     channel: "whatsapp_utility",
-    title: "WhatsApp (utility)",
-    description: "Transactional-style messages; higher delivery cost is reflected in token use.",
+    title: "WhatsApp",
+    description: "Direct WhatsApp messages. Token use is the same for every WhatsApp send.",
   },
   {
-    key: "whatsapp_marketing",
-    channel: "whatsapp_marketing",
-    title: "WhatsApp (marketing)",
-    description: "Promotional or broad outreach; uses more tokens per message than utility.",
+    key: "sms",
+    channel: "sms",
+    title: "SMS",
+    description: "Text messages charged per segment.",
   },
 ]
 

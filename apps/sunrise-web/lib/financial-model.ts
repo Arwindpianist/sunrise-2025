@@ -15,7 +15,7 @@ export const COST_INPUTS_BASE = {
   opsToolsMonthly: 120,
   twoDomainAnnual: 140,
   emailCostPerMessage: CHANNEL_COSTS_RM.email,
-  twilioCostPerMessage: 0.18,
+  smsCostPerMessage: CHANNEL_COSTS_RM.sms,
   stripeFeeRate: 0.042,
 } as const
 
@@ -30,7 +30,7 @@ export const CHANNEL_COST_BY_TYPE: Record<ChannelType, number> = {
   telegram: CHANNEL_COSTS_RM.telegram,
   discord: CHANNEL_COSTS_RM.discord,
   slack: CHANNEL_COSTS_RM.slack,
-  whatsapp_utility: COST_INPUTS_BASE.twilioCostPerMessage,
+  whatsapp_utility: CHANNEL_COSTS_RM.whatsapp,
   whatsapp_marketing: CHANNEL_COSTS_RM.whatsapp,
   sms: CHANNEL_COSTS_RM.sms,
 }
