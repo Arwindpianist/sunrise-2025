@@ -55,7 +55,7 @@ interface PaymentResponse {
 
 export default function BalancePage() {
   const router = useRouter()
-  const { user, supabase } = useSupabase()
+  const { user } = useSupabase()
   const [isLoading, setIsLoading] = useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = useState(false)
   const [selectedPackage, setSelectedPackage] = useState<{tokens: number, price: number, name: string} | null>(null)
@@ -324,32 +324,14 @@ export default function BalancePage() {
       })
       setIsPaymentOpen(true)
 
-      // Create payment intent
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error("No active session")
-
-      // Map pack name to pack ID
-      const packIdMap: Record<string, string> = {
-        'Starter Pack': 'mini',
-        'Popular Pack': 'plus', 
-        'Business Pack': 'pro',
-        'Enterprise Pack': 'business'
-      }
-      const packId = packIdMap[pack.name]
-
-      const { data, error } = await supabase.functions.invoke('create-payment', {
-        body: {
-          amount: pack.tokens.toString(),
-          type: 'credits',
-          userTier: userTier,
-          packId: packId,
-        },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`
-        }
+      const intentRes = await fetch("/api/payment/create-intent", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ packName: pack.name }),
       })
-
-      if (error) throw error
+      const data = await intentRes.json().catch(() => ({}))
+      if (!intentRes.ok) throw new Error(data?.error || "Could not start payment")
       if (!data?.clientSecret) throw new Error("No client secret received")
 
       // Load Stripe

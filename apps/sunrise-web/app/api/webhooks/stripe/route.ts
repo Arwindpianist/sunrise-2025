@@ -5,6 +5,8 @@ import Stripe from 'stripe'
 import { SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { getPlanChangeInfo, calculateProratedTokens } from "@/lib/billing-utils"
 import { verifySubscriptionChangeSource, logSubscriptionSecurityEvent, verifyPaymentCompletion } from "@/lib/subscription-security"
+import { creditTokenPurchase } from "@/lib/credit-token-purchase"
+import { findTopupPack } from "@/lib/token-topup"
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
@@ -17,7 +19,13 @@ export const dynamic = "force-dynamic"
 export async function POST(request: Request) {
   try {
     const body = await request.text()
-    const signature = request.headers.get('stripe-signature')!
+    const signature = request.headers.get('stripe-signature')
+    if (!signature || !webhookSecret) {
+      return new NextResponse(
+        JSON.stringify({ error: 'Webhook signature verification failed' }),
+        { status: 400 }
+      )
+    }
 
     let event: Stripe.Event
 
@@ -60,6 +68,10 @@ export async function POST(request: Request) {
       
       case 'invoice.payment_failed':
         await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice, supabase, signature)
+        break
+
+      case 'payment_intent.succeeded':
+        await handleTokenPaymentIntentSucceeded(event.data.object as Stripe.PaymentIntent)
         break
       
       default:
@@ -526,4 +538,25 @@ async function creditMonthlyTokens(userId: string, plan: string, supabase: any) 
   }
 
   console.log(`Credited ${features.monthlyTokens} tokens to user ${userId} for ${plan} subscription`)
+}
+
+async function handleTokenPaymentIntentSucceeded(paymentIntent: Stripe.PaymentIntent) {
+  if (paymentIntent.metadata?.purpose !== "token_topup") {
+    return
+  }
+
+  const userId = paymentIntent.metadata?.user_id
+  const packName = paymentIntent.metadata?.pack_name
+  const pack = findTopupPack(packName)
+  if (!userId || !pack) {
+    console.error("Token payment missing a server pack or user", { paymentIntentId: paymentIntent.id })
+    return
+  }
+
+  await creditTokenPurchase({
+    userId,
+    packName: pack.name,
+    stripePaymentId: paymentIntent.id,
+    amountSen: paymentIntent.amount_received || paymentIntent.amount,
+  })
 } 
