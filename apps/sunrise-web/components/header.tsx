@@ -61,16 +61,10 @@ export default function Header() {
   return (
     <header className={headerShell}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex h-14 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2 flex-shrink-0" aria-label={brand === "sunset" ? "Sunset home" : "Sunrise home"}>
-            <span
-              className={
-                isSunset
-                  ? "text-xl sm:text-2xl font-bold bg-gradient-to-r from-[oklch(0.72_0.14_303)] to-[oklch(0.72_0.18_345)] bg-clip-text text-transparent"
-                  : "text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent"
-              }
-            >
+            <span className="text-base font-[750] text-primary sm:text-lg">
               {brand === "sunset" ? "Sunset" : "Sunrise"}
             </span>
           </Link>

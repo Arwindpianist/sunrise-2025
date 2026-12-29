@@ -168,7 +168,7 @@ export default function PricingRedesign({
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <div className={isSunset ? "sunset-success-panel rounded-2xl p-4 text-sm" : "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900"}>
+          <div className="rounded-[12px] border border-border bg-brand-soft p-4 text-sm text-foreground">
             <p className="font-semibold">Weighted token burn model</p>
             <p className="mt-2">Email/Telegram/Slack/Discord: {emailTokens} token per message</p>
             <p>WhatsApp: {whatsappTokens} tokens per message</p>
@@ -176,7 +176,7 @@ export default function PricingRedesign({
             <p className="mt-2">These token rates are the same on Basic, Pro, and Enterprise. A higher plan never costs more tokens per message.</p>
             <p>Existing wallet balances stay as they are. WhatsApp and SMS use these rates when those channels are turned on.</p>
           </div>
-          <div className={isSunset ? "sunset-panel rounded-2xl border border-border bg-card/80 p-4 text-sm text-muted-foreground" : "rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-blue-900"}>
+          <div className="rounded-[12px] border border-border bg-card p-4 text-sm text-muted-foreground shadow-[var(--shadow-card)]">
             <p className="font-semibold">How this helps your workflow</p>
             <p className="mt-2">One subscription gives you included monthly tokens.</p>
             <p>Every channel uses the same wallet with clear per-channel multipliers.</p>
@@ -307,11 +307,11 @@ export default function PricingRedesign({
                         <p className={isSunset ? "text-3xl font-bold text-foreground" : "text-3xl font-bold text-foreground"}>RM{plan.price}</p>
                         <p className={isSunset ? "text-sm text-muted-foreground" : "text-sm text-muted-foreground"}>/ month</p>
                       </div>
-                      <div className={isSunset ? "rounded-md border border-primary/35 bg-primary/10 p-3 text-sm text-primary" : "rounded-md bg-orange-50 p-3 text-sm text-orange-800"}>
+                      <div className="rounded-md bg-brand-soft p-3 text-sm text-foreground">
                         Token rate: {getTokenPriceDisplay(tier)} ({plan.discount})
                       </div>
                       {proration ? (
-                        <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+                        <div className="rounded-md border border-border bg-card p-3 text-sm text-foreground">
                           <div className="mb-1 flex items-center gap-1 font-semibold">
                             <Info className="h-4 w-4" />
                             Prorated upgrade
@@ -403,7 +403,7 @@ export default function PricingRedesign({
                       className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
                     />
                   </div>
-                  <div className={isSunset ? "rounded-md border border-primary/35 bg-primary/10 p-3 text-xs text-primary" : "rounded-md bg-orange-50 p-3 text-xs text-orange-900"}>
+                  <div className="rounded-md bg-brand-soft p-3 text-xs text-foreground">
                     Overage tiers:
                     {BULK_OVERAGE_TIERS.map((tier) => (
                       <div key={tier.id}>

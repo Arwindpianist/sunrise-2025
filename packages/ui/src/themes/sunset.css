@@ -7,34 +7,36 @@
  */
 @layer theme {
   [data-brand="sunset"] {
-    --color-background: oklch(0.23 0.024 286);
-    --color-foreground: oklch(0.97 0.01 106);
-    --color-card: oklch(0.27 0.028 286);
-    --color-card-foreground: oklch(0.97 0.01 106);
-    --color-popover: oklch(0.29 0.032 286);
-    --color-popover-foreground: oklch(0.97 0.01 106);
-    /* Purple accent (Dracula “purple”) – primary actions */
-    --color-primary: oklch(0.72 0.14 303);
-    --color-primary-foreground: oklch(0.18 0.03 286);
-    --color-primary-hover: oklch(0.78 0.13 303);
-    --color-brand-accent: oklch(0.72 0.18 345);
-    --color-secondary: oklch(0.36 0.038 286);
-    --color-secondary-foreground: oklch(0.97 0.01 106);
-    --color-muted: oklch(0.36 0.038 286);
-    /* Slightly brighter than Dracula “comment” for WCAG body contrast on dark surfaces */
-    --color-muted-foreground: oklch(0.74 0.04 286);
-    --color-accent: oklch(0.34 0.042 286);
-    --color-accent-foreground: oklch(0.97 0.01 106);
-    --color-destructive: oklch(0.63 0.22 25);
-    --color-destructive-foreground: oklch(0.99 0.01 25);
-    --color-success: oklch(0.84 0.15 155);
-    --color-success-foreground: oklch(0.18 0.03 155);
-    --color-warning: oklch(0.84 0.12 85);
-    --color-warning-foreground: oklch(0.2 0.04 85);
-    --color-border: oklch(0.4 0.045 286);
-    --color-input: oklch(0.4 0.045 286);
-    --color-ring: oklch(0.72 0.14 303);
-    --radius: 0.625rem;
+    --color-background: #1b1829;
+    --color-foreground: #f5f2fc;
+    --color-card: #252138;
+    --color-card-foreground: #f5f2fc;
+    --color-popover: #252138;
+    --color-popover-foreground: #f5f2fc;
+    --color-field: #211d32;
+    --color-brand-soft: #302849;
+    --color-brand-soft-strong: #3b3058;
+    --color-primary: #b48cf2;
+    --color-primary-foreground: #1b1829;
+    --color-primary-hover: #c4a4f5;
+    --color-brand-accent: #d4b8f7;
+    --color-secondary: #302849;
+    --color-secondary-foreground: #f5f2fc;
+    --color-muted: #302849;
+    --color-muted-foreground: #bcb4ce;
+    --color-accent: #302849;
+    --color-accent-foreground: #f5f2fc;
+    --color-destructive: #fca5a5;
+    --color-destructive-foreground: #1b1829;
+    --color-success: #6ee7b7;
+    --color-success-foreground: #1b1829;
+    --color-warning: #d9b779;
+    --color-warning-foreground: #1b1829;
+    --color-border: #3c3553;
+    --color-input: #3c3553;
+    --color-ring: #b48cf2;
+    --shadow-card: none;
+    --radius: 0.75rem;
 
     /* Sidebar: same structure as Sunrise, tuned for dark surfaces */
     --color-sidebar: oklch(0.21 0.026 286);
@@ -57,9 +59,9 @@
     --color-suggest-dot: #8fc7a9;
     --color-clash-border: #6b5a48;
     --color-clash-icon: #e0c08a;
-    --color-suggest-bg: #222c2d;
+    --color-suggest-bg: #1d3b36;
     --color-suggest-border: #3f6255;
-    --color-suggest-fg: #a9d8bf;
+    --color-suggest-fg: #8fc7a9;
     --color-pill-busy: #43382a;
     --color-pill-busy-foreground: #ecd2a4;
     --color-pill-event: #45303f;

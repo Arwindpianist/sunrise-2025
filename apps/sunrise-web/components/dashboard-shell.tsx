@@ -8,6 +8,16 @@ import {
 } from "@/components/ui/sidebar"
 import { DashboardNav } from "@/components/dashboard-nav"
 import { DashboardRouteTitle } from "@/components/dashboard-route-title"
+import { useBrand } from "@repo/ui/brand-provider"
+
+function DashboardBrandWordmark() {
+  const brand = useBrand()
+  return (
+    <span className="shrink-0 text-sm font-[750] text-primary">
+      {brand === "sunset" ? "Sunset" : "Sunrise"}
+    </span>
+  )
+}
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
@@ -31,13 +41,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         data-slot="sidebar-inset"
         className="relative flex min-h-svh w-full min-w-0 flex-1 flex-col bg-background"
       >
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border/80 bg-background px-3 sm:px-4">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-3 sm:px-4">
           <SidebarTrigger className="-ml-0.5 md:flex" />
           <div className="min-w-0 flex-1">
-            <div className="min-w-0">
+            <div className="min-w-0 text-sm text-muted-foreground">
               <DashboardRouteTitle />
             </div>
           </div>
+          <DashboardBrandWordmark />
         </header>
         <div
           id="dashboard-content"

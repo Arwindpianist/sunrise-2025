@@ -5,7 +5,6 @@ import Link from "next/link"
 import { Sparkles } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { toast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
 import EventDetailsStep from "@/components/events/create/event-details-step"
@@ -120,8 +119,6 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
     })
   }
 
-  const progress = ((step + 1) / steps.length) * 100
-
   const validateStep = () => {
     if (step === 0 && (!form.title || !form.eventDate)) {
       toast({
@@ -150,38 +147,31 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
   }
 
   return (
-    <Card className={cn("border-orange-100 shadow-sm", className)}>
+    <Card className={cn("border-border shadow-[var(--shadow-card)]", className)}>
       <CardHeader className="space-y-3 pb-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-xl">
-              {compact ? "Try the event builder" : "Interactive event builder (same steps as Sunrise)"}
+            <CardTitle className="text-[16px] font-[650] tracking-[-0.01em]">
+              {compact ? "Try the event builder" : "Interactive event builder"}
             </CardTitle>
             <p className="text-sm text-muted-foreground">
               Step {step + 1} of {steps.length}: {steps[step]}
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-orange-800">
-            <Sparkles className="h-4 w-4 shrink-0" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Sparkles className="h-4 w-4 shrink-0 text-primary" />
             <span>Demo: no emails sent</span>
           </div>
         </div>
-        <Progress value={progress} className="h-2 motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-out" />
-        <div className="flex flex-wrap gap-2">
-          {steps.map((label, i) => (
+        <div className="grid grid-cols-4 gap-[5px]" aria-hidden>
+          {steps.map((label, index) => (
             <button
               key={label}
               type="button"
-              className={cn(
-                "rounded-full px-3 py-1 text-xs motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out",
-                i === step
-                  ? "scale-[1.02] bg-orange-100 font-semibold text-orange-900 shadow-sm"
-                  : "bg-muted/60 text-muted-foreground hover:scale-[1.01] hover:bg-muted",
-              )}
-              onClick={() => setStep(i)}
-            >
-              {i + 1}. {label}
-            </button>
+              aria-label={`Go to ${label}`}
+              className={`h-[5px] rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+              onClick={() => setStep(index)}
+            />
           ))}
         </div>
       </CardHeader>

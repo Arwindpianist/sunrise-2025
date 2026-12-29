@@ -115,18 +115,18 @@ export default function ReviewStep({ value, estimatedRecipients, demo = false }:
   ]
 
   return (
-    <div className="space-y-6 text-sm">
+    <div className="space-y-3 text-sm">
       <h2 className="text-xl font-semibold tracking-tight">Review before creating</h2>
-      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_1fr]">
+      <dl className="divide-y divide-border rounded-[12px] border border-border bg-card shadow-[var(--shadow-card)]">
         {rows.map(([k, v]) => (
-          <div key={k} className="contents">
+          <div key={k} className="flex items-start justify-between gap-2.5 px-4 py-3 text-[13.5px]">
             <dt className="text-muted-foreground">{k}</dt>
-            <dd className="mb-1 break-words font-medium sm:mb-0">{v}</dd>
+            <dd className="max-w-[60%] break-words text-right font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <section aria-labelledby="cost-heading">
+      <section aria-labelledby="cost-heading" className="rounded-[12px] border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)]">
         <h3 id="cost-heading" className="text-base font-semibold">Token cost</h3>
         {failed ? (
           <div className="mt-2 flex flex-wrap items-center gap-3 text-muted-foreground">

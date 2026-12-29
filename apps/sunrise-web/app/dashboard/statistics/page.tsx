@@ -4,18 +4,9 @@ import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useBrand } from "@repo/ui/brand-provider"
 import { useSupabase } from "@/components/providers/supabase-provider"
-import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
 import { ErrorState } from "@/components/ui/error-state"
 import { StatsSkeleton } from "@/components/ui/page-skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { ALL_CHANNELS, CHANNEL_LABELS, type SendChannel } from "@/lib/channel-rates"
 
@@ -149,16 +140,21 @@ export default function StatisticsPage() {
               : "See how your shared wallet is used across Sunrise events and Sunset memorial notices."
           }
         />
-        <div className="flex gap-2">
+        <div className="flex rounded-[10px] bg-brand-soft p-1" role="tablist" aria-label="Date range">
           {([7, 30, 90] as RangeDays[]).map((days) => (
-            <Button
+            <button
               key={days}
-              size="sm"
-              variant={range === days ? "default" : "outline"}
+              type="button"
+              role="tab"
+              aria-selected={range === days}
+              className={cn(
+                "min-h-9 flex-1 rounded-[7px] px-3 text-sm font-semibold",
+                range === days ? "bg-card text-primary shadow-xs" : "text-muted-foreground",
+              )}
               onClick={() => setRange(days)}
             >
               {days}d
-            </Button>
+            </button>
           ))}
         </div>
       </div>
@@ -186,12 +182,12 @@ export default function StatisticsPage() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-border/80 bg-card px-4 py-5"
+                className="rounded-[12px] border border-border bg-card px-4 py-4 shadow-[var(--shadow-card)]"
               >
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   {stat.label}
                 </p>
-                <p className="mt-2 text-3xl font-semibold tabular-nums text-foreground">
+                <p className="mt-2 text-[27px] font-[750] tracking-[-0.03em] tabular-nums text-foreground">
                   {stat.value}
                 </p>
               </div>
@@ -223,37 +219,30 @@ export default function StatisticsPage() {
 
           <section className="space-y-4">
             <h2 className="text-lg font-semibold tracking-tight">By channel</h2>
-            <div className="rounded-2xl border border-border/80">
-              <Table className="min-w-[32rem] text-left text-sm">
-                <TableHeader className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
-                  <TableRow>
-                    <TableHead className="px-4 py-3 font-medium">Channel</TableHead>
-                    <TableHead className="px-4 py-3 font-medium">Sunrise msgs</TableHead>
-                    <TableHead className="px-4 py-3 font-medium">Sunset msgs</TableHead>
-                    <TableHead className="px-4 py-3 font-medium">Sunrise tokens</TableHead>
-                    <TableHead className="px-4 py-3 font-medium">Sunset tokens</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {CHANNELS.map((channel) => (
-                    <TableRow key={channel}>
-                      <TableCell className="px-4 py-3 text-foreground">{CHANNEL_LABELS[channel]}</TableCell>
-                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
-                        {data.byBrandChannel.messages.sunrise[channel]}
-                      </TableCell>
-                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
-                        {data.byBrandChannel.messages.sunset[channel]}
-                      </TableCell>
-                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
-                        {Math.round(data.byBrandChannel.tokens.sunrise[channel])}
-                      </TableCell>
-                      <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
-                        {Math.round(data.byBrandChannel.tokens.sunset[channel])}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            <div className="space-y-2">
+              {CHANNELS.map((channel) => (
+                <div key={channel} className="rounded-[12px] border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)]">
+                  <p className="text-sm font-semibold text-foreground">{CHANNEL_LABELS[channel]}</p>
+                  <dl className="mt-2 grid grid-cols-2 gap-2 text-[13.5px]">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Sunrise msgs</dt>
+                      <dd className="font-semibold tabular-nums">{data.byBrandChannel.messages.sunrise[channel]}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Sunset msgs</dt>
+                      <dd className="font-semibold tabular-nums">{data.byBrandChannel.messages.sunset[channel]}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Sunrise tokens</dt>
+                      <dd className="font-semibold tabular-nums">{Math.round(data.byBrandChannel.tokens.sunrise[channel])}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Sunset tokens</dt>
+                      <dd className="font-semibold tabular-nums">{Math.round(data.byBrandChannel.tokens.sunset[channel])}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ))}
             </div>
           </section>
 

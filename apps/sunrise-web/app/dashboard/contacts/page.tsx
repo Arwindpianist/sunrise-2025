@@ -1252,24 +1252,30 @@ export default function ContactsPage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {filteredContacts.map((contact) => (
-              <Card
+          <div className="divide-y divide-border overflow-hidden rounded-[12px] border border-border bg-card shadow-[var(--shadow-card)]">
+            {filteredContacts.map((contact) => {
+              const displayName = [contact.first_name, contact.last_name].filter(Boolean).join(" ") || "Contact"
+              const initials = `${contact.first_name?.[0] ?? ""}${contact.last_name?.[0] ?? ""}`.toUpperCase() || "?"
+              return (
+              <div
                 key={contact.id}
-                className={`transition-shadow hover:shadow-md ${selectedContacts.has(contact.id) ? "bg-primary/10 ring-2 ring-primary" : ""}`}
+                className={`p-3 sm:p-4 ${selectedContacts.has(contact.id) ? "bg-brand-soft" : ""}`}
               >
-                <CardContent className="p-3 sm:p-4">
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div>
+                  <div className="mb-2 flex items-start justify-between">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
                       <input
                         type="checkbox"
                         checked={selectedContacts.has(contact.id)}
                         onChange={() => handleSelectContact(contact.id)}
-                        className="mt-1 h-4 w-4 flex-shrink-0 rounded border-border bg-muted text-primary accent-primary focus:ring-2 focus:ring-primary"
+                        className="mt-2 h-4 w-4 flex-shrink-0 rounded border-border bg-muted text-primary accent-primary focus:ring-2 focus:ring-primary"
                       />
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-primary" aria-hidden>
+                        {initials}
+                      </span>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-foreground truncate">
-                          {contact.first_name} {contact.last_name}
+                          {displayName}
                         </h3>
                         {contact.categories && contact.categories.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-1">
@@ -1369,9 +1375,9 @@ export default function ContactsPage() {
                       </div>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              </div>
+            )})}
           </div>
         )}
 

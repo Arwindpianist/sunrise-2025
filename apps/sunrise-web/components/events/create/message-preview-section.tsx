@@ -106,14 +106,18 @@ export default function MessagePreviewSection({ value, onChange, audience, confi
         aria-label={`${CHANNEL_LABELS[c]}${locked(c) ? ", requires upgrade" : selected && active === c ? ", previewing" : ""}`}
         onClick={() => tap(c)}
         className={cn(
-          "flex min-h-18 min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border px-0.5 py-3 text-xs font-medium outline-none transition-[background-color,color,box-shadow,transform] duration-motion-fast ease-motion focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:active:scale-[0.97] sm:text-sm",
-          selected ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-foreground hover:bg-accent",
+          "relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[10px] border px-1 py-3 text-[13px] font-semibold outline-none transition-[background-color,color,box-shadow,transform] duration-motion-fast ease-motion focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:active:scale-[0.98]",
+          selected ? "border-primary bg-brand-soft text-foreground" : "border-border bg-card text-foreground hover:bg-brand-soft",
           locked(c) && "text-muted-foreground",
-          active === c && "ring-2 ring-primary/60 ring-offset-2 ring-offset-card",
         )}
       >
-        <Icon className="size-5" aria-hidden />
-        <span className="max-w-full whitespace-nowrap text-[11px] leading-none sm:text-sm">{CHANNEL_LABELS[c]}</span>
+        {selected ? (
+          <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground" aria-hidden>
+            ✓
+          </span>
+        ) : null}
+        <Icon className="size-[18px]" aria-hidden />
+        <span className="max-w-full text-center text-[13px] leading-tight">{CHANNEL_LABELS[c]}</span>
       </button>
     )
   }
@@ -130,14 +134,33 @@ export default function MessagePreviewSection({ value, onChange, audience, confi
       </header>
 
       <div className="space-y-2" role="group" aria-label="Sending channels">
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">{DIRECT_CHANNELS.map(tile)}</div>
-        {showBroadcast ? <div className="grid grid-cols-4 gap-2 pt-1 sm:gap-3">{BROADCAST_CHANNELS.map(tile)}</div> : null}
+        <div className="grid grid-cols-3 gap-2">{[...DIRECT_CHANNELS, ...(showBroadcast ? BROADCAST_CHANNELS : [])].map(tile)}</div>
         <p className="text-xs text-muted-foreground" aria-live="polite">
           {hint === "minimum"
             ? "Keep at least one channel selected."
             : `Sending on ${value.channels.map((c) => CHANNEL_LABELS[c]).join(", ")}. Tap a channel to add it, and tap it again to remove it.`}
         </p>
       </div>
+
+      {value.channels.length > 0 ? (
+        <div className="flex rounded-[10px] bg-brand-soft p-1" role="tablist" aria-label="Preview channel">
+          {value.channels.map((channel) => (
+            <button
+              key={channel}
+              type="button"
+              role="tab"
+              aria-selected={active === channel}
+              className={cn(
+                "min-h-9 flex-1 rounded-[7px] px-2 text-[13px] font-semibold",
+                active === channel ? "bg-card text-primary shadow-xs" : "text-muted-foreground",
+              )}
+              onClick={() => setActive(channel)}
+            >
+              {CHANNEL_LABELS[channel]}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <div key={active} className="clash-fade-in mx-auto w-full max-w-md space-y-3">
         {locked(active) ? (
@@ -155,7 +178,7 @@ export default function MessagePreviewSection({ value, onChange, audience, confi
         ) : null}
 
         {active === "sms" ? (
-          <SmsPreview text={shortText} organiser={config.hostName} />
+          <SmsPreview text={shortText} organiser={config.hostName} recipients={audience.length} />
         ) : preview.html ? (
           <iframe
             title={`${CHANNEL_LABELS[active]} preview`}

@@ -414,7 +414,7 @@ export default function BalancePage() {
   const tierInfo = getTierInfo(userTier)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-card/20 to-background">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-4 sm:px-6 sm:py-8">
         <PageHeader title="Wallet" description="Review your token balance, plan, and top-up options." />
         <div className="grid gap-4 sm:gap-8 grid-cols-1 md:grid-cols-2">
@@ -428,7 +428,7 @@ export default function BalancePage() {
             </CardHeader>
             <CardContent>
               <div className="text-center">
-                <p className="text-4xl font-bold text-foreground">
+                <p className="text-[27px] font-[750] tracking-[-0.03em] tabular-nums text-foreground">
                   {userBalance.toLocaleString()} tokens
                 </p>
                 <p className="text-muted-foreground mt-2">
@@ -618,7 +618,7 @@ export default function BalancePage() {
                     </p>
                   </div>
                   
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto">
+                  <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3">
                     {TOKEN_TOPUPS.map((pack) => {
                       const price = calculateTokenPackPrice(pack.tokens, "basic") // Show basic tier pricing as example
                       const savings = (pack.tokens * 0.50) - price
@@ -678,7 +678,7 @@ export default function BalancePage() {
                 </div>
               ) : (
                 /* Token Purchase Cards for Subscribed Users */
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3">
                   {TOKEN_TOPUPS.map((pack) => {
                     const price = calculateTokenPackPrice(pack.tokens, userTier)
                     const savings = userTier !== "free" ? (pack.tokens * 0.50) - price : 0

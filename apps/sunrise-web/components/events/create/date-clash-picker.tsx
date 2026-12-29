@@ -311,7 +311,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
               data-testid="clash-card"
               aria-hidden={chosen ? true : undefined}
               className={cn(
-                "rounded-xl border border-clash-border bg-card p-4 transition-opacity duration-motion-slow ease-motion",
+                "rounded-[12px] border border-clash-border bg-card p-4 shadow-[var(--shadow-card)] transition-opacity duration-motion-slow ease-motion",
                 chosen && "pointer-events-none opacity-0",
               )}
             >

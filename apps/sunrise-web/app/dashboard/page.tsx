@@ -146,47 +146,55 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-full bg-background">
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <section className="mb-10">
+      <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
+        <section className="mb-5">
           <p className="text-sm font-medium text-muted-foreground">
             Good {getGreeting()}, {profile?.full_name?.trim() || "there"}
           </p>
           <PageHeader
-            className="mb-0 mt-1"
+            className="mb-4 mt-1"
             title="Your workspace"
             description={
               isSunset
-                ? "Start a memorial notice, reach family on their channels, and keep token usage in view without digging through menus."
-                : "Start an event, reach people on their channels, and keep token usage in view without digging through menus."
+                ? "Start a memorial notice, reach family on their channels, and keep token usage in view."
+                : "Start an event, reach people on their channels, and keep token usage in view."
             }
           />
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" variant="brand" className="gap-2" onClick={() => router.push("/dashboard/events/create")}>
-              <Plus className="h-4 w-4" />
-              {isSunset ? "Create memorial notice" : "Create event"}
-            </Button>
-            <Button size="lg" variant="outline" className="gap-2" onClick={() => router.push("/dashboard/contacts")}>
-              <Users className="h-4 w-4" />
-              Contacts
-            </Button>
-            <Button size="lg" variant="outline" className="gap-2" asChild>
-              <Link href="/dashboard/check-in">
-                <CalendarCheck className="h-4 w-4" />
-                {checkedInToday
-                  ? isSunset
-                    ? "Checked in"
-                    : "Checked in today"
-                  : isSunset
-                    ? "Daily check-in"
-                    : "Claim daily tokens"}
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="gap-2" asChild>
-              <Link href="/dashboard/referrals">
-                <Gift className="h-4 w-4" />
-                Referrals
-              </Link>
-            </Button>
+          <div className="grid grid-cols-2 gap-3">
+            {glance.map((item) => {
+              const Icon = item.icon
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => router.push(item.href)}
+                  className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-4 text-left shadow-[var(--shadow-card)]"
+                >
+                  <Icon className="h-4 w-4 text-primary" aria-hidden />
+                  <span className="text-[27px] font-[750] tracking-[-0.03em] tabular-nums text-foreground">{item.value}</span>
+                  <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          <Button
+            size="lg"
+            variant="brand"
+            className="mt-3 h-12 w-full gap-2 text-[15px] font-[650]"
+            onClick={() => router.push("/dashboard/events/create")}
+          >
+            <Plus className="h-4 w-4" />
+            {isSunset ? "New memorial notice" : "New event"}
+          </Button>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <Link href="/dashboard/check-in" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-muted-foreground">
+              <CalendarCheck className="h-4 w-4" />
+              {checkedInToday ? "Checked in" : isSunset ? "Daily check-in" : "Claim daily tokens"}
+            </Link>
+            <Link href="/dashboard/referrals" className="inline-flex min-h-11 items-center gap-2 text-muted-foreground">
+              <Gift className="h-4 w-4" />
+              Referrals
+            </Link>
           </div>
           {featureFlags.enableSos ? (
             <p className="mt-4 text-xs text-muted-foreground">
@@ -202,30 +210,7 @@ export default function DashboardPage() {
           ) : null}
         </section>
 
-        <section className="mb-10">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            At a glance
-          </h2>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
-            {glance.map((item) => {
-              const Icon = item.icon
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => router.push(item.href)}
-                  className="group flex flex-col gap-2 bg-card p-4 text-left transition-colors hover:bg-muted/40 sm:p-5"
-                >
-                  <Icon className="h-4 w-4 text-primary" aria-hidden />
-                  <span className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">{item.value}</span>
-                  <span className="text-xs font-medium text-muted-foreground">{item.label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-
-        <section className="grid gap-10 lg:grid-cols-5 lg:gap-12">
+        <section className="grid gap-6 lg:grid-cols-5 lg:gap-8">
           <div className="lg:col-span-3">
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="text-lg font-semibold tracking-tight">{isSunset ? "Recent memorial notices" : "Recent events"}</h2>
@@ -236,20 +221,19 @@ export default function DashboardPage() {
                 </Link>
               </Button>
             </div>
-            <div className="divide-y divide-border rounded-2xl border border-border">
+            <div className="divide-y divide-border overflow-hidden rounded-[12px] border border-border bg-card shadow-[var(--shadow-card)]">
               {recentEvents.map((event) => (
-                <div
+                <Link
                   key={event.id}
-                  className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-muted/30"
+                  href={`/dashboard/events/${event.id}`}
+                  className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-brand-soft"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-foreground">{event.title}</p>
                     <p className="text-xs capitalize text-muted-foreground">{event.status}</p>
                   </div>
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/dashboard/events/${event.id}`}>Open</Link>
-                  </Button>
-                </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </Link>
               ))}
               {recentEvents.length === 0 ? (
                 <EmptyState

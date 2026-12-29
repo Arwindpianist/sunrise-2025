@@ -107,7 +107,7 @@ export default function GDPRBanner() {
     <>
       <div
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-40 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-sm",
+          "fixed bottom-0 left-0 right-0 z-40 border-t border-border px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-card)]",
           isSunset ? "sunset-panel bg-card/90" : "bg-card/95",
         )}
       >

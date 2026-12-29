@@ -257,6 +257,14 @@ export default function RedesignedCreateEventPage() {
         title={isSunset ? "Create Memorial Notice" : "Create Event"}
         description={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
       />
+      <div className="mb-4 grid grid-cols-4 gap-[5px]" aria-hidden>
+        {steps.map((label, index) => (
+          <span
+            key={label}
+            className={`h-[5px] rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+          />
+        ))}
+      </div>
       <Card className="max-sm:gap-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:py-2 max-sm:shadow-none">
         <CardHeader className="max-sm:hidden">
           <CardTitle>{steps[step]}</CardTitle>
@@ -283,11 +291,15 @@ export default function RedesignedCreateEventPage() {
               Back
             </Button>
             {step < steps.length - 1 ? (
-              <Button className="h-auto min-h-11 whitespace-normal sm:min-h-10" onClick={() => validateStep() && goTo(step + 1)} disabled={isSubmitting}>
-                {step === 0 && accepted ? EVENT_CREATOR_COPY[brand].continueWith(shortDate(accepted.date)) : "Next"}
+              <Button className="h-12 min-h-12 flex-1 whitespace-normal text-[15px] font-[650] sm:flex-none" onClick={() => validateStep() && goTo(step + 1)} disabled={isSubmitting}>
+                {step === 0 && accepted
+                  ? EVENT_CREATOR_COPY[brand].continueWith(shortDate(accepted.date))
+                  : step === 2
+                    ? "Review and send"
+                    : "Next"}
               </Button>
             ) : (
-              <Button onClick={createEvent} disabled={isSubmitting || previewing} loading={isSubmitting || previewing} variant="brand">
+              <Button className="h-12 min-h-12 flex-1 text-[15px] font-[650] sm:flex-none" onClick={createEvent} disabled={isSubmitting || previewing} loading={isSubmitting || previewing} variant="brand">
                 {isSunset ? "Create Memorial Notice" : "Create Event"}
               </Button>
             )}

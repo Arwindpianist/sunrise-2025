@@ -10,7 +10,6 @@ import { ErrorState } from "@/components/ui/error-state"
 import { toast } from "@/components/ui/use-toast"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useUserProfile } from "@/components/providers/user-profile-provider"
-import { User, Bell, Shield, Palette } from "lucide-react"
 import NotificationPermission from "@/components/notification-permission"
 import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
 import { useBrand } from "@repo/ui/brand-provider"
@@ -25,6 +24,7 @@ export default function SettingsPage() {
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [nameError, setNameError] = useState("")
 
@@ -78,8 +78,9 @@ export default function SettingsPage() {
         throw new Error(data.error || "Failed to update profile.")
       }
 
+      setSaved(true)
       toast({
-        title: "Profile Updated",
+        title: "Profile saved",
         description: "Your profile has been updated successfully.",
       })
       void refreshProfile()
@@ -124,113 +125,86 @@ export default function SettingsPage() {
     )
   }
 
+  const initials = (fullName || email || "U")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "U"
+
   return (
-    <div className="container mx-auto px-4 py-8 space-y-6">
+    <div className="container mx-auto space-y-3 px-4 py-5 sm:py-8">
       <PageHeader
         title="Settings"
         description={isSunset ? "Update your profile and notification preferences." : "Manage your profile, notifications, and account preferences."}
       />
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Profile Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5" />
-              Profile Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Field id="fullName" label="Full name" required error={nameError}>
-              <Input
-                type="text"
-                autoComplete="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter your full name"
-              />
-            </Field>
-            <Field id="email" label="Email" helper="Email cannot be changed. Contact support if needed.">
-              <Input
-                type="email"
-                autoComplete="email"
-                value={email}
-                disabled
-                className="bg-muted"
-              />
-            </Field>
-            <Button
-              onClick={handleSaveProfile}
-              disabled={isSaving}
-              loading={isSaving}
-              className="w-full"
-            >
-              Save Profile
-            </Button>
-          </CardContent>
-        </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-[650]">Profile</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-primary" aria-hidden>
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground">{fullName.trim() || "Your name"}</p>
+              <p className="truncate text-sm text-muted-foreground">{email}</p>
+            </div>
+          </div>
+          <Field id="fullName" label="Full name" required error={nameError}>
+            <Input
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value)
+                setSaved(false)
+              }}
+              placeholder="Enter your full name"
+            />
+          </Field>
+          <Field id="email" label="Email" helper="Email cannot be changed. Contact support if needed.">
+            <Input type="email" autoComplete="email" value={email} disabled className="bg-muted" />
+          </Field>
+          <Button onClick={handleSaveProfile} disabled={isSaving} loading={isSaving} className="h-12 w-full text-[15px] font-[650]">
+            {saved ? "Profile saved" : "Save profile"}
+          </Button>
+        </CardContent>
+      </Card>
 
-        {/* Notification Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" />
-              Notifications
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base font-[650]">Privacy & security</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-0 divide-y divide-border">
+          <div className="py-3">
             <CheckInReminderToggle />
-            <div className="border-t border-border pt-6">
-              <NotificationPermission />
+          </div>
+          <div className="py-3">
+            <NotificationPermission />
+          </div>
+          <div className="flex items-center justify-between gap-3 py-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Personal data</p>
+              <p className="text-sm text-muted-foreground">Download a copy of the data on this account.</p>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Privacy Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5" />
-              Privacy & Security
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-muted-foreground">
-              <p>• Your data is encrypted and secure</p>
-              <p>• We never share your personal information</p>
-              <p>• You can delete your account at any time</p>
+            <Button variant="outline" size="sm" className="h-[34px] shrink-0 text-[12.5px]" asChild>
+              <Link href="/dashboard/data-management">Export</Link>
+            </Button>
+          </div>
+          <div className="flex items-center justify-between gap-3 py-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Delete account</p>
+              <p className="text-sm text-muted-foreground">Remove this account and its personal data.</p>
             </div>
-            <Button variant="outline" className="w-full" asChild>
-              <Link href="/dashboard/data-management">Download My Data</Link>
+            <Button variant="ghost" size="sm" className="h-[34px] shrink-0 text-[12.5px] text-destructive" asChild>
+              <Link href="/dashboard/data-management">Delete</Link>
             </Button>
-            <Button variant="destructive" className="w-full" asChild>
-              <Link href="/dashboard/data-management">Delete Account</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Appearance Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Palette className="h-5 w-5" />
-              Appearance
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-muted-foreground">
-              <p>
-                {isSunset
-                  ? "Sunset uses a calm dark theme designed for memorial work. Further theme customisation options will be available soon."
-                  : "Theme settings and customization options will be available soon."}
-              </p>
-            </div>
-            <Button variant="outline" className="w-full" disabled>
-              Customize Theme
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
