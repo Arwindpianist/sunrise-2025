@@ -132,13 +132,26 @@ test("public demo source wires channels, date acceptance, and template props", (
   assert.match(source, /audience=\{audience\}/)
   assert.match(source, /config=\{DEMO_CONFIG\}/)
   assert.match(source, /<ReviewStep value=\{form\} estimatedRecipients=\{estimatedRecipients\} demo/)
+  assert.match(source, /<EventDetailsStep[\s\S]*demo/)
+  assert.equal(source.includes("/api/events/clashes"), false)
+})
+
+test("demo contacts stay on example.com and sample clashes skip the live API", () => {
+  for (const contact of DEMO_CONTACTS) {
+    assert.match(contact.email, /(?:@|\.)example\.com$/)
+  }
+  const picker = readFileSync(path.join(appRoot, "components/events/create/date-clash-picker.tsx"), "utf8")
+  const details = readFileSync(path.join(appRoot, "components/events/create/event-details-step.tsx"), "utf8")
+  assert.match(picker, /buildDemoClashResponse/)
+  assert.match(picker, /if \(demo\)/)
+  assert.match(details, /demo=\{demo\}/)
 })
 
 test("demo flow renders every step without the error boundary copy", () => {
   const form = demoForm()
   const noop = () => {}
   const steps = [
-    ["Event details", render(React.createElement(EventDetailsStep, { value: form, onChange: noop, accepted: null, onAccept: noop }))],
+    ["Event details", render(React.createElement(EventDetailsStep, { value: form, onChange: noop, accepted: null, onAccept: noop, demo: true }))],
     ["Audience", render(React.createElement(AudienceStep, { categories: DEMO_CATEGORIES, estimatedRecipients: countDemoRecipients("all"), value: form, onChange: noop }))],
     ["Template", render(React.createElement(EmailTemplateStep, { value: form, onChange: noop, audience: demoAudience(), config: demoConfig }))],
     ["Review", render(React.createElement(ReviewStep, { value: form, estimatedRecipients: countDemoRecipients("all"), demo: true }))],

@@ -13,9 +13,10 @@ type Props = {
   value: CreateEventForm
   onChange: <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => void
   errors?: Record<string, string>
+  demo?: boolean
 }
 
-export default function EventDetailsStep({ value, onChange, errors = {}, accepted, onAccept }: Props) {
+export default function EventDetailsStep({ value, onChange, errors = {}, accepted, onAccept, demo = false }: Props) {
   const isSunset = useBrand() === "sunset"
 
   return (
@@ -65,6 +66,7 @@ export default function EventDetailsStep({ value, onChange, errors = {}, accepte
           error={errors.eventDate}
           onChange={(next) => onChange("eventDate", next)}
           onAccept={onAccept}
+          demo={demo}
         />
       </div>
     </div>

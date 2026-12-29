@@ -196,7 +196,7 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
             key={step}
             className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-2 motion-safe:duration-400 motion-safe:ease-out"
           >
-            {step === 0 ? <EventDetailsStep value={form} onChange={updateForm} accepted={accepted} onAccept={setAccepted} /> : null}
+            {step === 0 ? <EventDetailsStep value={form} onChange={updateForm} accepted={accepted} onAccept={setAccepted} demo /> : null}
             {step === 1 ? (
               <AudienceStep
                 categories={DEMO_CATEGORIES}

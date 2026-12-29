@@ -9,6 +9,7 @@ import { addDays, diffDays, monthGridRange, todayInMalaysia, type ClashCategory,
 import { EVENT_CREATOR_COPY, longDate, monthLabel, shortDate } from "@/lib/event-creator-copy"
 import { cn } from "@/lib/utils"
 import type { AcceptedSuggestion } from "./types"
+import { buildDemoClashResponse } from "@/lib/sunrise-demo-data"
 
 const WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 const DEBOUNCE_MS = 300
@@ -44,9 +45,10 @@ type Props = {
   error?: string
   onChange: (value: string) => void
   onAccept: (accepted: AcceptedSuggestion | null) => void
+  demo?: boolean
 }
 
-export default function DateClashPicker({ title, value, audience, accepted, error, onChange, onAccept }: Props) {
+export default function DateClashPicker({ title, value, audience, accepted, error, onChange, onAccept, demo = false }: Props) {
   const isSunset = useBrand() === "sunset"
   const copy = EVENT_CREATOR_COPY[isSunset ? "sunset" : "sunrise"]
   const today = todayInMalaysia()
@@ -73,13 +75,19 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
       setData(hit)
       return
     }
+    if (demo) {
+      const loaded: Loaded = { ...buildDemoClashResponse({ date, month, audience }), date, month, audience }
+      cache.current.set(key, loaded)
+      setData(loaded)
+      return
+    }
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
         const query = new URLSearchParams({ month, audience })
         if (date) query.set("date", date)
         const res = await fetch(`/api/events/clashes?${query}`, { signal: controller.signal })
-        // Public demos are signed out. Keep date picking available without a clash check.
+        // Signed-out visitors can still pick a date without a live clash check.
         if (res.status === 401) {
           if (!controller.signal.aborted) {
             setData(null)
@@ -99,7 +107,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
       clearTimeout(timer)
       controller.abort()
     }
-  }, [date, month, audience, retry])
+  }, [date, month, audience, retry, demo])
 
   useEffect(() => {
     if (!leaving) return
