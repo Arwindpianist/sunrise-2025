@@ -57,6 +57,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
   const [month, setMonth] = useState((date || today).slice(0, 7))
   const [data, setData] = useState<Loaded | null>(null)
   const [failed, setFailed] = useState(false)
+  const [signedOut, setSignedOut] = useState(false)
   const [retry, setRetry] = useState(0)
   const [expandedFor, setExpandedFor] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<Loaded | null>(null)
@@ -66,6 +67,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
   useEffect(() => {
     const key = `${date}|${month}|${audience}`
     setFailed(false)
+    setSignedOut(false)
     const hit = cache.current.get(key)
     if (hit) {
       setData(hit)
@@ -77,6 +79,14 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
         const query = new URLSearchParams({ month, audience })
         if (date) query.set("date", date)
         const res = await fetch(`/api/events/clashes?${query}`, { signal: controller.signal })
+        // Public demos are signed out. Keep date picking available without a clash check.
+        if (res.status === 401) {
+          if (!controller.signal.aborted) {
+            setData(null)
+            setSignedOut(true)
+          }
+          return
+        }
         if (!res.ok) throw new Error()
         const loaded: Loaded = { ...(await res.json()), date, month, audience }
         cache.current.set(key, loaded)
@@ -263,7 +273,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
             </div>
           ) : null}
 
-          {date && !forDate && !failed && !chosen ? <p className="text-sm text-muted-foreground">{copy.checking}</p> : null}
+          {date && !forDate && !failed && !chosen && !signedOut ? <p className="text-sm text-muted-foreground">{copy.checking}</p> : null}
 
           {clashCard ? (
             <div
