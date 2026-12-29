@@ -1,6 +1,7 @@
 "use client"
 
 import { SunsetMarketingHome } from "@repo/marketing"
+import SunsetFlowDemo from "@/components/public/demo/sunset-flow-demo"
 
 /**
  * Sunset marketing home when `data-brand="sunset"`: same routes as Sunrise, memorial-focused copy and previews.
@@ -16,6 +17,7 @@ export default function SunsetHomeMarketing() {
       pricingHref="/pricing"
       memorialHref="/memorial"
       forgotPasswordHref="/forgot-password"
+      demo={<SunsetFlowDemo compact className="animate-in fade-in slide-in-from-bottom-4 duration-700" />}
     />
   )
 }

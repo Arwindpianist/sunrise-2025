@@ -22,7 +22,7 @@ export const MEMORIAL_DEMO_CONTACTS: MemorialDemoContact[] = [
   { id: "1", name: "James Aldridge", email: "james@example.com", categoryIds: ["cat-family"] },
   { id: "2", name: "Mei Lin", email: "mei@example.com", categoryIds: ["cat-extended", "cat-community"] },
   { id: "3", name: "Sarah Okonkwo", email: "sarah@example.com", categoryIds: ["cat-extended"] },
-  { id: "4", name: "St. Andrew's offices", email: "office@standrews.example", categoryIds: ["cat-service"] },
+  { id: "4", name: "St. Andrew's offices", email: "office@standrews.example.com", categoryIds: ["cat-service"] },
   { id: "5", name: "David Patel", email: "david@example.com", categoryIds: ["cat-community"] },
   { id: "6", name: "Rachel Weiss", email: "rachel@example.com", categoryIds: ["cat-family", "cat-extended"] },
 ]

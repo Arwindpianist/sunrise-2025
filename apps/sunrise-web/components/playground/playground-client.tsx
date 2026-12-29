@@ -6,13 +6,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import MessageChannelPreviewSection from "@/components/public/demo/message-channel-preview"
 import SunriseFlowDemo from "@/components/public/demo/sunrise-flow-demo"
+import SunsetFlowDemo from "@/components/public/demo/sunset-flow-demo"
 import ContactBoardDemo from "@/components/public/demo/contact-board-demo"
 import ContactLinkFormDemo from "@/components/public/demo/contact-link-form-demo"
 import PlaygroundAccountTools from "@/components/playground/playground-account-tools"
 import PlaygroundSosPwaSection from "@/components/playground/playground-sos-pwa-section"
 import { useBrand } from "@repo/ui/brand-provider"
 import {
-  MemorialFlowDemo,
   MemorialMessageChannelPreview,
   MemorialContactBoardDemo,
   MemorialContactLinkFormDemo,
@@ -62,7 +62,7 @@ export default function PlaygroundClient() {
               Same four steps as the dashboard: details → audience → template & timing → review. Pick a template preset, tweak
               HTML, and preview rendered email beside the form.
             </p>
-            {isSunset ? <MemorialFlowDemo /> : <SunriseFlowDemo />}
+            {isSunset ? <SunsetFlowDemo /> : <SunriseFlowDemo />}
           </section>
 
           <section className="space-y-4" id="channels">

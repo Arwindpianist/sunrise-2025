@@ -106,7 +106,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="demo-email">Email</Label>
-              <Input id="demo-email" type="email" placeholder="guest@email.com" autoComplete="off" />
+              <Input id="demo-email" type="email" placeholder="guest@example.com" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-2">

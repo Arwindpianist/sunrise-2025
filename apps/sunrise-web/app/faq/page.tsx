@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { ChevronDown, ChevronUp, Check, X, Star, Zap, Crown, Users, Shield } from "lucide-react"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
+import { TOKEN_TOPUPS } from "@/lib/pricing"
 
 interface FAQItem {
   question: string
@@ -44,7 +45,7 @@ const faqData: FAQItem[] = [
   },
   {
     question: "What are the token packages available?",
-    answer: "We offer 4 token packages: Starter Pack (25 tokens), Popular Pack (75 tokens), Business Pack (150 tokens), and Enterprise Pack (500 tokens). Subscription tiers get discounted rates on all packages.",
+    answer: `We offer ${TOKEN_TOPUPS.length} token packages: ${TOKEN_TOPUPS.map((pack) => `${pack.name.replace(/ Pack$/, "")} ${pack.tokens}`).join(", ").replace(/, ([^,]*)$/, ", and $1")}. Subscription tiers get discounted rates on all packages.`,
     category: "limits"
   },
   {

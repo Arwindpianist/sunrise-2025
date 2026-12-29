@@ -89,6 +89,7 @@ const { default: AudienceStep } = await import(pathToFileURL(path.join(appRoot, 
 const { default: EmailTemplateStep } = await import(pathToFileURL(path.join(appRoot, "components/events/create/email-template-step.tsx")).href)
 const { default: ReviewStep } = await import(pathToFileURL(path.join(appRoot, "components/events/create/review-step.tsx")).href)
 const { DEMO_CATEGORIES, DEMO_CONTACTS, countDemoRecipients } = await import(pathToFileURL(path.join(appRoot, "lib/sunrise-demo-data.ts")).href)
+const { MEMORIAL_DEMO_CONTACTS } = await import(pathToFileURL(path.join(root, "packages/marketing/src/lib/memorial-demo-data.ts")).href)
 
 function demoForm() {
   return {
@@ -137,14 +138,18 @@ test("public demo source wires channels, date acceptance, and template props", (
 })
 
 test("demo contacts stay on example.com and sample clashes skip the live API", () => {
-  for (const contact of DEMO_CONTACTS) {
+  for (const contact of [...DEMO_CONTACTS, ...MEMORIAL_DEMO_CONTACTS]) {
     assert.match(contact.email, /(?:@|\.)example\.com$/)
   }
   const picker = readFileSync(path.join(appRoot, "components/events/create/date-clash-picker.tsx"), "utf8")
   const details = readFileSync(path.join(appRoot, "components/events/create/event-details-step.tsx"), "utf8")
+  const sunsetDemo = readFileSync(path.join(appRoot, "components/public/demo/sunset-flow-demo.tsx"), "utf8")
   assert.match(picker, /buildDemoClashResponse/)
+  assert.match(picker, /buildSunsetDemoClashResponse/)
   assert.match(picker, /if \(demo\)/)
   assert.match(details, /demo=\{demo\}/)
+  assert.match(sunsetDemo, /<EventDetailsStep[\s\S]*demo/)
+  assert.equal(sunsetDemo.includes("/api/events/clashes"), false)
 })
 
 test("demo flow renders every step without the error boundary copy", () => {

@@ -7,6 +7,11 @@ export {
   buildMemorialTelegramChannelPreviewHtml,
   type MemorialEmailVariant,
 } from "./memorial-preview-html"
+export {
+  MEMORIAL_DEMO_CATEGORIES,
+  MEMORIAL_DEMO_CONTACTS,
+  countMemorialDemoRecipients,
+} from "./lib/memorial-demo-data"
 export { MemorialFlowDemo } from "./demos/MemorialFlowDemo"
 export { MemorialMessageChannelPreview } from "./demos/MessageChannelPreview"
 export { MemorialContactBoardDemo } from "./demos/ContactBoardDemo"

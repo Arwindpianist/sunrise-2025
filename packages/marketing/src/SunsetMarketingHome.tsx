@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 import {
   ArrowRight,
   Calendar,
@@ -39,6 +39,8 @@ export type SunsetMarketingHomeProps = {
   memorialHref?: string
   forgotPasswordHref?: string
   showUpgradeBadge?: boolean
+  /** App-owned memorial builder so the public demo can use sample clash cards. */
+  demo?: ReactNode
 }
 
 export function SunsetMarketingHome({
@@ -49,6 +51,7 @@ export function SunsetMarketingHome({
   memorialHref = "/memorial",
   forgotPasswordHref,
   showUpgradeBadge = false,
+  demo,
 }: SunsetMarketingHomeProps) {
   const sunriseBase = companionSunriseUrl.replace(/\/$/, "")
   const playgroundHref = playgroundHrefProp ?? "/playground"
@@ -253,7 +256,7 @@ export function SunsetMarketingHome({
           ) : null}
         </div>
 
-        <MemorialFlowDemo compact className="animate-in fade-in slide-in-from-bottom-4 duration-700" />
+        {demo ?? <MemorialFlowDemo compact className="animate-in fade-in slide-in-from-bottom-4 duration-700" />}
 
         <MemorialMessageChannelPreview className="sunset-panel rounded-3xl border border-border bg-card/60 p-6 shadow-sm" />
 

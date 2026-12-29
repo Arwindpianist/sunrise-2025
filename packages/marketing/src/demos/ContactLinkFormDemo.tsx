@@ -112,7 +112,7 @@ export function MemorialContactLinkFormDemo({ className, registerHref = "/regist
             </div>
             <div className="grid gap-2">
               <Label htmlFor="mem-demo-email">Email</Label>
-              <Input id="mem-demo-email" type="email" placeholder="guest@email.com" autoComplete="off" />
+              <Input id="mem-demo-email" type="email" placeholder="guest@example.com" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-2">

@@ -10,6 +10,7 @@ import { EVENT_CREATOR_COPY, longDate, monthLabel, shortDate } from "@/lib/event
 import { cn } from "@/lib/utils"
 import type { AcceptedSuggestion } from "./types"
 import { buildDemoClashResponse } from "@/lib/sunrise-demo-data"
+import { buildSunsetDemoClashResponse } from "@/lib/sunset-demo-data"
 
 const WEEK = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
 const DEBOUNCE_MS = 300
@@ -76,7 +77,10 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
       return
     }
     if (demo) {
-      const loaded: Loaded = { ...buildDemoClashResponse({ date, month, audience }), date, month, audience }
+      const sample = isSunset
+        ? buildSunsetDemoClashResponse({ date, month, audience })
+        : buildDemoClashResponse({ date, month, audience })
+      const loaded: Loaded = { ...sample, date, month, audience }
       cache.current.set(key, loaded)
       setData(loaded)
       return
