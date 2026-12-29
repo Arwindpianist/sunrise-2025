@@ -7,20 +7,39 @@ import { getPlanChangeInfo, calculateProratedTokens } from "@/lib/billing-utils"
 import { verifySubscriptionChangeSource, logSubscriptionSecurityEvent, verifyPaymentCompletion } from "@/lib/subscription-security"
 import { creditTokenPurchase } from "@/lib/credit-token-purchase"
 import { findTopupPack } from "@/lib/token-topup"
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
-})
-
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+import {
+  PREVIEW_PAYMENTS_DISABLED,
+  getStripeSecretKey,
+  getStripeWebhookSecret,
+  previewPaymentsBlocked,
+  stripeApiVersion,
+} from "@/lib/stripe-env"
 
 export const dynamic = "force-dynamic"
 
+function stripeClient() {
+  const secret = getStripeSecretKey()
+  if (!secret) return null
+  return new Stripe(secret, { apiVersion: stripeApiVersion() })
+}
+
+function requireWebhookStripe() {
+  const stripe = stripeClient()
+  if (!stripe) throw new Error("Stripe is not configured")
+  return stripe
+}
+
 export async function POST(request: Request) {
   try {
+    if (previewPaymentsBlocked()) {
+      return NextResponse.json({ error: PREVIEW_PAYMENTS_DISABLED }, { status: 503 })
+    }
+
+    const stripe = stripeClient()
+    const webhookSecret = getStripeWebhookSecret()
     const body = await request.text()
     const signature = request.headers.get('stripe-signature')
-    if (!signature || !webhookSecret) {
+    if (!stripe || !signature || !webhookSecret) {
       return new NextResponse(
         JSON.stringify({ error: 'Webhook signature verification failed' }),
         { status: 400 }
@@ -91,7 +110,7 @@ export async function POST(request: Request) {
 
 async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session, supabase: any, signature: string) {
       if (session.mode === 'subscription' && session.subscription) {
-      const subscription = await stripe.subscriptions.retrieve(session.subscription as string) as Stripe.Subscription
+      const subscription = await requireWebhookStripe().subscriptions.retrieve(session.subscription as string) as Stripe.Subscription
       const userId = session.metadata?.user_id
       const plan = session.metadata?.plan
       const isUpgrade = session.metadata?.is_upgrade === 'true'
@@ -226,7 +245,7 @@ async function handleCheckoutSessionCompleted(session: Stripe.Checkout.Session, 
 
 async function handleInvoicePaymentSucceeded(invoice: Stripe.Invoice, supabase: any, signature: string) {
   if ((invoice as any).subscription) {
-    const subscription = await stripe.subscriptions.retrieve((invoice as any).subscription as string) as Stripe.Subscription
+    const subscription = await requireWebhookStripe().subscriptions.retrieve((invoice as any).subscription as string) as Stripe.Subscription
     const userId = subscription.metadata?.user_id
     const plan = subscription.metadata?.plan
 
@@ -375,7 +394,7 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription, supa
 
 async function handleInvoicePaymentFailed(invoice: Stripe.Invoice, supabase: any, signature: string) {
   if ((invoice as any).subscription) {
-    const subscription = await stripe.subscriptions.retrieve((invoice as any).subscription as string) as Stripe.Subscription
+    const subscription = await requireWebhookStripe().subscriptions.retrieve((invoice as any).subscription as string) as Stripe.Subscription
     const userId = subscription.metadata?.user_id
 
     if (!userId) {

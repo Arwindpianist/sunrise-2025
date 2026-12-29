@@ -24,7 +24,14 @@ import { ErrorState } from "@/components/ui/error-state"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
+async function loadStripeClient() {
+  const res = await fetch("/api/payment/publishable-key", { credentials: "include" })
+  const data = (await res.json().catch(() => ({}))) as { publishableKey?: string; error?: string }
+  if (!res.ok || !data.publishableKey) {
+    throw new Error(data.error || "Stripe is not configured")
+  }
+  return loadStripe(data.publishableKey)
+}
 
 interface Transaction {
   id: string;
@@ -216,7 +223,7 @@ export default function BalancePage() {
       setIsLoading(true)
       
       // Load Stripe
-      const stripe = await stripePromise
+      const stripe = await loadStripeClient()
       if (!stripe) throw new Error("Stripe failed to load")
 
       // Create payment element
@@ -333,7 +340,7 @@ export default function BalancePage() {
       if (!data?.clientSecret) throw new Error("No client secret received")
 
       // Load Stripe
-      const stripe = await stripePromise
+      const stripe = await loadStripeClient()
       if (!stripe) throw new Error("Stripe failed to load")
 
       // Create payment element

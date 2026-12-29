@@ -24,9 +24,11 @@ test("token purchase uses authenticated pack identity and webhook credits from T
   assert.match(intent, /findTopupPack/)
   assert.equal(intent.includes("body.amount"), false)
   assert.match(intent, /pack_name: pack\.name/)
+  assert.match(intent, /Payments disabled on preview|PREVIEW_PAYMENTS_DISABLED/)
+  assert.match(intent, /sk_live_/)
 
   assert.match(webhook, /constructEvent/)
-  assert.match(webhook, /STRIPE_WEBHOOK_SECRET/)
+  assert.match(webhook, /STRIPE_WEBHOOK_SECRET|getStripeWebhookSecret/)
   assert.match(webhook, /payment_intent\.succeeded/)
   assert.match(webhook, /findTopupPack/)
   assert.equal(webhook.includes("metadata?.tokens"), false)

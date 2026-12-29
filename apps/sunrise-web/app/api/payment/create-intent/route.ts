@@ -5,11 +5,13 @@ import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { canPurchaseTokens } from "@/lib/token-limits"
 import { findTopupPack, topupAmountSen, topupPriceMyr } from "@/lib/token-topup"
+import {
+  PREVIEW_PAYMENTS_DISABLED,
+  getStripeSecretKey,
+  previewPaymentsBlocked,
+  stripeApiVersion,
+} from "@/lib/stripe-env"
 import type { SubscriptionTier } from "@/lib/subscription"
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-06-30.basil" as "2025-08-27.basil",
-})
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,9 +21,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    if (!process.env.STRIPE_SECRET_KEY) {
+    if (previewPaymentsBlocked()) {
+      return NextResponse.json({ error: PREVIEW_PAYMENTS_DISABLED }, { status: 503 })
+    }
+
+    const stripeSecret = getStripeSecretKey()
+    if (process.env.VERCEL_ENV === "preview" && (!stripeSecret || stripeSecret.startsWith("sk_live_"))) {
+      return NextResponse.json({ error: PREVIEW_PAYMENTS_DISABLED }, { status: 503 })
+    }
+    if (!stripeSecret) {
       return NextResponse.json({ error: "Stripe is not configured" }, { status: 503 })
     }
+
+    const stripe = new Stripe(stripeSecret, { apiVersion: stripeApiVersion() })
 
     const body = await request.json().catch(() => ({}))
     const pack = findTopupPack(typeof body?.packName === "string" ? body.packName : null)

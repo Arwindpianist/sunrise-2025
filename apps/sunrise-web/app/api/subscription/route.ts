@@ -4,10 +4,12 @@ import { NextResponse } from "next/server"
 import { SubscriptionTier, SUBSCRIPTION_FEATURES } from "@/lib/subscription"
 import { checkSubscriptionOperation, checkRateLimit, logSubscriptionSecurityEvent } from "@/lib/subscription-security"
 import Stripe from 'stripe'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
-})
+import {
+  PREVIEW_PAYMENTS_DISABLED,
+  getStripeSecretKey,
+  previewPaymentsBlocked,
+  stripeApiVersion,
+} from "@/lib/stripe-env"
 
 export const dynamic = "force-dynamic"
 
@@ -130,6 +132,15 @@ export async function POST(request: Request) {
         }
       )
     }
+
+    if (previewPaymentsBlocked()) {
+      return NextResponse.json({ error: PREVIEW_PAYMENTS_DISABLED }, { status: 503 })
+    }
+    const stripeSecret = getStripeSecretKey()
+    if (!stripeSecret || (process.env.VERCEL_ENV === "preview" && stripeSecret.startsWith("sk_live_"))) {
+      return NextResponse.json({ error: PREVIEW_PAYMENTS_DISABLED }, { status: 503 })
+    }
+    const stripe = new Stripe(stripeSecret, { apiVersion: stripeApiVersion() })
 
     // Rate limiting
     if (!checkRateLimit(session.user.id, 'subscription_creation', 3, 60000)) {
