@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useBrand } from "@repo/ui/brand-provider"
 import { Button } from "@/components/ui/button"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useUserProfile } from "@/components/providers/user-profile-provider"
@@ -19,7 +18,6 @@ interface MobileMenuProps {
 }
 
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
-  const brand = useBrand()
   const pathname = usePathname()
   const { user, supabase } = useSupabase()
   const { profile } = useUserProfile()
@@ -92,7 +90,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         style={{ transform: isVisible ? "translateX(0)" : "translateX(100%)" }}
       >
         <div className="flex h-14 items-center justify-between border-b border-border px-4">
-          <span className="text-sm font-[750] text-primary">{brand === "sunset" ? "Sunset" : "Sunrise"}</span>
+          <span className="text-sm font-medium text-muted-foreground">Menu</span>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close menu">
             <X className="h-5 w-5" />
           </Button>

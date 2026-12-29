@@ -29,7 +29,7 @@ export const memorialServiceTemplate = ({
       <b>Where:</b> ${eventLocation || "To be confirmed"}
     </p>
     <p style="font-size: 1.05em; color: #5b556b;">Your presence, in person or in thought, would mean a great deal to the family.</p>
-    <div style="margin-top: 2em; color: #7a738c; font-size: 0.95em;">With gratitude,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">With gratitude,<br/>${hostName || "The Family"}</div>
   </div>
 `
 
@@ -46,7 +46,7 @@ export const condolenceTemplate = ({
     <p style="font-size: 1.1em; color: #3d3849;">${firstName ? `Dear ${firstName},` : "Dear friend,"}</p>
     <p style="font-size: 1.05em; color: #5b556b;">${customMessage || eventDescription || "We are deeply sorry for your loss. Please know we are holding you in our thoughts during this difficult time."}</p>
     <p style="font-size: 1.05em; color: #5b556b;">If it would bring comfort, messages for the family may be shared by replying to this note.</p>
-    <div style="margin-top: 2em; color: #7a738c; font-size: 0.95em;">Respectfully,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">Respectfully,<br/>${hostName || "The Family"}</div>
   </div>
 `
 
@@ -69,7 +69,7 @@ export const privateGatheringTemplate = ({
       <b>Where:</b> ${eventLocation || "To be confirmed"}
     </p>
     <p style="font-size: 1.05em; color: #5b556b;">Please reply only if you received this note directly from the family.</p>
-    <div style="margin-top: 2em; color: #7a738c; font-size: 0.95em;">With love,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">With love,<br/>${hostName || "The Family"}</div>
   </div>
 `
 
@@ -92,7 +92,7 @@ export const celebrationOfLifeTemplate = ({
       <b>Where:</b> ${eventLocation || "To be confirmed"}
     </p>
     <p style="font-size: 1.05em; color: #5f594f;">Stories, photographs, and quiet company are all welcome.</p>
-    <div style="margin-top: 2em; color: #857e70; font-size: 0.95em;">Warmly,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">Warmly,<br/>${hostName || "The Family"}</div>
   </div>
 `
 
@@ -109,7 +109,7 @@ export const acknowledgementTemplate = ({
     <p style="font-size: 1.1em; color: #3d3849;">${firstName ? `Dear ${firstName},` : "Dear friend,"}</p>
     <p style="font-size: 1.05em; color: #5b556b;">${customMessage || eventDescription || `Thank you for your kindness, your presence, and your messages of support as we remembered ${honoreeName || "our loved one"}.`}</p>
     <p style="font-size: 1.05em; color: #5b556b;">Every call, visit, and note has been felt and appreciated more than words can say.</p>
-    <div style="margin-top: 2em; color: #7a738c; font-size: 0.95em;">With sincere gratitude,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">With sincere gratitude,<br/>${hostName || "The Family"}</div>
   </div>
 `
 
@@ -127,7 +127,7 @@ export const memorialGenericTemplate = ({
     <p style="font-size: 1.1em; color: #3d3849;">${firstName ? `Dear ${firstName},` : "Dear friend,"}</p>
     <p style="font-size: 1.05em; color: #5b556b;">${customMessage || eventDescription || "We wanted to share this update with you directly."}</p>
     ${eventDate || eventLocation ? `<p style="margin: 1.5em 0; font-size: 1.05em;"><b>When:</b> ${eventDate || "To be confirmed"}<br/><b>Where:</b> ${eventLocation || "To be confirmed"}</p>` : ""}
-    <div style="margin-top: 2em; color: #7a738c; font-size: 0.95em;">With appreciation,<br/>${hostName || "The Family"}</div>
+    <div style="margin-top: 2em; color: #4a4458; font-size: 0.95em;">With appreciation,<br/>${hostName || "The Family"}</div>
   </div>
 `
 

@@ -50,7 +50,7 @@
   /* Event creator: clash check and SMS preview */
   --color-clash-dot: #d97706;
   --color-clash-dot-event: #dc6b5d;
-  --color-suggest-dot: #10b981;
+  --color-suggest-dot: #047857;
   --color-clash-border: #fed7aa;
   --color-clash-icon: #c2410c;
   --color-suggest-bg: #f0fdf4;
@@ -64,6 +64,10 @@
   --color-pill-travel-foreground: #075985;
   --color-sms-bubble: #e9e9eb;
   --color-sms-bubble-foreground: #111111;
+}
+
+body.cookie-banner-open {
+  scroll-padding-bottom: var(--cookie-banner-offset, 72px);
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -158,6 +162,24 @@
     [role="button"] {
       min-height: 44px;
       min-width: 44px;
+    }
+
+    .demo-step-bar {
+      min-height: 5px;
+      height: 5px;
+      min-width: 0;
+    }
+
+    .cookie-banner button,
+    .cookie-banner [role="button"] {
+      min-height: 32px;
+      min-width: 0;
+    }
+
+    .cookie-banner-customize {
+      min-height: 0;
+      min-width: 0;
+      height: auto;
     }
     
     /* Improve form element spacing on mobile */

@@ -211,7 +211,7 @@ export default async function RootLayout({
               </a>
               {featureFlags.showUpgradeNotice && <UpgradeNoticeBanner />}
               <Header />
-              <main id="main-content" className="flex-1" tabIndex={-1}>{children}</main>
+              <main id="main-content" className="flex-1 pb-[var(--cookie-banner-offset,0px)]" tabIndex={-1}>{children}</main>
               <ConditionalFooter />
             </div>
             {featureFlags.enablePwaGlobal && <PWAInstallBanner />}

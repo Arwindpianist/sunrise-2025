@@ -190,6 +190,66 @@ export async function GET(request: Request) {
         ALL_CHANNELS.reduce((sum, c) => sum + messagesByBrandChannel.sunset[c], 0),
     }
 
+    const dailyRows = await Promise.all([
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.sent_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from email_logs l join events e on e.id = l.event_id
+         where e.user_id = $1 and l.status = 'sent' and l.sent_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ),
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.sent_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from telegram_logs l join events e on e.id = l.event_id
+         where e.user_id = $1 and l.status = 'sent' and l.sent_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ),
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.created_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from discord_logs l
+         where l.user_id = $1 and l.status = 'sent' and l.created_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ),
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.created_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from slack_logs l
+         where l.user_id = $1 and l.status = 'sent' and l.created_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ),
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.sent_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from whatsapp_logs l join events e on e.id = l.event_id
+         where e.user_id = $1 and l.status = 'sent' and l.sent_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ).catch(() => ({ rows: [] as { day: string; n: string }[] })),
+      db.query<{ day: string; n: string }>(
+        `select to_char(date_trunc('day', l.sent_at), 'YYYY-MM-DD') as day, count(*)::text as n
+         from sms_logs l join events e on e.id = l.event_id
+         where e.user_id = $1 and l.status = 'sent' and l.sent_at >= $2
+         group by 1`,
+        [userId, since.toISOString()],
+      ).catch(() => ({ rows: [] as { day: string; n: string }[] })),
+    ])
+
+    const dailyMap = new Map<string, number>()
+    for (const result of dailyRows) {
+      for (const row of result.rows) {
+        dailyMap.set(row.day, (dailyMap.get(row.day) ?? 0) + (Number.parseInt(row.n, 10) || 0))
+      }
+    }
+    const messagesOverTime: Array<{ date: string; messages: number }> = []
+    for (let i = rangeDays - 1; i >= 0; i -= 1) {
+      const day = new Date()
+      day.setHours(0, 0, 0, 0)
+      day.setDate(day.getDate() - i)
+      const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`
+      messagesOverTime.push({ date: key, messages: dailyMap.get(key) ?? 0 })
+    }
+
     return NextResponse.json({
       rangeDays,
       since: since.toISOString(),
@@ -207,6 +267,7 @@ export async function GET(request: Request) {
         tokens: tokensByBrandChannel,
         messages: messagesByBrandChannel,
       },
+      messagesOverTime,
       recentActivity: recentRes.rows.map((row) => ({
         id: row.id,
         at: row.created_at,

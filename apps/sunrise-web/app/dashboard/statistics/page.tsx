@@ -26,6 +26,7 @@ type StatsPayload = {
     tokens: Record<BrandKey, Record<ChannelKey, number>>
     messages: Record<BrandKey, Record<ChannelKey, number>>
   }
+  messagesOverTime: Array<{ date: string; messages: number }>
   recentActivity: Array<{
     id: string
     at: string
@@ -192,6 +193,32 @@ export default function StatisticsPage() {
                 </p>
               </div>
             ))}
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-lg font-semibold tracking-tight">Messages over time</h2>
+            <div className="rounded-[12px] border border-border bg-card p-4 shadow-[var(--shadow-card)]">
+              {(() => {
+                const series = data.messagesOverTime ?? []
+                const max = Math.max(1, ...series.map((point) => point.messages))
+                return (
+                  <div className="flex h-40 items-end gap-1" role="img" aria-label="Messages sent over time">
+                    {series.map((point) => (
+                      <div key={point.date} className="flex min-w-0 flex-1 flex-col items-center justify-end">
+                        <div
+                          className="w-full rounded-t bg-primary"
+                          style={{ height: `${Math.max(4, (point.messages / max) * 100)}%` }}
+                          title={`${point.date}: ${point.messages}`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )
+              })()}
+              <p className="mt-3 text-xs text-muted-foreground">
+                Daily sent messages across channels for the selected range.
+              </p>
+            </div>
           </section>
 
           <section className="space-y-4">

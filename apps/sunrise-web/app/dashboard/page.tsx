@@ -23,6 +23,7 @@ import { StatsSkeleton } from "@/components/ui/page-skeleton"
 import { EmptyState } from "@/components/ui/empty-state"
 import { ErrorState } from "@/components/ui/error-state"
 import { PageHeader } from "@/components/ui/page-header"
+import { cn } from "@/lib/utils"
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -230,7 +231,18 @@ export default function DashboardPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-foreground">{event.title}</p>
-                    <p className="text-xs capitalize text-muted-foreground">{event.status}</p>
+                    <span
+                      className={cn(
+                        "mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize",
+                        event.status.toLowerCase() === "sent"
+                          ? "bg-success/15 text-success"
+                          : event.status.toLowerCase() === "scheduled"
+                            ? "bg-brand-soft text-primary"
+                            : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {event.status}
+                    </span>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground" />
                 </Link>

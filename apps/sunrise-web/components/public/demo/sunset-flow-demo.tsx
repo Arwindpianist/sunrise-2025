@@ -161,15 +161,26 @@ export default function SunsetFlowDemo({ compact, className }: Props) {
             <span>Demo: no messages sent</span>
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-[5px]" aria-hidden>
+        <div
+          className="grid grid-cols-4 gap-[5px]"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={step + 1}
+          aria-label={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
+        >
           {steps.map((label, index) => (
             <button
               key={label}
               type="button"
               aria-label={`Go to ${label}`}
-              className={`h-[5px] rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+              className="flex h-11 min-h-11 items-center"
               onClick={() => setStep(index)}
-            />
+            >
+              <span
+                className={`demo-step-bar block h-[5px] w-full rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+              />
+            </button>
           ))}
         </div>
       </CardHeader>

@@ -290,7 +290,7 @@ export default function FAQPage() {
             {/* Pro Tier */}
             <Card className={isSunset ? "relative border-2 border-primary/40" : "relative border-2 border-rose-200"}>
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <Badge className={isSunset ? "bg-primary text-primary-foreground" : "bg-rose-500 text-white"}>Best Value</Badge>
+                <Badge className="bg-primary text-primary-foreground">Best Value</Badge>
               </div>
               <CardHeader className="text-center">
                 <CardTitle className="text-xl">Pro</CardTitle>
@@ -328,7 +328,7 @@ export default function FAQPage() {
             {/* Enterprise Tier */}
             <Card className="relative border-2 border-purple-200">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <Badge className="bg-purple-500 text-white">Enterprise</Badge>
+                <Badge className="bg-primary text-primary-foreground">Enterprise</Badge>
               </div>
               <CardHeader className="text-center">
                 <CardTitle className="text-xl">Enterprise</CardTitle>

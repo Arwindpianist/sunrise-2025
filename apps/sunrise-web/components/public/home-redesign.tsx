@@ -26,22 +26,22 @@ import { featureFlags } from "@/lib/feature-flags"
 
 const SunriseFlowDemo = dynamic(() => import("@/components/public/demo/sunrise-flow-demo"), {
   ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-brand-soft" aria-hidden />,
 })
 const MessageChannelPreviewSection = dynamic(
   () => import("@/components/public/demo/message-channel-preview"),
   {
     ssr: false,
-    loading: () => <div className="h-64 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+    loading: () => <div className="h-64 animate-pulse rounded-2xl bg-brand-soft" aria-hidden />,
   },
 )
 const ContactBoardDemo = dynamic(() => import("@/components/public/demo/contact-board-demo"), {
   ssr: false,
-  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-brand-soft" aria-hidden />,
 })
 const ContactLinkFormDemo = dynamic(() => import("@/components/public/demo/contact-link-form-demo"), {
   ssr: false,
-  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-orange-50" aria-hidden />,
+  loading: () => <div className="h-48 animate-pulse rounded-2xl bg-brand-soft" aria-hidden />,
 })
 
 const SUNSET_URL = process.env.NEXT_PUBLIC_SUNSET_URL || "https://sunset-2025.com"
@@ -116,16 +116,16 @@ export default function HomeRedesign() {
   const channelBlend = 100 - whatsappShare
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50 via-white to-rose-50">
+    <div className="relative min-h-screen overflow-hidden bg-background">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-24 top-16 h-64 w-64 rounded-full bg-orange-200/35 blur-3xl" />
-        <div className="absolute right-0 top-1/3 h-72 w-72 rounded-full bg-rose-200/30 blur-3xl" />
+        <div className="absolute -left-24 top-16 h-64 w-64 rounded-full bg-brand-soft blur-3xl" />
+        <div className="absolute right-0 top-1/3 h-72 w-72 rounded-full bg-brand-soft blur-3xl" />
       </div>
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14 sm:px-6 lg:py-20">
         <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-500 motion-safe:ease-out">
           {featureFlags.showUpgradeNotice ? (
             <div className="flex justify-center sm:justify-start">
-              <Badge variant="outline" className="border-orange-200 bg-orange-50 text-primary">
+              <Badge variant="outline" className="border-border bg-brand-soft text-primary">
                 Platform upgrade in progress
               </Badge>
             </div>
@@ -153,7 +153,7 @@ export default function HomeRedesign() {
             </Button>
           </Link>
           <Link href="/pricing">
-            <Button variant="outline" className="h-12 w-full border-orange-300 text-base text-primary motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:bg-orange-50 active:scale-[0.99]">
+            <Button variant="outline" className="h-12 w-full border-border text-base text-primary motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:bg-brand-soft active:scale-[0.99]">
               View Pricing
             </Button>
           </Link>
@@ -179,7 +179,7 @@ export default function HomeRedesign() {
           ].map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-orange-100/80 bg-white/70 p-5 shadow-sm backdrop-blur motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out hover:-translate-y-1 hover:shadow-md"
+              className="rounded-2xl border border-border bg-card p-5 shadow-sm motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out hover:-translate-y-1 hover:shadow-md"
             >
               <div className="flex items-start gap-3">
                 <item.icon className="mt-0.5 h-5 w-5 text-primary" />
@@ -216,7 +216,7 @@ export default function HomeRedesign() {
           className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:zoom-in-[0.995] motion-safe:duration-400 motion-safe:ease-out"
         >
           {marketingTab === "create" ? (
-            <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
+            <div className="mt-4 rounded-2xl border border-border bg-card p-6 shadow-sm motion-safe:transition-shadow motion-safe:duration-300">
               <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
                 <Calendar className="h-5 w-5 text-primary" />
                 Guided event builder
@@ -228,7 +228,7 @@ export default function HomeRedesign() {
             </div>
           ) : null}
           {marketingTab === "send" ? (
-            <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
+            <div className="mt-4 rounded-2xl border border-border bg-card p-6 shadow-sm motion-safe:transition-shadow motion-safe:duration-300">
               <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
                 <Mail className="h-5 w-5 text-primary" />
                 Reliable email pipeline
@@ -239,7 +239,7 @@ export default function HomeRedesign() {
             </div>
           ) : null}
           {marketingTab === "track" ? (
-            <div className="mt-4 rounded-2xl border border-orange-100 bg-white/75 p-6 shadow-sm backdrop-blur motion-safe:transition-shadow motion-safe:duration-300">
+            <div className="mt-4 rounded-2xl border border-border bg-card p-6 shadow-sm motion-safe:transition-shadow motion-safe:duration-300">
               <h3 className="mb-3 flex items-center gap-2 text-xl font-semibold text-foreground">
                 <Users className="h-5 w-5 text-primary" />
                 Better recipient experience
@@ -253,13 +253,13 @@ export default function HomeRedesign() {
 
         <SunriseFlowDemo compact className="animate-in fade-in slide-in-from-bottom-4 duration-700" />
 
-        <MessageChannelPreviewSection className="rounded-3xl border border-orange-100 bg-white/90 p-6 shadow-sm" />
+        <MessageChannelPreviewSection className="rounded-3xl border border-border bg-card p-6 shadow-sm" />
 
         <ContactBoardDemo compact className="animate-in fade-in duration-700" />
 
-        <ContactLinkFormDemo className="animate-in fade-in duration-700 border-orange-100 shadow-sm" />
+        <ContactLinkFormDemo className="animate-in fade-in duration-700 border-border shadow-sm" />
 
-        <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-white to-rose-50/50 p-6 text-center shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
           <p className="font-semibold text-foreground">Explore every control in one place</p>
           <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
             The playground bundles the full builder, channel previews, contact demos, and UI blocks, still with no sending.
@@ -271,10 +271,10 @@ export default function HomeRedesign() {
           </Link>
         </div>
 
-        <section className="rounded-3xl border border-orange-100 bg-white/80 p-6 shadow-sm backdrop-blur">
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-xl font-semibold text-foreground">Explore by use case</h2>
-            <div className="inline-flex rounded-full border border-orange-200 bg-orange-50 p-1 text-sm">
+            <div className="inline-flex rounded-full border border-border bg-brand-soft p-1 text-sm">
               {[
                 { key: "weddings", label: "Weddings" },
                 { key: "family", label: "Family Events" },
@@ -287,8 +287,8 @@ export default function HomeRedesign() {
                   onClick={() => setActiveUseCase(item.key as "weddings" | "family" | "teams")}
                   className={`rounded-full px-3 py-1.5 motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out ${
                     activeUseCase === item.key
-                      ? "scale-[1.02] bg-white text-primary shadow-sm"
-                      : "text-orange-800 hover:scale-[1.02] hover:text-orange-900"
+                      ? "scale-[1.02] bg-card text-primary shadow-sm"
+                      : "text-muted-foreground hover:scale-[1.02] hover:text-foreground"
                   }`}
                 >
                   {item.label}
@@ -305,9 +305,9 @@ export default function HomeRedesign() {
             <p className="mt-2 text-sm leading-relaxed text-foreground sm:text-base">{useCaseContent.description}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {useCaseContent.bullets.map((bullet) => (
-                <div key={bullet} className="rounded-xl bg-gradient-to-br from-orange-50 to-rose-50 p-3 text-sm text-foreground">
+                <div key={bullet} className="rounded-xl bg-brand-soft p-3 text-sm text-foreground">
                   <div className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-rose-500" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" />
                     {bullet}
                   </div>
                 </div>
@@ -316,7 +316,7 @@ export default function HomeRedesign() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-rose-100 bg-white/90 p-6 shadow-sm">
+        <section className="rounded-3xl border border-border bg-card p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-xl font-semibold text-foreground">Interactive send estimator</h2>
             <p className="text-sm text-muted-foreground">Preview cost behavior as your invite volume grows.</p>
@@ -336,9 +336,9 @@ export default function HomeRedesign() {
                 value={inviteCount}
                 onInput={(e) => setInviteCount(Number((e.target as HTMLInputElement).value))}
                 onChange={(e) => setInviteCount(Number(e.target.value))}
-                className="mt-3 w-full cursor-pointer appearance-none bg-transparent motion-safe:transition-[background] motion-safe:duration-200 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-rose-500 [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-rose-500"
+                className="mt-3 w-full cursor-pointer appearance-none bg-transparent motion-safe:transition-[background] motion-safe:duration-200 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary"
                 style={{
-                  background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${sliderProgress}%, #78716c ${sliderProgress}%, #78716c 100%)`,
+                  background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${sliderProgress}%, var(--color-border) ${sliderProgress}%, var(--color-border) 100%)`,
                   height: "0.5rem",
                   borderRadius: "9999px",
                 }}
@@ -360,9 +360,9 @@ export default function HomeRedesign() {
                 value={whatsappShare}
                 onInput={(e) => setWhatsappShare(Number((e.target as HTMLInputElement).value))}
                 onChange={(e) => setWhatsappShare(Number(e.target.value))}
-                className="mt-3 w-full cursor-pointer appearance-none bg-transparent motion-safe:transition-[background] motion-safe:duration-200 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-violet-500 [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-violet-500"
+                className="mt-3 w-full cursor-pointer appearance-none bg-transparent motion-safe:transition-[background] motion-safe:duration-200 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary"
                 style={{
-                  background: `linear-gradient(to right, #8b5cf6 0%, #a855f7 ${whatsappShare}%, #e9d5ff ${whatsappShare}%, #e9d5ff 100%)`,
+                  background: `linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${whatsappShare}%, var(--color-brand-soft) ${whatsappShare}%, var(--color-brand-soft) 100%)`,
                   height: "0.5rem",
                   borderRadius: "9999px",
                 }}
@@ -370,7 +370,7 @@ export default function HomeRedesign() {
               <p className="mt-2 text-xs text-muted-foreground">Email mix automatically adjusts to {100 - whatsappShare}%.</p>
             </div>
 
-            <Card className="border-orange-100 bg-gradient-to-br from-orange-50 to-rose-50">
+            <Card className="border-border bg-brand-soft">
               <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Projected monthly send cost</p>
               <p className="mt-1 text-3xl font-bold tracking-tight text-foreground transition-all duration-200">
@@ -383,12 +383,12 @@ export default function HomeRedesign() {
                 </div>
                 <Progress value={channelBlend} className="h-2" />
               </div>
-              <div className="mt-3 rounded-xl border border-green-200 bg-green-50/80 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-green-700">Value comparison</p>
-                <p className="mt-1 text-sm text-green-900">
+              <div className="mt-3 rounded-xl border border-border bg-card p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Value comparison</p>
+                <p className="mt-1 text-sm text-foreground">
                   Around <span className="font-bold">{monthlySpendPreview.cheaperPercent}% cheaper</span> than typical providers at this channel mix.
                 </p>
-                <p className="mt-1 text-xs text-green-700">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Competitor est.: RM{monthlySpendPreview.competitorEstimate.toFixed(2)} vs Sunrise est.: RM{monthlySpendPreview.sunriseEstimate.toFixed(2)}
                 </p>
               </div>
@@ -409,7 +409,7 @@ export default function HomeRedesign() {
           </div>
         </section>
 
-        <div className="rounded-3xl border border-rose-100 bg-white/80 p-6 shadow-sm backdrop-blur">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground">Why people choose Sunrise</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {[
@@ -419,7 +419,7 @@ export default function HomeRedesign() {
             ].map((quote) => (
               <p
                 key={quote}
-                className="rounded-xl bg-gradient-to-br from-orange-50 to-rose-50 p-4 text-sm leading-relaxed text-foreground"
+                className="rounded-xl bg-brand-soft p-4 text-sm leading-relaxed text-foreground"
               >
                 {quote}
               </p>
@@ -435,16 +435,16 @@ export default function HomeRedesign() {
           ].map((item) => (
             <div
               key={item}
-              className="flex items-center gap-3 rounded-2xl border border-rose-100 bg-white/80 p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
             >
-              <CheckCircle2 className="h-5 w-5 text-rose-500" />
+              <CheckCircle2 className="h-5 w-5 text-primary" />
               <span className="text-sm text-foreground">{item}</span>
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
-          <div className="flex flex-col gap-2 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-2xl border border-border bg-brand-soft p-4">
+          <div className="flex flex-col gap-2 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
               If your old password no longer works after migration, reset it in one click.
@@ -455,10 +455,10 @@ export default function HomeRedesign() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-4">
-          <div className="flex flex-col gap-3 text-sm text-violet-900 sm:flex-row sm:items-start sm:justify-between">
+        <div className="rounded-2xl border border-border bg-brand-soft p-4">
+          <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-3xl space-y-1 leading-relaxed">
-              <p className="font-semibold text-violet-950">Sunset is not a visual tweak of Sunrise.</p>
+              <p className="font-semibold text-foreground">Sunset is not a visual tweak of Sunrise.</p>
               <p>
                 It is the equally important companion experience for memorial services, condolences, and careful outreach when
                 celebrations are not the right tone. Same account and services under Sunrise Sunset Services.
@@ -468,7 +468,7 @@ export default function HomeRedesign() {
               href={SUNSET_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 font-semibold text-violet-950 underline underline-offset-2 hover:text-violet-800"
+              className="shrink-0 font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
             >
               Go to Sunset
             </a>

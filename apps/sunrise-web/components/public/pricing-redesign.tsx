@@ -115,10 +115,10 @@ export default function PricingRedesign({
   const bulkEstimate = estimateBulkMonthlySpend(bulkProgram, bulkTokenDemand)
 
   return (
-    <div className={isSunset ? "sunset-marketing relative min-h-screen overflow-hidden bg-background" : "relative min-h-screen overflow-hidden bg-gradient-to-b from-orange-50/70 via-white to-rose-50/50"}>
+    <div className={isSunset ? "sunset-marketing relative min-h-screen overflow-hidden bg-background" : "relative min-h-screen overflow-hidden bg-background"}>
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className={isSunset ? "sunset-hero-glow-a absolute -left-24 top-20 h-72 w-72 rounded-full blur-3xl" : "absolute -left-24 top-20 h-72 w-72 rounded-full bg-orange-200/30 blur-3xl"} />
-        <div className={isSunset ? "sunset-hero-glow-b absolute right-0 top-1/3 h-64 w-64 rounded-full blur-3xl" : "absolute right-0 top-1/3 h-64 w-64 rounded-full bg-rose-200/25 blur-3xl"} />
+        <div className={isSunset ? "sunset-hero-glow-a absolute -left-24 top-20 h-72 w-72 rounded-full blur-3xl" : "absolute -left-24 top-20 h-72 w-72 rounded-full bg-brand-soft blur-3xl"} />
+        <div className={isSunset ? "sunset-hero-glow-b absolute right-0 top-1/3 h-64 w-64 rounded-full blur-3xl" : "absolute right-0 top-1/3 h-64 w-64 rounded-full bg-brand-soft blur-3xl"} />
       </div>
       <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <div className="text-center">
@@ -132,8 +132,8 @@ export default function PricingRedesign({
               {isSunset ? "Sunset-2025" : "Sunrise-2025"}
             </p>
           </div>
-          <Badge variant="outline" className={isSunset ? "border-primary/35 bg-primary/10 text-primary" : "border-orange-200 bg-orange-50 text-primary"}>
-            {isSunset ? "Memorial messaging pricing" : "Upgrade-safe pricing experience"}
+          <Badge variant="outline" className="border-border bg-brand-soft text-primary">
+            {isSunset ? "Memorial messaging pricing" : "Plans, tokens, and launch rates"}
           </Badge>
           <h1 className="mt-4 text-4xl font-black tracking-tight text-foreground sm:text-6xl">
             {isSunset ? "Flexible pricing for thoughtful memorial communication" : "Flexible pricing for modern event teams"}
@@ -184,14 +184,14 @@ export default function PricingRedesign({
           </div>
         </div>
 
-        <section className={isSunset ? "sunset-panel mt-8 rounded-2xl border border-border bg-card/85 p-5 shadow-sm" : "mt-8 rounded-2xl border border-orange-200 bg-white/90 p-5 shadow-sm"}>
+        <section className={isSunset ? "sunset-panel mt-8 rounded-2xl border border-border bg-card/85 p-5 shadow-sm" : "mt-8 rounded-2xl border border-border bg-card p-5 shadow-sm"}>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <h3 className={isSunset ? "text-lg font-semibold text-foreground" : "text-lg font-semibold text-foreground"}>Multi-channel token calculator</h3>
             <p className={isSunset ? "text-xs text-muted-foreground" : "text-xs text-muted-foreground"}>Estimate usage by channel and see required tokens instantly.</p>
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Card className={isSunset ? "border-border bg-card/80" : "border-orange-100"}>
+            <Card className="border-border bg-card">
               <CardContent className="space-y-4 p-4">
               <div>
                 <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>Plan tier</Label>
@@ -199,7 +199,7 @@ export default function PricingRedesign({
                   value={calculatorTier}
                   onValueChange={(value) => setCalculatorTier(value)}
                 >
-                  <SelectTrigger className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}>
+                  <SelectTrigger className="mt-1 border-border">
                     <SelectValue placeholder="Select a plan" />
                   </SelectTrigger>
                   <SelectContent>
@@ -220,7 +220,7 @@ export default function PricingRedesign({
                   min={0}
                   value={emailVolume}
                   onChange={(e) => setEmailVolume(Number(e.target.value) || 0)}
-                  className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
+                  className="mt-1 border-border"
                 />
               </div>
 
@@ -232,7 +232,7 @@ export default function PricingRedesign({
                   min={0}
                   value={whatsappVolume}
                   onChange={(e) => setWhatsappVolume(Number(e.target.value) || 0)}
-                  className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
+                  className="mt-1 border-border"
                 />
               </div>
 
@@ -244,13 +244,13 @@ export default function PricingRedesign({
                   min={0}
                   value={smsVolume}
                   onChange={(e) => setSmsVolume(Number(e.target.value) || 0)}
-                  className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
+                  className="mt-1 border-border"
                 />
               </div>
               </CardContent>
             </Card>
 
-            <Card className={isSunset ? "sunset-panel border-border bg-card/80" : "border-orange-100 bg-gradient-to-br from-orange-50 to-rose-50"}>
+            <Card className={isSunset ? "sunset-panel border-border bg-card/80" : "border-border bg-brand-soft"}>
               <CardContent className="p-4">
               <p className={isSunset ? "text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>Token summary</p>
               <div className={isSunset ? "mt-3 space-y-2 text-sm text-muted-foreground" : "mt-3 space-y-2 text-sm text-foreground"}>
@@ -291,8 +291,8 @@ export default function PricingRedesign({
                 return (
                   <div
                     key={plan.name}
-                    className={`${isSunset ? "sunset-panel bg-card/85" : "bg-white/85"} rounded-2xl border p-6 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
-                      plan.popular ? (isSunset ? "border-2 border-primary shadow-lg" : "border-2 border-orange-400 shadow-lg") : (isSunset ? "border-border" : "border-orange-100")
+                    className={`${isSunset ? "sunset-panel bg-card/85" : "bg-card"} rounded-2xl border p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
+                      plan.popular ? "border-2 border-primary shadow-lg" : "border-border"
                     }`}
                   >
                     <div>
@@ -350,8 +350,8 @@ export default function PricingRedesign({
               {packs.map((pack) => (
                 <div
                   key={pack.name}
-                  className={`${isSunset ? "sunset-panel bg-card/85" : "bg-white/85"} rounded-2xl border p-5 text-center shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
-                    pack.popular ? (isSunset ? "border-2 border-primary shadow-md" : "border-2 border-orange-400 shadow-md") : (isSunset ? "border-border" : "border-orange-100")
+                  className={`${isSunset ? "sunset-panel bg-card/85" : "bg-card"} rounded-2xl border p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
+                    pack.popular ? "border-2 border-primary shadow-md" : "border-border"
                   }`}
                 >
                   <div className="space-y-3">
@@ -369,7 +369,7 @@ export default function PricingRedesign({
 
           <TabsContent value="bulk" className="mt-5">
             <div className="grid gap-4 lg:grid-cols-2">
-              <Card className={isSunset ? "border-border bg-card/80" : "border-orange-100"}>
+              <Card className="border-border bg-card">
                 <CardContent className="space-y-4 p-5">
                   <div>
                     <p className={isSunset ? "text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>How bulk pricing works</p>
@@ -381,7 +381,7 @@ export default function PricingRedesign({
                   <div>
                     <Label className={isSunset ? "text-sm font-medium text-foreground" : "text-sm font-medium text-foreground"}>Bulk commit program</Label>
                     <Select value={bulkProgram} onValueChange={(value) => setBulkProgram(value as "commit_s" | "commit_m" | "commit_l")}>
-                      <SelectTrigger className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}>
+                      <SelectTrigger className="mt-1 border-border">
                         <SelectValue placeholder="Select bulk program" />
                       </SelectTrigger>
                       <SelectContent>
@@ -400,7 +400,7 @@ export default function PricingRedesign({
                       min={0}
                       value={bulkTokenDemand}
                       onChange={(e) => setBulkTokenDemand(Number(e.target.value) || 0)}
-                      className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
+                      className="mt-1 border-border"
                     />
                   </div>
                   <div className="rounded-md bg-brand-soft p-3 text-xs text-foreground">
@@ -415,7 +415,7 @@ export default function PricingRedesign({
                 </CardContent>
               </Card>
 
-              <Card className={isSunset ? "sunset-panel border-border bg-card/80" : "border-orange-100 bg-gradient-to-br from-orange-50 to-rose-50"}>
+              <Card className={isSunset ? "sunset-panel border-border bg-card/80" : "border-border bg-brand-soft"}>
                 <CardContent className="space-y-3 p-5">
                   <p className={isSunset ? "text-sm font-semibold text-foreground" : "text-sm font-semibold text-foreground"}>Bulk estimate summary</p>
                   <p className={isSunset ? "text-sm text-muted-foreground" : "text-sm text-foreground"}>

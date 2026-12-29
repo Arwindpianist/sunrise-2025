@@ -55,6 +55,14 @@ registerHooks({
     if (specifier.endsWith(".css")) {
       return { url: pathToFileURL(path.join(root, "tests/stubs/empty.mjs")).href, shortCircuit: true }
     }
+    if (
+      specifier === "react" ||
+      specifier.startsWith("react/") ||
+      specifier === "react-dom" ||
+      specifier.startsWith("react-dom/")
+    ) {
+      return { url: pathToFileURL(requireFromApp.resolve(specifier)).href, shortCircuit: true }
+    }
     const aliased = aliasPath(specifier)
     if (aliased) return { url: pathToFileURL(aliased).href, shortCircuit: true }
     if ((specifier.startsWith("./") || specifier.startsWith("../")) && context.parentURL?.startsWith("file:")) {
@@ -129,6 +137,8 @@ function render(node) {
 test("public demo source wires channels, date acceptance, and template props", () => {
   const source = readFileSync(path.join(appRoot, "components/public/demo/sunrise-flow-demo.tsx"), "utf8")
   assert.match(source, /channels:\s*\["email"\]/)
+  assert.match(source, /role="progressbar"/)
+  assert.match(source, /demo-step-bar/)
   assert.match(source, /onAccept=\{setAccepted\}/)
   assert.match(source, /audience=\{audience\}/)
   assert.match(source, /config=\{DEMO_CONFIG\}/)
@@ -171,7 +181,8 @@ test("demo flow renders every step without the error boundary copy", () => {
   assert.match(steps[0][1], /Choose a date|Event date|Start time/)
   assert.match(steps[1][1], /Recipient group/)
   assert.match(steps[1][1], /Estimated recipients/)
-  assert.match(steps[2][1], /Template|Email|Message preview|channel/i)
+  assert.match(steps[2][1], /Template|Email|Message preview|channel|Invitation/i)
+  assert.match(steps[2][1], /Edit HTML/)
   assert.match(steps[3][1], /Review before creating/)
   assert.match(steps[3][1], /token/i)
 })

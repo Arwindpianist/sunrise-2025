@@ -240,7 +240,7 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
                       onClick={() => select(day)}
                       className={cn(
                         "relative flex aspect-square min-h-11 min-w-0 flex-col items-center justify-center rounded-lg text-sm font-medium outline-none transition-colors duration-motion-fast ease-motion focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/60",
-                        selected ? "text-primary-foreground" : "hover:bg-accent",
+                        selected ? "z-[1] bg-primary text-primary-foreground" : "hover:bg-accent",
                         !selected && (outside || past) && "text-muted-foreground/50",
                         !selected && day === today && "font-bold text-primary",
                       )}

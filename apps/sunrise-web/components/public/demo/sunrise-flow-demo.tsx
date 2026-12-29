@@ -163,15 +163,26 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
             <span>Demo: no emails sent</span>
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-[5px]" aria-hidden>
+        <div
+          className="grid grid-cols-4 gap-[5px]"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={steps.length}
+          aria-valuenow={step + 1}
+          aria-label={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
+        >
           {steps.map((label, index) => (
             <button
               key={label}
               type="button"
               aria-label={`Go to ${label}`}
-              className={`h-[5px] rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+              className="flex h-11 min-h-11 items-center"
               onClick={() => setStep(index)}
-            />
+            >
+              <span
+                className={`demo-step-bar block h-[5px] w-full rounded-full ${index <= step ? "bg-primary" : "bg-border"}`}
+              />
+            </button>
           ))}
         </div>
       </CardHeader>
@@ -202,7 +213,7 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
           {step === 2 && form.emailTemplate ? (
             <div className="space-y-2 lg:sticky lg:top-24 lg:self-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 motion-safe:duration-400">
               <p className="text-sm font-medium text-foreground">Live HTML preview</p>
-              <div className="relative mx-auto w-full max-w-[min(100%,420px)] overflow-hidden rounded-2xl border border-orange-100/90 bg-[#f6f8fc] shadow-inner motion-safe:transition-[box-shadow] motion-safe:duration-300">
+              <div className="relative mx-auto w-full max-w-[min(100%,420px)] overflow-hidden rounded-2xl border border-border bg-card shadow-inner motion-safe:transition-[box-shadow] motion-safe:duration-300">
                 <iframe
                   title="Email preview"
                   className="block h-[clamp(220px,36svh,340px)] w-full max-h-[min(52svh,380px)] border-0 bg-transparent sm:h-[clamp(240px,34svh,360px)]"

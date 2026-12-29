@@ -152,7 +152,7 @@ function DocsToc({ activeId, isSunset }: { activeId: SectionId; isSunset: boolea
             activeId === id
                 ? isSunset
                   ? "border-primary font-medium text-foreground"
-                  : "border-orange-500 font-medium text-foreground"
+                  : "border-primary font-medium text-foreground"
               : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
           )}
         >
@@ -235,9 +235,9 @@ export default function HelpPage() {
     ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary/30 border-0"
     : "bg-primary text-primary-foreground shadow-sm hover:bg-[var(--color-primary-hover)] focus-visible:ring-ring/40 border-0"
 
-  const _brandAccentBorder = isSunset ? "border-primary/35" : "border-orange-500"
-  const brandAccentIcon = isSunset ? "text-primary" : "text-primary"
-  const brandLink = isSunset ? "text-primary hover:text-primary/90" : "text-primary hover:text-orange-900"
+  const _brandAccentBorder = "border-primary"
+  const brandAccentIcon = "text-primary"
+  const brandLink = "text-primary hover:text-primary/90"
 
   return (
     <div className="min-h-[calc(100dvh-4rem)] border-t border-border bg-muted/30">
@@ -466,8 +466,7 @@ export default function HelpPage() {
                       <li key={step.title} className="flex gap-3 sm:gap-4">
                         <span
                           className={cn(
-                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm",
-                            isSunset ? "bg-primary" : "bg-gradient-to-br from-primary to-primary",
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm",
                           )}
                           aria-hidden
                         >
@@ -527,7 +526,7 @@ export default function HelpPage() {
                                 variant="outline"
                                 className={cn(
                                   "font-normal",
-                                  isSunset ? "border-primary/35 bg-primary/10 text-primary" : "border-orange-200 bg-orange-50/80 text-orange-900",
+                                  "border-border bg-brand-soft text-primary",
                                 )}
                               >
                                 {getChannelBurnDisplay(row.channel)}

@@ -1,6 +1,7 @@
 "use client"
 
 import { format } from "date-fns"
+import { useState } from "react"
 import { useBrand } from "@repo/ui/brand-provider"
 import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
 import { SunsetProductHint } from "@/components/sunset-product-hint"
@@ -31,6 +32,7 @@ export default function EmailTemplateStep({ value, onChange, errors = {}, audien
   const brand = useBrand()
   const isSunset = brand === "sunset"
   const availableTemplates = getTemplatesByChannel("email", brand)
+  const [htmlOpen, setHtmlOpen] = useState(false)
 
   const applyTemplate = (templateKey: string) => {
     const template = getEmailTemplateSet(brand).find((item) => item.key === templateKey)
@@ -63,6 +65,8 @@ export default function EmailTemplateStep({ value, onChange, errors = {}, audien
     }
   }
 
+  const invitationTitle = value.title.trim() || (isSunset ? "Memorial service" : "Your event")
+
   return (
     <div className="grid grid-cols-1 gap-4">
       {!isSunset ? <SunsetProductHint /> : null}
@@ -72,26 +76,38 @@ export default function EmailTemplateStep({ value, onChange, errors = {}, audien
           line before sending.
         </p>
       ) : null}
-      <Field id="event-template-preset" label={isSunset ? "Memorial template preset" : "Template preset"}>
-        <Select value={value.templateKey} onValueChange={applyTemplate}>
-          <SelectTrigger
-            id="event-template-preset"
-            className={cn(
-              "motion-safe:transition-all motion-safe:duration-200",
-              !isSunset && "hover:border-orange-200 focus-visible:ring-orange-500/30",
-            )}
-          >
-            <SelectValue placeholder="Choose a base template" />
-          </SelectTrigger>
-          <SelectContent>
-            {availableTemplates.map((template) => (
-              <SelectItem key={template.key} value={template.key}>
-                {template.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-foreground">
+          {isSunset ? "Memorial template" : "Invitation template"}
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {availableTemplates.map((template) => {
+            const selected = value.templateKey === template.key
+            return (
+              <button
+                key={template.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => applyTemplate(template.key)}
+                className={cn(
+                  "rounded-[10px] bg-brand-soft p-4 text-left motion-safe:transition-shadow",
+                  selected ? "ring-1 ring-primary" : "ring-1 ring-transparent hover:ring-border",
+                )}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">{template.label}</p>
+                <p className="mt-2 font-[Georgia,Lora,serif] text-[22px] leading-[1.15] text-foreground">
+                  {invitationTitle}
+                </p>
+                <div className="my-3 h-px bg-border" />
+                <p className="text-sm text-muted-foreground">
+                  {value.location.trim() || (isSunset ? "Details shared with the family" : "Date and place on the invitation")}
+                </p>
+              </button>
+            )
+          })}
+        </div>
+        {errors.templateKey ? <p className="text-sm text-destructive">{errors.templateKey}</p> : null}
+      </fieldset>
       {value.channels.includes("email") ? (
       <>
       <Field id="email-subject" label="Email subject" required error={errors.emailSubject}>
@@ -101,13 +117,22 @@ export default function EmailTemplateStep({ value, onChange, errors = {}, audien
           placeholder={isSunset ? "Arrangements: Memorial service" : "You're invited to..."}
         />
       </Field>
-      <Field id="email-template" label="Email HTML" required error={errors.emailTemplate}>
-        <Textarea
-          value={value.emailTemplate}
-          onChange={(event) => onChange("emailTemplate", event.target.value)}
-          className="h-40 min-h-40 font-mono text-xs [field-sizing:fixed]"
-        />
-      </Field>
+      <details
+        className="rounded-[10px] border border-border bg-card p-3"
+        open={htmlOpen}
+        onToggle={(event) => setHtmlOpen((event.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="cursor-pointer text-sm font-medium text-foreground">Edit HTML</summary>
+        <div className="mt-3">
+          <Field id="email-template" label="Email HTML" required error={errors.emailTemplate}>
+            <Textarea
+              value={value.emailTemplate}
+              onChange={(event) => onChange("emailTemplate", event.target.value)}
+              className="h-40 min-h-40 font-mono text-xs [field-sizing:fixed]"
+            />
+          </Field>
+        </div>
+      </details>
       </>
       ) : null}
       <div className="border-y py-5">

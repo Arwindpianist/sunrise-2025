@@ -28,7 +28,7 @@ export const birthdayTemplate = ({ firstName, eventTitle, eventDescription, even
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
     <p style="font-size: 1.1em; color: #555;">We hope you can join us for a day full of fun, laughter, and memories. Please RSVP!</p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">Best wishes,<br/>${hostName || 'Your Friend'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">Best wishes,<br/>${hostName || 'Your Friend'}</div>
     <!-- Company Info Here -->
   </div>
 `;
@@ -44,7 +44,7 @@ export const openHouseTemplate = ({ firstName: _firstName, eventTitle, eventDesc
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
     <p style="font-size: 1.1em; color: #555;">We look forward to welcoming you. Refreshments will be served!</p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Team'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Team'}</div>
     <!-- Company Info Here -->
   </div>
 `;
@@ -60,7 +60,7 @@ export const weddingTemplate = ({ firstName, eventTitle, eventDescription, event
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
     <p style="font-size: 1.1em; color: #555;">We would be honored by your presence as we begin our new life together.</p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">With love,<br/>${hostName || 'The Couple'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">With love,<br/>${hostName || 'The Couple'}</div>
     <!-- Company Info Here -->
   </div>
 `;
@@ -76,7 +76,7 @@ export const meetingTemplate = ({ firstName, eventTitle, eventDescription, event
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
     <p style="font-size: 1.1em; color: #555;">${customMessage || eventDescription || 'Please let us know if you can attend.'}</p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Organizer'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Organizer'}</div>
     <!-- Company Info Here -->
   </div>
 `;
@@ -92,7 +92,7 @@ export const babyShowerTemplate = ({ firstName: _firstName, eventTitle, eventDes
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
     <p style="font-size: 1.1em; color: #555;">Let’s celebrate the upcoming arrival together!</p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">With love,<br/>${hostName || 'The Family'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">With love,<br/>${hostName || 'The Family'}</div>
     <!-- Company Info Here -->
   </div>
 `;
@@ -106,7 +106,7 @@ export const genericTemplate = ({ firstName: _firstName, eventTitle, eventDescri
       <b>Date:</b> ${eventDate || 'TBA'}<br/>
       <b>Location:</b> ${eventLocation || 'TBA'}
     </p>
-    <div style="margin-top: 2em; color: #888; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Team'}</div>
+    <div style="margin-top: 2em; color: #57534e; font-size: 0.95em;">Best regards,<br/>${hostName || 'The Team'}</div>
     <!-- Company Info Here -->
   </div>
 `;

@@ -1139,29 +1139,38 @@ export default function ContactsPage() {
                   />
                 </div>
               </div>
-              <Select
-                value={selectedCategory}
-                onValueChange={handleFilterCategoryChange}
+              <div
+                className="flex w-full gap-2 overflow-x-auto pb-1"
+                role="tablist"
+                aria-label="Filter contacts by category"
               >
-                <SelectTrigger id="contact-category-filter" aria-label="Filter contacts by category" className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  <SelectItem value="__no_category__">No Category</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.name}>
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: category.color }}
-                        />
-                        {category.name}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {[
+                  { id: "all", name: "All", color: null as string | null },
+                  { id: "__no_category__", name: "No category", color: null },
+                  ...categories.map((category) => ({ id: category.name, name: category.name, color: category.color })),
+                ].map((chip) => {
+                  const selected = selectedCategory === chip.id
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => handleFilterCategoryChange(chip.id)}
+                      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium ${
+                        selected
+                          ? "border-primary bg-brand-soft text-primary"
+                          : "border-border bg-card text-muted-foreground hover:bg-brand-soft"
+                      }`}
+                    >
+                      {chip.color ? (
+                        <span className="size-2.5 rounded-full" style={{ backgroundColor: chip.color }} aria-hidden />
+                      ) : null}
+                      {chip.name}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
             
             {/* Select All Checkbox */}

@@ -277,54 +277,62 @@ export default function RegisterPage() {
                   </Label>
                 </div>
 
-                <div className={isSunset ? "rounded-lg border border-primary/35 bg-primary/10 p-4 space-y-3" : "bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3"}>
-                  <h4 className={`font-semibold text-sm ${isSunset ? "text-foreground" : "text-blue-800"}`}>Data Processing Consent (PDPA Compliance)</h4>
+                <div className="space-y-3 rounded-lg border border-border bg-brand-soft p-4">
+                  <h4 className="text-sm font-semibold text-foreground">Data Processing Consent (PDPA Compliance)</h4>
                   
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-start space-x-2">
                     <Checkbox
                       id="dataProcessing"
                       checked={formData.consentDataProcessing}
                       onCheckedChange={(checked) => handleInputChange("consentDataProcessing", checked as boolean)}
+                      className="mt-0.5"
                     />
-                    <Label htmlFor="dataProcessing" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
-                      <strong>Required:</strong> I consent to the processing of my personal data to provide {isSunset ? "Sunset" : "Sunrise"} services
+                    <Label htmlFor="dataProcessing" className="text-sm leading-snug text-foreground">
+                      <span className="block font-semibold">Required:</span>
+                      I consent to the processing of my personal data to provide {isSunset ? "Sunset" : "Sunrise"} services
                     </Label>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-start space-x-2">
                     <Checkbox
                       id="marketing"
                       checked={formData.consentMarketing}
                       onCheckedChange={(checked) => handleInputChange("consentMarketing", checked as boolean)}
+                      className="mt-0.5"
                     />
-                    <Label htmlFor="marketing" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
-                      <strong>Optional:</strong> I consent to receive marketing communications and promotional emails
+                    <Label htmlFor="marketing" className="text-sm leading-snug text-foreground">
+                      <span className="block font-semibold">Optional:</span>
+                      I consent to receive marketing communications and promotional emails
                     </Label>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-start space-x-2">
                     <Checkbox
                       id="analytics"
                       checked={formData.consentAnalytics}
                       onCheckedChange={(checked) => handleInputChange("consentAnalytics", checked as boolean)}
+                      className="mt-0.5"
                     />
-                    <Label htmlFor="analytics" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
-                      <strong>Optional:</strong> I consent to analytics and performance monitoring to improve services
+                    <Label htmlFor="analytics" className="text-sm leading-snug text-foreground">
+                      <span className="block font-semibold">Optional:</span>
+                      I consent to analytics and performance monitoring to improve services
                     </Label>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex items-start space-x-2">
                     <Checkbox
                       id="thirdParty"
                       checked={formData.consentThirdParty}
                       onCheckedChange={(checked) => handleInputChange("consentThirdParty", checked as boolean)}
+                      className="mt-0.5"
                     />
-                    <Label htmlFor="thirdParty" className={`text-sm ${isSunset ? "text-foreground" : "text-blue-700"}`}>
-                      <strong>Optional:</strong> I consent to data sharing with third-party service providers
+                    <Label htmlFor="thirdParty" className="text-sm leading-snug text-foreground">
+                      <span className="block font-semibold">Optional:</span>
+                      I consent to data sharing with third-party service providers
                     </Label>
                   </div>
 
-                  <p className={`mt-2 text-xs ${isSunset ? "text-muted-foreground" : "text-blue-600"}`}>
+                  <p className="mt-2 text-xs text-muted-foreground">
                     You can change these consent settings anytime in your account settings. 
                     Learn more in our <Link href="/privacy" className="underline">Privacy Policy</Link>.
                   </p>

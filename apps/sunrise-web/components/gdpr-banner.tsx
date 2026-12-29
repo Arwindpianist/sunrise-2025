@@ -4,8 +4,10 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { useBrand } from "@repo/ui/brand-provider"
 import { cn } from "@/lib/utils"
-import { X, Cookie } from "lucide-react"
+import { X } from "lucide-react"
 import Link from "next/link"
+
+const BANNER_HEIGHT_VAR = "--cookie-banner-offset"
 
 export default function GDPRBanner() {
   const brand = useBrand()
@@ -59,6 +61,28 @@ export default function GDPRBanner() {
     }
   }, [])
 
+  useEffect(() => {
+    const root = document.documentElement
+    if (!showBanner) {
+      root.style.removeProperty(BANNER_HEIGHT_VAR)
+      document.body.classList.remove("cookie-banner-open")
+      return
+    }
+    const apply = () => {
+      const banner = document.getElementById("cookie-banner")
+      const height = banner?.offsetHeight ?? 88
+      root.style.setProperty(BANNER_HEIGHT_VAR, `${height}px`)
+      document.body.classList.add("cookie-banner-open")
+    }
+    apply()
+    window.addEventListener("resize", apply)
+    return () => {
+      window.removeEventListener("resize", apply)
+      root.style.removeProperty(BANNER_HEIGHT_VAR)
+      document.body.classList.remove("cookie-banner-open")
+    }
+  }, [showBanner, showSettings])
+
   const acceptAll = () => {
     const preferences = {
       essential: true,
@@ -106,60 +130,45 @@ export default function GDPRBanner() {
   return (
     <>
       <div
+        id="cookie-banner"
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-40 border-t border-border px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-card)]",
-          isSunset ? "sunset-panel bg-card/90" : "bg-card/95",
+          "cookie-banner fixed bottom-0 left-0 right-0 z-40 max-h-24 overflow-hidden border-t border-border px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-card)] sm:max-h-none sm:overflow-visible sm:py-2",
+          isSunset ? "sunset-panel bg-card/95" : "bg-card/95",
         )}
       >
         <div className="container mx-auto max-w-6xl">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex-1">
-              <div className="mb-2 flex items-center gap-2">
-                <Cookie className={cn("h-5 w-5", isSunset ? "text-primary" : "text-primary")} />
-                <h3 className="font-semibold text-foreground">We value your privacy</h3>
-              </div>
-              <p className="line-clamp-2 text-sm text-muted-foreground sm:line-clamp-none">
-                We use cookies to keep the site working and, with your consent, to understand traffic.{" "}
-                <Link
-                  href="/cookie-policy"
-                  className={cn(
-                    "underline underline-offset-2",
-                    isSunset
-                      ? "text-primary hover:text-primary/80"
-                      : "text-orange-800 hover:text-orange-900",
-                  )}
-                >
-                  Cookie policy
-                </Link>
-              </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-2 sm:w-auto">
-              <div className="flex w-full gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={rejectAll}
-                  className="min-h-11 flex-1 sm:flex-none"
-                >
-                  Reject
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={acceptAll}
-                  variant="brand"
-                  className="min-h-11 flex-1 sm:flex-none"
-                >
-                  Accept
-                </Button>
-              </div>
+          <div className="flex items-center gap-2 sm:justify-between sm:gap-4">
+            <p className="min-w-0 flex-1 whitespace-nowrap text-[10px] leading-tight text-muted-foreground sm:whitespace-normal sm:text-sm">
+              We use cookies.{" "}
+              <Link href="/cookie-policy" className="font-medium text-primary underline underline-offset-2">
+                Cookie policy
+              </Link>
+              {" · "}
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}
-                className="min-h-11 text-sm font-medium text-primary underline-offset-2 hover:underline sm:min-h-8"
+                className="cookie-banner-customize inline font-medium text-primary underline-offset-2 hover:underline"
               >
                 Customize
               </button>
+            </p>
+            <div className="flex shrink-0 gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={rejectAll}
+                className="h-8 min-h-8 px-2 text-xs sm:h-10 sm:min-h-10 sm:px-3 sm:text-sm"
+              >
+                Reject
+              </Button>
+              <Button
+                size="sm"
+                onClick={acceptAll}
+                variant="brand"
+                className="h-8 min-h-8 px-2 text-xs sm:h-10 sm:min-h-10 sm:px-3 sm:text-sm"
+              >
+                Accept
+              </Button>
             </div>
           </div>
         </div>
