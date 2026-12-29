@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import Stripe from 'stripe'
+import { requireDashboardAdmin } from "@/lib/dashboard-admin"
 
 const _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
@@ -22,18 +23,12 @@ export const dynamic = "force-dynamic"
 
 // Test endpoint to simulate webhook functionality
 export async function POST(request: Request) {
-  try {
-    // Prevent usage in production
-    if (process.env.NODE_ENV === 'production') {
-      return new NextResponse(
-        JSON.stringify({ error: "Test webhook is not available in production" }),
-        { 
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        }
-      )
-    }
+  const gate = await requireDashboardAdmin()
+  if (!gate.ok) {
+    return NextResponse.json({ error: gate.error }, { status: gate.status })
+  }
 
+  try {
     const { userId, testType, confirmation } = await request.json()
 
     if (!userId) {

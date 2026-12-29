@@ -6,10 +6,6 @@ import { isSosEnabled, getSosDisabledResponse } from "@/lib/sos-guard"
 export const dynamic = "force-dynamic"
 
 export async function GET(_request: Request) {
-  if (!isSosEnabled()) {
-    return getSosDisabledResponse()
-  }
-
   try {
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
@@ -17,6 +13,10 @@ export async function GET(_request: Request) {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession()
     if (sessionError || !session) {
       return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { status: 401 })
+    }
+
+    if (!isSosEnabled()) {
+      return getSosDisabledResponse()
     }
 
     // Get all push subscriptions for the user

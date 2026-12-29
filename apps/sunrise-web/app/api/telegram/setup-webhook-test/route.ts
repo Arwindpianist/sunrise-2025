@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server"
+import { requireDashboardAdmin } from "@/lib/dashboard-admin"
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
 export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
+  const gate = await requireDashboardAdmin()
+  if (!gate.ok) {
+    return NextResponse.json({ error: gate.error }, { status: gate.status })
+  }
+
   try {
     console.log("=== WEBHOOK SETUP TEST START ===")
     

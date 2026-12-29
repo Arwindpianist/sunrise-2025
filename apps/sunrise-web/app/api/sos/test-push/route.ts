@@ -19,10 +19,6 @@ webpush.setVapidDetails(
 )
 
 export async function POST(_request: Request) {
-  if (!isSosEnabled()) {
-    return getSosDisabledResponse()
-  }
-
   try {
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
@@ -30,6 +26,10 @@ export async function POST(_request: Request) {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession()
     if (sessionError || !session) {
       return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { status: 401 })
+    }
+
+    if (!isSosEnabled()) {
+      return getSosDisabledResponse()
     }
 
     // Get user's push subscription
