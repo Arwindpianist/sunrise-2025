@@ -13,9 +13,7 @@ import {
   Plus,
   Gift,
   CalendarCheck,
-  ArrowRight,
-  AlertTriangle,
-} from "lucide-react"
+  ArrowRight} from "lucide-react"
 import SubscriptionStatus from "@/components/subscription-status"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"

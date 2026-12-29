@@ -15,18 +15,15 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { 
-  Users, 
   Crown, 
   Coins, 
   User, 
   CreditCard,
   Gift,
   AlertTriangle,
-  Loader2,
   BellRing,
   ChevronLeft,
-  ChevronRight,
-} from "lucide-react"
+  ChevronRight} from "lucide-react"
 import { useSupabase } from "@/components/providers/supabase-provider"
 import { useSession } from "next-auth/react"
 import { toast } from "@/components/ui/use-toast"

@@ -8,7 +8,7 @@ const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID
 
 export const dynamic = "force-dynamic"
 
-export async function POST(request: Request) {
+export async function POST(_request: Request) {
   try {
     const supabase = createRouteHandlerClient({ cookies })
 

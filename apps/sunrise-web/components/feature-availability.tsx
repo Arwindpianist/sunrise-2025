@@ -1,6 +1,5 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { 
   Mail, 
@@ -138,7 +137,7 @@ export default function FeatureAvailability({
     }
   ]
 
-  const tiers = [
+  const _tiers = [
     { name: "Free", color: "bg-muted text-muted-foreground" },
     { name: "Basic", color: "bg-sky-500/15 text-sky-700 dark:text-sky-300" },
     { name: "Pro", color: "bg-primary/15 text-primary" },

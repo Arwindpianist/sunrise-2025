@@ -120,7 +120,7 @@ export class SubscriptionMonitor {
           if (stripeSubscription.status === 'past_due' || stripeSubscription.status === 'unpaid') {
             issues.push(`Payment issues detected: ${stripeSubscription.status}`)
           }
-        } catch (error) {
+        } catch (_error) {
           issues.push('Unable to verify subscription with Stripe')
         }
       } else if (dbSubscription.tier !== 'free') {
@@ -148,7 +148,7 @@ export class SubscriptionMonitor {
         issues.push(`High number of security alerts in last 24 hours: ${recentAlerts.length}`)
       }
 
-    } catch (error) {
+    } catch (_error) {
       issues.push('Error checking subscription consistency')
     }
 

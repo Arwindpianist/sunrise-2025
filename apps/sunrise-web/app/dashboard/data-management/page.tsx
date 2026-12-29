@@ -17,8 +17,6 @@ import {
   Download, 
   Trash2, 
   Eye, 
-  Edit, 
-  Shield, 
   FileText, 
   Users, 
   Calendar, 
@@ -26,10 +24,8 @@ import {
   CreditCard,
   AlertTriangle,
   CheckCircle,
-  Clock,
   Database,
-  Settings,
-  RefreshCw
+  Settings
 } from "lucide-react"
 import {
   Dialog,

@@ -6,7 +6,6 @@ import { useSession } from "next-auth/react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { toast } from "@/components/ui/use-toast"
 import { ArrowLeft, Send, CheckCircle, XCircle, Clock, Settings, Bug, Zap, TestTube } from "lucide-react"
 import { TablePageSkeleton } from "@/components/ui/page-skeleton"
@@ -56,7 +55,7 @@ export default function TelegramLogsPage() {
   const [isTesting, setIsTesting] = useState(false)
   const [isSettingUpWebhook, setIsSettingUpWebhook] = useState(false)
   const [isDiagnosing, setIsDiagnosing] = useState(false)
-  const [diagnosticData, setDiagnosticData] = useState<any>(null)
+  const [_diagnosticData, setDiagnosticData] = useState<any>(null)
   const [isTestingWebhook, setIsTestingWebhook] = useState(false)
   const [isTestingSetup, setIsTestingSetup] = useState(false)
 
@@ -281,7 +280,7 @@ export default function TelegramLogsPage() {
         try {
           const responseData = await postResponse.json()
           console.log("Webhook response:", responseData)
-        } catch (error) {
+        } catch (_error) {
           console.log("Webhook response (non-JSON):", await postResponse.text())
         }
       }

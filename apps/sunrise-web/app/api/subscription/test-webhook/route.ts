@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import Stripe from 'stripe'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+const _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
 
     const currentBalance = balanceData?.balance || 0
 
-    let result: any = {
+    const result: any = {
       userId,
       currentSubscription: currentSubscription || null,
       currentBalance,

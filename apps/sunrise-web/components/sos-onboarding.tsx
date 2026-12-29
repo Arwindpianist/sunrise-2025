@@ -303,7 +303,7 @@ export default function SosOnboarding({
             navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 1000 })
           })
           geolocationPermission = true
-        } catch (error) {
+        } catch (_error) {
           geolocationPermission = false
         }
       }
@@ -375,7 +375,7 @@ export default function SosOnboarding({
             title: "Location Access Granted!",
             description: "Your location will be shared with emergency contacts during SOS alerts.",
           })
-        } catch (error) {
+        } catch (_error) {
           toast({
             title: "Location Access Denied",
             description: "Please enable location access in your browser settings for the SOS system to work properly.",

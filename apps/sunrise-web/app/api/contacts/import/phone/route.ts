@@ -23,7 +23,7 @@ function parseVCard(vcardContent: string): ImportedContact[] {
     if (!vcard.trim()) continue
     
     const lines = vcard.split('\n')
-    let contact: ImportedContact = { first_name: 'Unknown' }
+    const contact: ImportedContact = { first_name: 'Unknown' }
     
     for (const line of lines) {
       const trimmedLine = line.trim()

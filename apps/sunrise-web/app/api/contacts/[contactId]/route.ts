@@ -49,7 +49,7 @@ export async function PUT(
 
     // Check if the new email is already used by another contact
     if (contactData.email !== existingContact.email) {
-      const { data: duplicateContact, error: duplicateError } = await supabase
+      const { data: duplicateContact, error: _duplicateError } = await supabase
         .from('contacts')
         .select('id')
         .eq('user_id', user.id)

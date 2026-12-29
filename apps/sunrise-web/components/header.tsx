@@ -49,7 +49,7 @@ export default function Header() {
         title: "Signed out successfully",
         description: "You have been signed out of your account.",
       })
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error signing out",
         description: "There was a problem signing out. Please try again.",

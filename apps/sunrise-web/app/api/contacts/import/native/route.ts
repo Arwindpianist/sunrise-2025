@@ -5,7 +5,7 @@ import { canCreateContact } from '@/lib/subscription-limits'
 
 export const dynamic = 'force-dynamic'
 
-interface ImportedContact {
+interface _ImportedContact {
   first_name: string
   last_name?: string
   email?: string

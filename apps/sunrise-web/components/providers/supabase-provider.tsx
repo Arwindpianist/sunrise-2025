@@ -41,15 +41,15 @@ class ClientQueryBuilder {
     return this
   }
 
-  insert(_values?: unknown) {
+  insert(__values?: unknown) {
     return this
   }
 
-  upsert(_values?: unknown, _options?: { onConflict?: string }) {
+  upsert(__values?: unknown, __options?: { onConflict?: string }) {
     return this
   }
 
-  update(_values?: Record<string, unknown>) {
+  update(__values?: Record<string, unknown>) {
     return this
   }
 
@@ -57,75 +57,75 @@ class ClientQueryBuilder {
     return this
   }
 
-  eq(_field: string, _value: unknown) {
+  eq(__field: string, __value: unknown) {
     return this
   }
 
-  neq(_field: string, _value: unknown) {
+  neq(__field: string, __value: unknown) {
     return this
   }
 
-  in(_field: string, _value: unknown[]) {
+  in(__field: string, __value: unknown[]) {
     return this
   }
 
-  not(_column: string, _operator: string, _value: unknown) {
+  not(__column: string, __operator: string, __value: unknown) {
     return this
   }
 
-  is(_column: string, _value: unknown) {
+  is(__column: string, __value: unknown) {
     return this
   }
 
-  or(_filters: string) {
+  or(__filters: string) {
     return this
   }
 
-  filter(_column: string, _operator: string, _value: unknown) {
+  filter(__column: string, __operator: string, __value: unknown) {
     return this
   }
 
-  match(_query: Record<string, unknown>) {
+  match(__query: Record<string, unknown>) {
     return this
   }
 
-  ilike(_column: string, _pattern: string) {
+  ilike(__column: string, __pattern: string) {
     return this
   }
 
-  like(_column: string, _pattern: string) {
+  like(__column: string, __pattern: string) {
     return this
   }
 
-  gte(_column: string, _value: unknown) {
+  gte(__column: string, __value: unknown) {
     return this
   }
 
-  lte(_column: string, _value: unknown) {
+  lte(__column: string, __value: unknown) {
     return this
   }
 
-  gt(_column: string, _value: unknown) {
+  gt(__column: string, __value: unknown) {
     return this
   }
 
-  lt(_column: string, _value: unknown) {
+  lt(__column: string, __value: unknown) {
     return this
   }
 
-  textSearch(_column: string, _query: string) {
+  textSearch(__column: string, __query: string) {
     return this
   }
 
-  order(_column: string, _options?: { ascending?: boolean }) {
+  order(__column: string, __options?: { ascending?: boolean }) {
     return this
   }
 
-  range(_from: number, _to: number) {
+  range(__from: number, __to: number) {
     return this
   }
 
-  limit(_value: number) {
+  limit(__value: number) {
     return this
   }
 

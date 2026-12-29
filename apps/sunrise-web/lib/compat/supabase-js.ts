@@ -251,30 +251,30 @@ class QueryBuilder {
 
 export type SupabaseClient = ReturnType<typeof createClient>
 
-export function createClient(_url?: string, _key?: string, _options?: unknown) {
+export function createClient(__url?: string, __key?: string, __options?: unknown) {
   return {
     auth: {
       signInWithPassword: async () => ({ data: { user: null as any, session: null as any }, error: null as { message: string } | null }),
-      signUp: async (_credentials?: unknown) => ({ data: { user: null as any, session: null as any }, error: null as { message: string } | null }),
+      signUp: async (__credentials?: unknown) => ({ data: { user: null as any, session: null as any }, error: null as { message: string } | null }),
       signOut: async () => ({ error: null as { message: string } | null }),
       getSession: async () => ({ data: { session: null as any }, error: null as { message: string } | null }),
       getUser: async () => ({ data: { user: null as any }, error: null as { message: string } | null }),
-      exchangeCodeForSession: async (_code?: string) => ({ data: { session: null as any, user: null as any }, error: null as { message: string } | null }),
-      resetPasswordForEmail: async (_email?: string, _options?: unknown) => ({ data: null, error: null as { message: string } | null }),
-      updateUser: async (_attributes?: unknown) => ({ data: { user: null }, error: null as { message: string } | null }),
-      onAuthStateChange: (_callback?: unknown) => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      exchangeCodeForSession: async (__code?: string) => ({ data: { session: null as any, user: null as any }, error: null as { message: string } | null }),
+      resetPasswordForEmail: async (__email?: string, __options?: unknown) => ({ data: null, error: null as { message: string } | null }),
+      updateUser: async (__attributes?: unknown) => ({ data: { user: null }, error: null as { message: string } | null }),
+      onAuthStateChange: (__callback?: unknown) => ({ data: { subscription: { unsubscribe: () => {} } } }),
       admin: {
         listUsers: async () => ({ data: { users: [] as any[] }, error: null as { message: string } | null }),
-        getUserById: async (_id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
-        deleteUser: async (_id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
-        updateUserById: async (_id?: string, _attributes?: unknown) => ({ data: { user: null as any }, error: null as { message: string } | null }),
-        signOut: async (_id?: string) => ({ error: null as { message: string } | null }),
+        getUserById: async (__id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        deleteUser: async (__id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        updateUserById: async (__id?: string, __attributes?: unknown) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        signOut: async (__id?: string) => ({ error: null as { message: string } | null }),
       },
     },
     from: (table: string) => new QueryBuilder(table),
-    rpc: async (_fn?: string, _args?: unknown) => ({ data: null as any, error: null as { message: string } | null }),
+    rpc: async (__fn?: string, __args?: unknown) => ({ data: null as any, error: null as { message: string } | null }),
     functions: {
-      invoke: async <T = any>(_name?: string, _options?: unknown): Promise<{ data: T | null; error: { message: string } | null }> => ({ data: null, error: null }),
+      invoke: async <T = any>(__name?: string, __options?: unknown): Promise<{ data: T | null; error: { message: string } | null }> => ({ data: null, error: null }),
     },
   }
 }

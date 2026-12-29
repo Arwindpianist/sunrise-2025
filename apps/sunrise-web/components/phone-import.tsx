@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/use-toast"
 import { Field } from "@/components/ui/field"
-import { Upload, FileText, Smartphone, Users, Share2, AlertCircle, ExternalLink, Plus, User } from "lucide-react"
+import { Upload, FileText, Users, Share2, ExternalLink, Plus, User } from "lucide-react"
 
 interface Category {
   id: string
@@ -179,8 +179,8 @@ export default function PhoneImport({ categories, onImportComplete }: PhoneImpor
         const nameParts = name.split(' ')
         
         // Extract first and last name
-        let firstName = nameParts[0] || 'Unknown'
-        let lastName = nameParts.slice(1).join(' ') || undefined
+        const firstName = nameParts[0] || 'Unknown'
+        const lastName = nameParts.slice(1).join(' ') || undefined
         
         const rawPhone = contact.tel?.[0] || undefined
         const cleanedPhone = cleanPhoneNumber(rawPhone)
@@ -316,7 +316,7 @@ export default function PhoneImport({ categories, onImportComplete }: PhoneImpor
       
       // Switch to file upload method
       setImportMethod('file')
-    } catch (error: any) {
+    } catch (_error: any) {
       toast({
         title: "Google Import Failed",
         description: "Failed to open Google Contacts",
@@ -356,7 +356,7 @@ export default function PhoneImport({ categories, onImportComplete }: PhoneImpor
     alert(`📱 Google Contacts Export Guide:\n\n${guideText}`)
   }
 
-  const openDetailedGuide = () => {
+  const _openDetailedGuide = () => {
     // Open the detailed guide in a new tab
     const guideUrl = '/GOOGLE_CONTACTS_GUIDE.md'
     window.open(guideUrl, '_blank')
@@ -438,7 +438,7 @@ export default function PhoneImport({ categories, onImportComplete }: PhoneImpor
       if (!vcard.trim()) continue
       
       const lines = vcard.split('\n')
-      let contact: any = { first_name: 'Unknown' }
+      const contact: any = { first_name: 'Unknown' }
       
       for (const line of lines) {
         const trimmedLine = line.trim()

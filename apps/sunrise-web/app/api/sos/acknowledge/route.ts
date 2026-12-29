@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     }
 
     // Update the SOS alert to mark it as acknowledged
-    const { data, error } = await supabase
+    const { data: _data, error } = await supabase
       .from('sos_alerts')
       .update({ 
         status: 'acknowledged',

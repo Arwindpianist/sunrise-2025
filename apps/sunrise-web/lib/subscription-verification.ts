@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 import Stripe from 'stripe'
 import { logSubscriptionSecurityEvent } from "./subscription-security"
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+const _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
@@ -64,8 +64,8 @@ export async function verifyUserSubscription(userId: string): Promise<Subscripti
  */
 export async function verifySubscriptionChange(
   userId: string, 
-  newTier: string, 
-  currentTier: string
+  _newTier: string, 
+  _currentTier: string
 ): Promise<SubscriptionVerificationResult> {
   try {
     const verification = await verifyUserSubscription(userId)

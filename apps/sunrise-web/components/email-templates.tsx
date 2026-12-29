@@ -33,7 +33,7 @@ export const birthdayTemplate = ({ firstName, eventTitle, eventDescription, even
   </div>
 `;
 
-export const openHouseTemplate = ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }: EmailTemplateVars) => `
+export const openHouseTemplate = ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }: EmailTemplateVars) => `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; background: #f0f9ff; padding: 32px; border-radius: 12px; max-width: 600px; margin: auto;">
     <!-- Company Logo Here -->
     <h1 style="color: #0284c7; font-size: 2em; margin-bottom: 0.2em;">🏡 You're Invited: ${eventTitle || 'Open House'}</h1>
@@ -81,7 +81,7 @@ export const meetingTemplate = ({ firstName, eventTitle, eventDescription, event
   </div>
 `;
 
-export const babyShowerTemplate = ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }: EmailTemplateVars) => `
+export const babyShowerTemplate = ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }: EmailTemplateVars) => `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; background: #f0fdf4; padding: 32px; border-radius: 12px; max-width: 600px; margin: auto;">
     <!-- Company Logo Here -->
     <h1 style="color: #22c55e; font-size: 2em; margin-bottom: 0.2em;">👶 Baby Shower Invitation</h1>
@@ -97,7 +97,7 @@ export const babyShowerTemplate = ({ firstName, eventTitle, eventDescription, ev
   </div>
 `;
 
-export const genericTemplate = ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }: EmailTemplateVars) => `
+export const genericTemplate = ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }: EmailTemplateVars) => `
   <div style="font-family: 'Segoe UI', Arial, sans-serif; background: #fff; padding: 32px; border-radius: 12px; max-width: 600px; margin: auto;">
     <!-- Company Logo Here -->
     <h1 style="color: #f59e42; font-size: 2em; margin-bottom: 0.2em;">${eventTitle || 'You\'re Invited!'}</h1>

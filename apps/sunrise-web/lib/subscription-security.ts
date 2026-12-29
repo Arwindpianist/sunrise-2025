@@ -25,8 +25,8 @@ export interface SubscriptionSecurityCheck {
 export async function checkSubscriptionOperation(
   userId: string,
   operation: 'create' | 'update' | 'upgrade' | 'downgrade' | 'cancel',
-  currentTier?: string,
-  newTier?: string
+  _currentTier?: string,
+  _newTier?: string
 ): Promise<SubscriptionSecurityCheck> {
   try {
     const supabase = createRouteHandlerClient({ cookies })
@@ -144,7 +144,7 @@ export async function checkSubscriptionOperation(
 export async function verifySubscriptionChangeSource(
   userId: string,
   source: 'stripe_webhook' | 'api_call' | 'direct_database',
-  webhookSignature?: string
+  _webhookSignature?: string
 ): Promise<boolean> {
   try {
     switch (source) {
@@ -178,7 +178,7 @@ export async function verifySubscriptionChangeSource(
  */
 export async function verifyPaymentCompletion(
   subscriptionId: string,
-  userId: string
+  _userId: string
 ): Promise<{ isValid: boolean; error?: string }> {
   try {
     const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId)
@@ -227,13 +227,13 @@ export function logSubscriptionSecurityEvent(
 export function checkRateLimit(
   userId: string,
   operation: string,
-  maxAttempts: number = 5,
-  windowMs: number = 60000 // 1 minute
+  _maxAttempts: number = 5,
+  _windowMs: number = 60000 // 1 minute
 ): boolean {
   // This is a simple in-memory rate limiter
   // In production, you should use Redis or a database
-  const key = `${userId}:${operation}`
-  const now = Date.now()
+  const _key = `${userId}:${operation}`
+  const _now = Date.now()
   
   // For now, always allow (you can implement proper rate limiting later)
   return true

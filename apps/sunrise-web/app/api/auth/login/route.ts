@@ -27,7 +27,7 @@ export async function POST(request: Request) {
         full_name: user.full_name,
       },
     })
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

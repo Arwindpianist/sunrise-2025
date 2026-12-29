@@ -35,7 +35,7 @@ export function TokenLimitWarning({ tier, currentBalance, totalTokensPurchased =
     return null // No warning needed
   }
 
-  const getProgressColor = () => {
+  const _getProgressColor = () => {
     if (isAtLimit) return 'bg-red-500'
     if (isNearLimit) return 'bg-yellow-500'
     return 'bg-green-500'
@@ -138,7 +138,7 @@ export function TokenLimitInfo({ tier, currentBalance, totalTokensPurchased = 0 
   }
 
   const percentageUsed = limitInfo.percentageUsed
-  const getProgressColor = () => {
+  const _getProgressColor = () => {
     if (percentageUsed >= 90) return 'bg-red-500'
     if (percentageUsed >= 70) return 'bg-yellow-500'
     return 'bg-green-500'

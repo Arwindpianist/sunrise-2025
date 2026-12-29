@@ -235,7 +235,7 @@ export default function HelpPage() {
     ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary/30 border-0"
     : "bg-primary text-primary-foreground shadow-sm hover:bg-[var(--color-primary-hover)] focus-visible:ring-ring/40 border-0"
 
-  const brandAccentBorder = isSunset ? "border-primary/35" : "border-orange-500"
+  const _brandAccentBorder = isSunset ? "border-primary/35" : "border-orange-500"
   const brandAccentIcon = isSunset ? "text-primary" : "text-primary"
   const brandLink = isSunset ? "text-primary hover:text-primary/90" : "text-primary hover:text-orange-900"
 

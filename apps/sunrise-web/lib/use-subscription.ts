@@ -8,7 +8,7 @@ export {
 
 import { useSubscription } from "@/components/providers/subscription-provider"
 import { SUBSCRIPTION_FEATURES, canPerformAction } from "./subscription"
-import type { SubscriptionTier } from "./subscription"
+import type {} from "./subscription"
 
 export function useFeatureAccess(
   feature:

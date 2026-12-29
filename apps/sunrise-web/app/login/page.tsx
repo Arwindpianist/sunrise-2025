@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Sunrise, Sunset, Mail, Lock, CheckCircle, AlertCircle } from "lucide-react"
+import { Sunrise, Sunset, Mail, Lock } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { useBrand } from "@repo/ui/brand-provider"
 
@@ -118,7 +118,7 @@ function LoginForm() {
         description: failMessage,
         variant: "destructive",
       })
-    } catch (error) {
+    } catch (_error) {
       const failMessage = "Invalid email or password. Please try again."
       setFormError(failMessage)
       toast({

@@ -16,25 +16,25 @@ const supabaseAdmin = createClient(
 export async function GET() {
   try {
     // Check if security_events table exists
-    const { data: securityEvents, error: securityError } = await supabaseAdmin
+    const { data: _securityEvents, error: securityError } = await supabaseAdmin
       .from('security_events')
       .select('*')
       .limit(1)
 
     // Check if subscription_audit_log table exists
-    const { data: auditLog, error: auditError } = await supabaseAdmin
+    const { data: _auditLog, error: auditError } = await supabaseAdmin
       .from('subscription_audit_log')
       .select('*')
       .limit(1)
 
     // Check user_subscriptions table
-    const { data: subscriptions, error: subsError } = await supabaseAdmin
+    const { data: _subscriptions, error: subsError } = await supabaseAdmin
       .from('user_subscriptions')
       .select('*')
       .limit(1)
 
     // Check users table
-    const { data: users, error: usersError } = await supabaseAdmin
+    const { data: _users, error: usersError } = await supabaseAdmin
       .from('users')
       .select('*')
       .limit(1)

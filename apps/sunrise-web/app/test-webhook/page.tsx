@@ -150,7 +150,7 @@ export default function TestWebhookPage() {
           variant: "destructive",
         })
       }
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to restore subscription",

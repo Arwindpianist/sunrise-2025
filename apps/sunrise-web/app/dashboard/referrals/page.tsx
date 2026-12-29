@@ -96,7 +96,7 @@ export default function ReferralsPage() {
         title: "Copied!",
         description: "Referral link copied to clipboard",
       })
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "Failed to copy link",

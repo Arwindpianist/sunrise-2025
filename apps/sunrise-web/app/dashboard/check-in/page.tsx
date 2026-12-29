@@ -56,9 +56,9 @@ function msUntilNextMytMidnight(now = new Date()): number {
   const get = (type: string) =>
     Number(parts.find((p) => p.type === type)?.value ?? "0")
 
-  const y = get("year")
-  const m = get("month")
-  const d = get("day")
+  const _y = get("year")
+  const _m = get("month")
+  const _d = get("day")
   const h = get("hour")
   const min = get("minute")
   const s = get("second")

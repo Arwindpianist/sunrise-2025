@@ -79,7 +79,7 @@ export const discordTemplates: DiscordTemplate[] = [
   {
     key: "openHouse",
     label: "Open House",
-    template: ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
+    template: ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
       embeds: [{
         title: "🏡 Open House Invitation",
         description: eventDescription || "You're cordially invited to our open house event!",
@@ -111,7 +111,7 @@ export const discordTemplates: DiscordTemplate[] = [
   {
     key: "wedding",
     label: "Wedding",
-    template: ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
+    template: ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
       embeds: [{
         title: "💍 Wedding Invitation",
         description: eventDescription || "We are delighted to invite you to share in our joy as we celebrate our wedding day!",
@@ -143,7 +143,7 @@ export const discordTemplates: DiscordTemplate[] = [
   {
     key: "meeting",
     label: "Business Meeting",
-    template: ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
+    template: ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
       embeds: [{
         title: "📅 Meeting Invitation",
         description: eventDescription || "You're invited to attend an important meeting.",
@@ -175,7 +175,7 @@ export const discordTemplates: DiscordTemplate[] = [
   {
     key: "babyShower",
     label: "Baby Shower",
-    template: ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
+    template: ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName }) => ({
       embeds: [{
         title: "👶 Baby Shower Invitation",
         description: eventDescription || "We're excited to invite you to celebrate the upcoming arrival of our little one!",
@@ -207,7 +207,7 @@ export const discordTemplates: DiscordTemplate[] = [
   {
     key: "generic",
     label: "Generic Event",
-    template: ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }) => ({
+    template: ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }) => ({
       embeds: [{
         title: "📧 Event Invitation",
         description: customMessage || eventDescription || "You're invited to join us for a special event!",
@@ -239,7 +239,7 @@ export const discordTemplates: DiscordTemplate[] = [
 ]
 
 // Generic Discord template function
-export const genericDiscordTemplate = ({ firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }: DiscordTemplateVars): DiscordEmbed => ({
+export const genericDiscordTemplate = ({ firstName: _firstName, eventTitle, eventDescription, eventDate, eventLocation, hostName, customMessage }: DiscordTemplateVars): DiscordEmbed => ({
   embeds: [{
     title: "📧 Event Invitation",
     description: customMessage || eventDescription || "You're invited to join us for a special event!",

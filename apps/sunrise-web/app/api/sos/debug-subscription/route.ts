@@ -5,7 +5,7 @@ import { isSosEnabled, getSosDisabledResponse } from "@/lib/sos-guard"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   if (!isSosEnabled()) {
     return getSosDisabledResponse()
   }

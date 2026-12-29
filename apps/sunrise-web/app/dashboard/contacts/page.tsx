@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,8 +25,8 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/use-toast"
 import { useSupabase } from "@/components/providers/supabase-provider"
-import { Plus, Upload, Link as LinkIcon, Search, Edit2, Trash2, Settings, Phone, Mail, User, FileText, MoreVertical, Copy, AlertTriangle, MessageCircle, MessageSquare, ChevronDown, ChevronUp } from "lucide-react"
-import { canCreateContactClient as canCreateContact, getLimitInfo, getLimitUpgradeRecommendation } from "@/lib/subscription-limits-client"
+import { Plus, Link as LinkIcon, Search, Edit2, Trash2, Settings, Phone, Mail, User, FileText, MoreVertical, MessageCircle, MessageSquare, ChevronDown, ChevronUp } from "lucide-react"
+import { canCreateContactClient as canCreateContact, getLimitUpgradeRecommendation } from "@/lib/subscription-limits-client"
 import { Textarea } from "@/components/ui/textarea"
 import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
 import CategoryManager from "@/components/category-manager"
@@ -503,7 +503,7 @@ export default function ContactsPage() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  const handleCategoryChange = (value: string) => {
+  const _handleCategoryChange = (value: string) => {
     setFormData(prev => ({ ...prev, category: value }))
   }
 

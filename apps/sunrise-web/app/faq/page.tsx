@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ChevronDown, ChevronUp, Check, X, Star, Zap, Crown, Users, MessageSquare, Calendar, Palette, Code, Shield } from "lucide-react"
+import { ChevronDown, ChevronUp, Check, X, Star, Zap, Crown, Users, Shield } from "lucide-react"
 import Link from "next/link"
 import { useBrand } from "@repo/ui/brand-provider"
 

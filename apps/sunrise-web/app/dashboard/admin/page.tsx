@@ -20,7 +20,6 @@ import {
   Eye,
   Mail,
   Filter,
-  Search,
   X,
   Coins
 } from 'lucide-react'
@@ -102,7 +101,7 @@ interface RecentActivity {
 }
 
 export default function AdminDashboard() {
-  const [user, setUser] = useState<any>(null)
+  const [_user, setUser] = useState<any>(null)
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [enquiries, setEnquiries] = useState<UserEnquiry[]>([])
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])

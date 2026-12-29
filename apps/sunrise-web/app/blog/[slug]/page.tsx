@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Calendar, Clock, User, Share2, BookOpen, Heart, MessageSquare } from "lucide-react"
+import { ArrowLeft, Calendar, Clock, User, Share2, BookOpen, Heart } from "lucide-react"
 import Link from "next/link"
 import { permanentRedirect } from "next/navigation"
 import type { Metadata } from "next"

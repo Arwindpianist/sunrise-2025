@@ -1,4 +1,4 @@
-import { SubscriptionTier, SUBSCRIPTION_FEATURES, hasReachedContactLimit, hasReachedEventLimit } from './subscription'
+import { SubscriptionTier, SUBSCRIPTION_FEATURES } from './subscription'
 
 // Client-side version of limit checking functions
 // These functions make API calls instead of direct database queries
@@ -103,7 +103,7 @@ export function getLimitInfo(tier: SubscriptionTier, currentCount: number, type:
 export function getLimitUpgradeRecommendation(tier: SubscriptionTier, type: 'contacts' | 'events'): { recommended: SubscriptionTier; reason: string } | null {
   if (tier === 'enterprise') return null
 
-  const currentLimit = type === 'contacts' 
+  const _currentLimit = type === 'contacts' 
     ? SUBSCRIPTION_FEATURES[tier].maxContacts 
     : SUBSCRIPTION_FEATURES[tier].maxEvents
 

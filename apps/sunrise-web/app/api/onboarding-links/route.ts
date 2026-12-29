@@ -5,7 +5,7 @@ import { randomBytes } from "crypto"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   try {
     const supabase = createRouteHandlerClient({ cookies })
 

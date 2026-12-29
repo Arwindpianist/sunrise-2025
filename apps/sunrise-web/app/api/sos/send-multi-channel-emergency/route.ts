@@ -213,7 +213,7 @@ export async function POST(request: Request) {
 }
 
 // Push notification function
-async function sendPushNotification(supabase: any, userId: string, sosAlertId: string, userName: string, userEmail: string, userPhone: string, location: string, locationLat: number, locationLng: number, triggeredAt: string, formattedTime: string, priority: number) {
+async function sendPushNotification(supabase: any, userId: string, sosAlertId: string, userName: string, userEmail: string, userPhone: string, location: string, locationLat: number, locationLng: number, triggeredAt: string, formattedTime: string, _priority: number) {
   try {
     // Get push subscription
     const { data: subscription, error: subError } = await supabase
@@ -365,7 +365,7 @@ async function sendTelegramNotification(supabase: any, telegramChatId: string, s
 }
 
 // SMS notification function
-async function sendSMSNotification(supabase: any, phoneNumber: string, sosAlertId: string, userName: string, userEmail: string, userPhone: string, location: string, locationLat: number, locationLng: number, triggeredAt: string, formattedTime: string, priority: number) {
+async function sendSMSNotification(supabase: any, phoneNumber: string, sosAlertId: string, userName: string, userEmail: string, userPhone: string, location: string, locationLat: number, locationLng: number, triggeredAt: string, formattedTime: string, _priority: number) {
   try {
     // This would integrate with an SMS service like Twilio
     // For now, we'll simulate it

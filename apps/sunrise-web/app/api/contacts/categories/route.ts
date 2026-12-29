@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
 
     // Get the session
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+    const { data: { session }, error: _sessionError } = await supabase.auth.getSession()
 
     // Get user_id from query parameters
     const { searchParams } = new URL(request.url)

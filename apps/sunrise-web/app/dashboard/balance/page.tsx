@@ -12,13 +12,11 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+  DialogTitle} from "@/components/ui/dialog"
 import { TOKEN_TOPUPS, getTokenPrice, calculateTokenPackPrice, getTierInfo } from "@/lib/pricing"
 import SubscriptionStatus from "@/components/subscription-status"
 import { canBuyTokens, getRemainingTokenAllowance } from "@/lib/subscription"
-import { getPlanChangeInfo, isPlanUpgrade, formatProrationInfo } from "@/lib/billing-utils"
+import { getPlanChangeInfo, formatProrationInfo } from "@/lib/billing-utils"
 import { TokenLimitInfo, TokenLimitWarning } from "@/components/token-limit-warning"
 import { PageHeader } from "@/components/ui/page-header"
 import { StatsSkeleton } from "@/components/ui/page-skeleton"
@@ -47,7 +45,7 @@ function getTierIcon(tier: string) {
   }
 }
 
-interface PaymentResponse {
+interface _PaymentResponse {
   clientSecret: string;
   amount: number;
   credits: number;
@@ -151,7 +149,7 @@ export default function BalancePage() {
     }
   }
 
-  const handleSubscriptionSuccess = async (sessionId: string) => {
+  const handleSubscriptionSuccess = async (_sessionId: string) => {
     try {
       // Refresh user data to get updated subscription and balance
       await fetchUserData()

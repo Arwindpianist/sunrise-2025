@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         isSunriseUser = userCheck[0].user_exists
         userId = userCheck[0].user_id
       }
-    } catch (error) {
+    } catch (_error) {
       console.log('Database function not available, trying alternative approach')
     }
 

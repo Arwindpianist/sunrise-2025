@@ -19,14 +19,11 @@ import {
   Mail, 
   Send, 
   TrendingUp, 
-  Calendar, 
   Users, 
   CheckCircle, 
-  AlertCircle, 
   Clock,
   RefreshCw,
   Eye,
-  BarChart3,
   MessageSquare,
   MessageCircle,
   DollarSign
@@ -111,7 +108,7 @@ export default function MessagesPage() {
   const { user } = useSupabase()
   const isSunset = useBrand() === "sunset"
   const [mounted, setMounted] = useState(false)
-  const [messages, setMessages] = useState<Message[]>([])
+  const [_messages, setMessages] = useState<Message[]>([])
   const [eventMessages, setEventMessages] = useState<EventMessage[]>([])
   const [stats, setStats] = useState<MessageStats>({
     totalMessages: 0,
@@ -463,7 +460,7 @@ export default function MessagesPage() {
     }
   }
 
-  const getChannelIcon = (channel: string) => {
+  const _getChannelIcon = (channel: string) => {
     switch (channel) {
       case 'email': return <Mail className="h-4 w-4" />
       case 'telegram': return <Send className="h-4 w-4" />
@@ -475,7 +472,7 @@ export default function MessagesPage() {
     }
   }
 
-  const getStatusBadge = (status: string) => {
+  const _getStatusBadge = (status: string) => {
     switch (status) {
       case 'delivered':
         return (
@@ -506,7 +503,7 @@ export default function MessagesPage() {
     }
   }
 
-  const getChannelColor = (channel: string) => {
+  const _getChannelColor = (channel: string) => {
     switch (channel) {
       case 'email': return 'text-blue-600'
       case 'telegram': return 'text-blue-500'

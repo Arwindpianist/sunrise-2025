@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Users, MessageSquare, Clock, Star, ArrowRight, BookOpen, TrendingUp, Lightbulb, Heart } from "lucide-react"
+import { ArrowRight, BookOpen } from "lucide-react"
 import Link from "next/link"
 import SunsetBlog from "@/components/public/sunset-blog"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"

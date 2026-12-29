@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
     // Change the user's email
     try {
-      const { data: { user: updatedUser }, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+      const { data: { user: _updatedUser }, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
         email: newEmail,
         user_metadata: { 
           ...user.user_metadata,

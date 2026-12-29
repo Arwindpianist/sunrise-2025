@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   if (process.env.ENABLE_EMAIL_CRON !== "true") {
     return NextResponse.json({
       message: "Scheduled email cron is paused during upgrade window.",

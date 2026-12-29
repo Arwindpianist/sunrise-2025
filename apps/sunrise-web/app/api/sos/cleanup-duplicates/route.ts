@@ -3,7 +3,7 @@ import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs"
 import { cookies } from "next/headers"
 import { isSosEnabled, getSosDisabledResponse } from "@/lib/sos-guard"
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   if (!isSosEnabled()) {
     return getSosDisabledResponse()
   }

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
     const { chat, text, from } = message
     const chatId = chat.id
-    const chatType = chat.type
+    const _chatType = chat.type
     const userName = from?.first_name || "User"
     const username = from?.username
 
@@ -145,7 +145,7 @@ Need help? Send "help" for more information.`
 }
 
 // Handle GET requests (for webhook verification)
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   return new NextResponse(
     JSON.stringify({ 
       status: "ok", 

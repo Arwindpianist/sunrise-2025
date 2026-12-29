@@ -140,7 +140,10 @@ export default function SosPage() {
   if (!featureFlags.enableSos) {
     return <SosUnavailable />
   }
+  return <SosPageEnabled />
+}
 
+function SosPageEnabled() {
   const { user } = useSupabase()
   const { data: session } = useSession()
   const brand = useBrand()
@@ -158,10 +161,10 @@ export default function SosPage() {
   
   // SOS Button states
   const [isPressed, setIsPressed] = useState(false)
-  const [pressStartTime, setPressStartTime] = useState(0)
+  const [_pressStartTime, setPressStartTime] = useState(0)
   const [pressProgress, setPressProgress] = useState(0)
   const [isTriggering, setIsTriggering] = useState(false)
-  const [lastSosTrigger, setLastSosTrigger] = useState(0)
+  const [_lastSosTrigger, setLastSosTrigger] = useState(0)
   const [cooldownTime, setCooldownTime] = useState(0)
   const pressTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null)
@@ -171,8 +174,8 @@ export default function SosPage() {
   const [isPWAInstalled, setIsPWAInstalled] = useState(false)
   const [isOnline, setIsOnline] = useState(true)
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default')
-  const [showPWAInstallPrompt, setShowPWAInstallPrompt] = useState(false)
-  const [showNotificationPrompt, setShowNotificationPrompt] = useState(false)
+  const [_showPWAInstallPrompt, setShowPWAInstallPrompt] = useState(false)
+  const [_showNotificationPrompt, setShowNotificationPrompt] = useState(false)
   const [showPWAInstallGuide, setShowPWAInstallGuide] = useState(false)
 
   useEffect(() => {
@@ -295,7 +298,7 @@ export default function SosPage() {
 
     try {
       // Test local notification with enhanced options
-      const testNotification = new Notification('🚨 TEST SOS ALERT', {
+      const _testNotification = new Notification('🚨 TEST SOS ALERT', {
         body: 'This is a test emergency notification. In a real emergency, this would alert your contacts.',
         icon: '/favicon.svg',
         badge: '/favicon.svg',
@@ -1029,7 +1032,7 @@ export default function SosPage() {
   }
 
   // Utility function to reset onboarding (for testing)
-  const resetOnboarding = () => {
+  const _resetOnboarding = () => {
     localStorage.removeItem('sos-onboarding-completed')
     setShowOnboarding(true)
   }
@@ -1357,7 +1360,7 @@ export default function SosPage() {
     
     try {
       // Get current location
-      let locationData = {
+      const locationData = {
         location_lat: null as number | null,
         location_lng: null as number | null,
         location_address: null as string | null
@@ -1440,7 +1443,7 @@ export default function SosPage() {
     try {
       let totalSent = 0
       let totalFailed = 0
-      const results = []
+      const _results = []
 
       // Send notifications to each emergency contact individually
       for (const emergencyContact of emergencyContacts) {

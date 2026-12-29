@@ -5,7 +5,7 @@ import { cookies } from 'next/headers'
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID!
 const REDIRECT_URI = process.env.NEXT_PUBLIC_APP_URL + '/api/oauth/google/callback'
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   try {
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })

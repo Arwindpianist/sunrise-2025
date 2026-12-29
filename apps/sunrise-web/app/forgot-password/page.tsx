@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
         title: "Reset Email Sent",
         description: "Check your email for a password reset link.",
       })
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error",
         description: "An unexpected error occurred",

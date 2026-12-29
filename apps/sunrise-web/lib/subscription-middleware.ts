@@ -2,7 +2,7 @@ import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { SubscriptionTier, SUBSCRIPTION_FEATURES } from './subscription'
-import { verifyUserSubscription, verifySubscriptionAccess } from './subscription-verification'
+import { verifyUserSubscription } from './subscription-verification'
 import { logSubscriptionSecurityEvent } from './subscription-security'
 
 // Get user's subscription tier from database with verification

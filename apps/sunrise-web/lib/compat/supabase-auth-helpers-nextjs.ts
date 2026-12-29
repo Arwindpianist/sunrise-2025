@@ -8,9 +8,9 @@ export type User = {
   email?: string | null
 }
 
-export type SupabaseClient<T = any> = ReturnType<typeof createClient>
+export type SupabaseClient<_T = any> = ReturnType<typeof createClient>
 
-export function createRouteHandlerClient(_args?: any) {
+export function createRouteHandlerClient(__args?: any) {
   const client = createClient()
   return {
     ...client,
@@ -49,10 +49,10 @@ export function createRouteHandlerClient(_args?: any) {
   }
 }
 
-export function createClientComponentClient<T = any>(_args?: any) {
+export function createClientComponentClient<_T = any>(__args?: any) {
   return createClient()
 }
 
-export function createMiddlewareClient(_args?: any) {
+export function createMiddlewareClient(__args?: any) {
   return createClient()
 }

@@ -102,7 +102,7 @@ export default function RegisterPage() {
 
       // Extract user data from server response
       const authData = { user: result.user }
-      const authError = null // No error from server-side signup
+      const _authError = null // No error from server-side signup
 
       console.log('User created successfully:', {
         id: authData.user.id,

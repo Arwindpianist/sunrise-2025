@@ -68,7 +68,7 @@ export async function POST(request: Request) {
 
     const currentBalance = balanceData?.balance || 0
 
-    let result: any = {
+    const result: any = {
       userId,
       beforeReset: {
         subscription: currentSubscription || null,

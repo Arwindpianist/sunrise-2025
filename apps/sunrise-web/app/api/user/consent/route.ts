@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   try {
     const cookieStore = cookies()
     const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
       )
     }
 
-    const userId = session.user.id
+    const _userId = session.user.id
 
     // Get user's consent settings from metadata
     const consentSettings = session.user.user_metadata?.consent_settings || {

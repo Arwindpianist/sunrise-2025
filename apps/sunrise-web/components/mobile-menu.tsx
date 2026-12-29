@@ -45,7 +45,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         description: "You have been signed out of your account.",
       })
       onClose()
-    } catch (error) {
+    } catch (_error) {
       toast({
         title: "Error signing out",
         description: "There was a problem signing out. Please try again.",

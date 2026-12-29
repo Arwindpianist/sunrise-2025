@@ -31,17 +31,13 @@ import {
   AlertTriangle, 
   Clock, 
   MapPin, 
-  Phone, 
-  Mail, 
-  MessageSquare,
+  Phone,
   CheckCircle,
-  XCircle,
   RefreshCw,
   Search,
   Filter,
   Download
 } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 interface EmergencyAlert {
   id: string
@@ -224,7 +220,7 @@ export default function EmergencyAlertsPage() {
     const matchesDate = dateFilter === "all" || (() => {
       const alertDate = new Date(alert.triggered_at)
       const now = new Date()
-      const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+      const _oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000)
       const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
       
       switch (dateFilter) {

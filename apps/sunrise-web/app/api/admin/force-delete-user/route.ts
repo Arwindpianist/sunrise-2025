@@ -186,7 +186,7 @@ export async function POST(request: Request) {
       const newEmail = `deleted_${timestamp}_${email}`
       
       try {
-        const { data: { user: updatedUser }, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+        const { data: { user: _updatedUser }, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
           email: newEmail,
           user_metadata: { 
             ...(user.user_metadata && typeof user.user_metadata === "object" ? user.user_metadata : {}),
@@ -270,7 +270,7 @@ export async function POST(request: Request) {
       console.log(`User ${userId} is not disabled, attempting to disable first`)
       
       try {
-        const { data: { user: disabledUser }, error: disableError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+        const { data: { user: _disabledUser }, error: disableError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
           user_metadata: { 
             ...(user.user_metadata && typeof user.user_metadata === "object" ? user.user_metadata : {}),
             deleted: true,

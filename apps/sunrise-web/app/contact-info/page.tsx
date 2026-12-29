@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Mail, Phone, MapPin, Clock, Building, Shield, Globe, Users } from "lucide-react"
+import { Mail, Clock, Building, Shield, Globe, Users } from "lucide-react"
 import type { Metadata } from "next"
 import { resolveEffectiveBrandId } from "@/lib/request-brand"
 import { buildBrandPageMetadata } from "@/lib/brand-page-metadata"

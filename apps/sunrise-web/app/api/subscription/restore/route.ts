@@ -88,7 +88,7 @@ export async function POST(request: Request) {
         if (!timestamp) return new Date().toISOString()
         try {
           return new Date(timestamp * 1000).toISOString()
-        } catch (error) {
+        } catch (_error) {
           console.warn('Invalid Stripe timestamp:', timestamp)
           return new Date().toISOString()
         }

@@ -18,7 +18,7 @@ webpush.setVapidDetails(
   vapidKeys.privateKey
 )
 
-export async function POST(request: Request) {
+export async function POST(_request: Request) {
   if (!isSosEnabled()) {
     return getSosDisabledResponse()
   }

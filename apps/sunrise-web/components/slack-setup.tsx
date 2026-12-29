@@ -7,8 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { MessageSquare, ExternalLink, CheckCircle, XCircle, Settings } from 'lucide-react'
+import { MessageSquare, ExternalLink, CheckCircle, XCircle } from 'lucide-react'
 import { toast } from '@/components/ui/use-toast'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field } from '@/components/ui/field'
@@ -121,7 +120,7 @@ export default function SlackSetup() {
           variant: "destructive",
         })
       }
-    } catch (error) {
+    } catch (_error) {
       setTestResult('error')
       toast({
         title: "Test Failed",

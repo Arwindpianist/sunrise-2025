@@ -57,7 +57,7 @@ export function validatePushSubscription(subscription: PushSubscriptionData): {
         if (p256dhBuffer.length !== 65) {
           errors.push(`Invalid p256dh key length: ${p256dhBuffer.length}, expected 65`);
         }
-      } catch (error) {
+      } catch (_error) {
         errors.push('Invalid p256dh key format');
       }
     }
@@ -70,7 +70,7 @@ export function validatePushSubscription(subscription: PushSubscriptionData): {
         if (authBuffer.length !== 16) {
           errors.push(`Invalid auth key length: ${authBuffer.length}, expected 16`);
         }
-      } catch (error) {
+      } catch (_error) {
         errors.push('Invalid auth key format');
       }
     }

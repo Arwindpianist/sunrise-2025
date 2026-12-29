@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     )
 
     // Get user subscription using admin client
-    const { data: subscriptionData, error: subscriptionError } = await supabaseAdmin
+    const { data: subscriptionData, error: _subscriptionError } = await supabaseAdmin
       .from('user_subscriptions')
       .select('*')
       .eq('user_id', userId)
@@ -73,7 +73,7 @@ export async function GET(request: Request) {
       .single()
 
     // Get user balance using admin client
-    const { data: balanceData, error: balanceError } = await supabaseAdmin
+    const { data: balanceData, error: _balanceError } = await supabaseAdmin
       .from('user_balances')
       .select('*')
       .eq('user_id', userId)

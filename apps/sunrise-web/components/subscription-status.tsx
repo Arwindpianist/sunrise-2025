@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import { 
   Crown, 
   Zap, 
@@ -59,8 +58,8 @@ export default function SubscriptionStatus() {
     canUseTelegram, 
     canCustomizeTemplates, 
     canUseCustomBranding,
-    canBuyTokens,
-    remainingTokenAllowance,
+    canBuyTokens: _canBuyTokens,
+    remainingTokenAllowance: _remainingTokenAllowance,
     upgrade 
   } = useSubscription()
   
@@ -85,7 +84,7 @@ export default function SubscriptionStatus() {
   const TierIcon = tierIcons[subscription.tier] || tierIcons.free
   const features = subscription.features || SUBSCRIPTION_FEATURES.free
   const isTrial = subscription.status === 'trial'
-  const isActive = subscription.status === 'active'
+  const _isActive = subscription.status === 'active'
 
   const handleUpgradeClick = (targetTier: SubscriptionTier, reason: string) => {
     setUpgradeTarget(targetTier)

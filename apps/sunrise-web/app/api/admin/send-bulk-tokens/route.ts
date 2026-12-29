@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     for (const user of users) {
       try {
         // Get current balance using admin client
-        const { data: currentBalance, error: balanceError } = await supabaseAdmin
+        const { data: currentBalance, error: _balanceError } = await supabaseAdmin
           .from('user_balances')
           .select('balance')
           .eq('user_id', user.id)

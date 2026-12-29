@@ -112,7 +112,7 @@ export function estimateBulkRequiredRevenuePerMessage(providerCost: number): num
   return providerCost / BULK_MARGIN_DENOMINATOR
 }
 
-export function getChannelTokenBurn(channel: ChannelType, _tier: Exclude<SubscriptionTier, "free">): number {
+export function getChannelTokenBurn(channel: ChannelType, __tier: Exclude<SubscriptionTier, "free">): number {
   // Billed tokens stay on CHANNEL_RATES. A higher plan never costs more tokens per message.
   return CHANNEL_BURN_BY_TYPE[channel]
 }

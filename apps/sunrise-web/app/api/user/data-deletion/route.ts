@@ -66,7 +66,7 @@ export async function POST(request: Request) {
         }
         
         // Try to delete the user completely
-        const { data: { user: adminUser }, error: adminError } = await supabaseAdmin.auth.admin.deleteUser(userId)
+        const { data: { user: _adminUser }, error: adminError } = await supabaseAdmin.auth.admin.deleteUser(userId)
         
         if (adminError) {
           console.error('Force deletion failed:', adminError)
@@ -122,8 +122,8 @@ export async function POST(request: Request) {
     })
 
     // Step 1: Get Stripe subscription info (if any)
-    let stripeCustomerId: string | null = null
-    let stripeSubscriptionId: string | null = null
+    const stripeCustomerId: string | null = null
+    const stripeSubscriptionId: string | null = null
     
     // Note: We don't store stripe_subscription_id or stripe_customer_id in the database
     // So we can't retrieve them for cancellation. Stripe will handle cleanup.
@@ -305,7 +305,7 @@ export async function POST(request: Request) {
       }
       
       // Then try to delete the user
-      const { data: { user: adminUser }, error: adminError } = await supabaseAdmin.auth.admin.deleteUser(userId)
+      const { data: { user: _adminUser }, error: adminError } = await supabaseAdmin.auth.admin.deleteUser(userId)
       
       if (adminError) {
         console.error('Error deleting user from Supabase Auth:', adminError)

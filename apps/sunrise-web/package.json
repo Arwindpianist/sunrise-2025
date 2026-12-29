@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "sitemap": "node ../../scripts/generate-sitemap.js",
     "analyze": "cross-env ANALYZE=true next build"
   },

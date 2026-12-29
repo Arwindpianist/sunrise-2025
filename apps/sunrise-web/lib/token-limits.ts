@@ -141,10 +141,10 @@ export function shouldWarnAboutTokenLimit(tier: SubscriptionTier, currentBalance
 // Note: Email sending is handled server-side only
 // This function is kept for type compatibility but doesn't send emails from client-side
 export async function sendTokenLimitWarningEmail(
-  userEmail: string,
-  userName: string,
-  tier: SubscriptionTier,
-  currentBalance: number
+  _userEmail: string,
+  _userName: string,
+  _tier: SubscriptionTier,
+  _currentBalance: number
 ): Promise<boolean> {
   // Email sending is handled server-side in API routes
   // This is a placeholder for client-side compatibility
