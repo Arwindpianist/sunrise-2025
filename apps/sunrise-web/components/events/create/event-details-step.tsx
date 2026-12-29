@@ -1,19 +1,21 @@
 "use client"
 
 import { useBrand } from "@repo/ui/brand-provider"
-import { DateTimeLocalPicker } from "@/components/ui/date-time-picker"
+import DateClashPicker from "./date-clash-picker"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import type { CreateEventForm } from "./types"
+import type { AcceptedSuggestion, CreateEventForm } from "./types"
 
 type Props = {
+  accepted: AcceptedSuggestion | null
+  onAccept: (accepted: AcceptedSuggestion | null) => void
   value: CreateEventForm
   onChange: <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => void
   errors?: Record<string, string>
 }
 
-export default function EventDetailsStep({ value, onChange, errors = {} }: Props) {
+export default function EventDetailsStep({ value, onChange, errors = {}, accepted, onAccept }: Props) {
   const isSunset = useBrand() === "sunset"
 
   return (
@@ -41,20 +43,7 @@ export default function EventDetailsStep({ value, onChange, errors = {} }: Props
           }
         />
       </Field>
-      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
-        <Field
-          id="event-date"
-          label={isSunset ? "Service date & time" : "Event date & time"}
-          required
-          error={errors.eventDate}
-        >
-          <DateTimeLocalPicker
-            value={value.eventDate}
-            onChange={(next) => onChange("eventDate", next)}
-            allowClear
-          />
-        </Field>
-        <Field
+      <Field
           id="location"
           label="Location"
           helper={isSunset ? "Chapel, hall, or livestream link" : "Address, venue, or virtual link"}
@@ -67,6 +56,16 @@ export default function EventDetailsStep({ value, onChange, errors = {} }: Props
             autoComplete="street-address"
           />
         </Field>
+      <div className="border-t pt-5">
+        <DateClashPicker
+          title={value.title}
+          value={value.eventDate}
+          audience={value.categoryId || "all"}
+          accepted={accepted}
+          error={errors.eventDate}
+          onChange={(next) => onChange("eventDate", next)}
+          onAccept={onAccept}
+        />
       </div>
     </div>
   )

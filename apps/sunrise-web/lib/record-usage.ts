@@ -1,11 +1,8 @@
 import type { BrandId } from "@repo/config"
-import { CHANNEL_BURN_BY_TYPE, type ChannelType } from "@/lib/financial-model"
+import { channelRate, type RateTier, type SendChannel } from "@/lib/channel-rates"
 import { db } from "@/lib/db"
 
-export type UsageChannel = Extract<
-  ChannelType,
-  "email" | "telegram" | "discord" | "slack"
->
+export type UsageChannel = SendChannel
 
 export async function resolveEventBrandId(
   eventId: string | null | undefined,
@@ -23,7 +20,7 @@ export async function resolveEventBrandId(
 
 /**
  * Debit wallet and write an attributed usage ledger row.
- * `messageCount` is multiplied by the channel burn rate from the financial model.
+ * `messageCount` (segments for SMS) is multiplied by the configured channel rate.
  */
 export async function recordUsage(params: {
   userId: string
@@ -32,6 +29,7 @@ export async function recordUsage(params: {
   messageCount: number
   eventId?: string | null
   description: string
+  tier?: RateTier
 }): Promise<{ tokens: number; newBalance: number }> {
   const count = Math.max(0, Math.floor(params.messageCount))
   if (count <= 0) {
@@ -42,7 +40,7 @@ export async function recordUsage(params: {
     return { tokens: 0, newBalance: Number(rows[0]?.balance ?? 0) }
   }
 
-  const burnPerMessage = CHANNEL_BURN_BY_TYPE[params.channel] ?? 1
+  const burnPerMessage = channelRate(params.channel, params.tier)
   const tokens = count * burnPerMessage
   const client = await db.connect()
 

@@ -42,6 +42,24 @@
   --color-sidebar-accent-foreground: oklch(0.32 0.04 45);
   --color-sidebar-border: oklch(0.9 0.025 55);
   --color-sidebar-ring: oklch(0.78 0.09 55);
+
+  /* Event creator: clash check and SMS preview */
+  --color-clash-dot: #d97706;
+  --color-clash-dot-event: #dc6b5d;
+  --color-suggest-dot: #10b981;
+  --color-clash-border: #fed7aa;
+  --color-clash-icon: #c2410c;
+  --color-suggest-bg: #f0fdf4;
+  --color-suggest-border: #a7f3d0;
+  --color-suggest-fg: #047857;
+  --color-pill-busy: #fef3c7;
+  --color-pill-busy-foreground: #92400e;
+  --color-pill-event: #fce7f3;
+  --color-pill-event-foreground: #9d174d;
+  --color-pill-travel: #e0f2fe;
+  --color-pill-travel-foreground: #075985;
+  --color-sms-bubble: #e9e9eb;
+  --color-sms-bubble-foreground: #111111;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -186,5 +204,42 @@
       font-size: 0.875rem;
       line-height: 1.25rem;
     }
+  }
+}
+
+/* Event creator motion. Durations come from the shared motion tokens. */
+:root {
+  --clash-stagger: 12ms;
+  --clash-row-stagger: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --clash-stagger: 0ms;
+    --clash-row-stagger: 0ms;
+  }
+}
+
+@keyframes clash-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes clash-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer components {
+  .clash-dots-in {
+    animation: clash-fade-in var(--motion-duration) var(--motion-ease) both;
+    animation-delay: calc(var(--clash-stagger) * var(--stagger, 0));
+  }
+  .clash-row-in {
+    animation: clash-slide-up var(--motion-duration-slow) var(--motion-ease) both;
+    animation-delay: calc(var(--clash-row-stagger) * var(--stagger, 0));
+  }
+  .clash-fade-in {
+    animation: clash-fade-in var(--motion-duration) var(--motion-ease) both;
   }
 }

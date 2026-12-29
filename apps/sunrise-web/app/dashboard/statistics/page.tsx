@@ -17,9 +17,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
+import { ALL_CHANNELS, CHANNEL_LABELS, type SendChannel } from "@/lib/channel-rates"
 
 type BrandKey = "sunrise" | "sunset"
-type ChannelKey = "email" | "telegram" | "discord" | "slack"
+type ChannelKey = SendChannel
 type RangeDays = 7 | 30 | 90
 
 type StatsPayload = {
@@ -46,7 +47,7 @@ type StatsPayload = {
   attributionNote: string
 }
 
-const CHANNELS: ChannelKey[] = ["email", "telegram", "discord", "slack"]
+const CHANNELS: ChannelKey[] = ALL_CHANNELS
 
 function MixBar({
   sunrise,
@@ -236,7 +237,7 @@ export default function StatisticsPage() {
                 <TableBody>
                   {CHANNELS.map((channel) => (
                     <TableRow key={channel}>
-                      <TableCell className="px-4 py-3 capitalize text-foreground">{channel}</TableCell>
+                      <TableCell className="px-4 py-3 text-foreground">{CHANNEL_LABELS[channel]}</TableCell>
                       <TableCell className="px-4 py-3 tabular-nums text-muted-foreground">
                         {data.byBrandChannel.messages.sunrise[channel]}
                       </TableCell>

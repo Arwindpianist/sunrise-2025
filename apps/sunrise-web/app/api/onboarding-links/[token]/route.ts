@@ -2,6 +2,8 @@ import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs"
 import { createClient } from "@supabase/supabase-js"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { randomUUID } from "node:crypto"
+import { parseOptIn, requestAvailability } from "@/lib/availability-server"
 
 export const dynamic = "force-dynamic"
 
@@ -149,7 +151,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       )
     }
 
-    const { first_name, last_name, email, phone, telegram_chat_id, notes } = await request.json()
+    const { first_name, last_name, email, phone, telegram_chat_id, notes, availability } = await request.json()
+
+    const optIn = parseOptIn(availability, true)
+    if ("error" in optIn) return NextResponse.json({ error: optIn.error }, { status: 400 })
 
     // Validate required fields
     if (!first_name || !email || !telegram_chat_id) {
@@ -162,6 +167,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       )
     }
 
+    const newContactId = randomUUID()
     // Check if contact already exists
     const { data: existingContact } = await supabase
       .from("contacts")
@@ -203,6 +209,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       const { error: insertError } = await supabase
         .from("contacts")
         .insert({
+          id: newContactId,
+          created_at: new Date().toISOString(),
           user_id: link.user_id,
           first_name,
           last_name: last_name || "",
@@ -235,8 +243,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       console.error("Error updating link usage:", updateLinkError)
     }
 
+    let availabilityResult
+    if (optIn.optIn) {
+      try {
+        const contactId = existingContact?.id ?? newContactId
+        if (contactId) availabilityResult = await requestAvailability(request, contactId, optIn.optIn)
+      } catch (availabilityError) {
+        console.error("Error starting availability opt-in:", availabilityError)
+      }
+      availabilityResult ??= { status: "failed", error: "We couldn't save your availability. Please try again later." }
+    }
+
     return new NextResponse(
       JSON.stringify({ 
+        availability: availabilityResult,
         message: existingContact 
           ? "Contact updated successfully with Telegram ID" 
           : "Contact created successfully",

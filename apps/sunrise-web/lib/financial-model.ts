@@ -1,6 +1,7 @@
 import type { SubscriptionTier } from "@/lib/subscription"
+import { CHANNEL_COSTS_RM, channelRate } from "@/lib/channel-rates"
 
-export type ChannelType = "email" | "telegram" | "discord" | "slack" | "whatsapp_utility" | "whatsapp_marketing"
+export type ChannelType = "email" | "telegram" | "discord" | "slack" | "whatsapp_utility" | "whatsapp_marketing" | "sms"
 export type ForecastScenario = "conservative" | "base" | "upside"
 export type BulkProgramSize = "commit_s" | "commit_m" | "commit_l"
 
@@ -13,7 +14,7 @@ export const COST_INPUTS_BASE = {
   neonMonthly: 450,
   opsToolsMonthly: 120,
   twoDomainAnnual: 140,
-  emailCostPerMessage: 0.012,
+  emailCostPerMessage: CHANNEL_COSTS_RM.email,
   twilioCostPerMessage: 0.18,
   stripeFeeRate: 0.042,
 } as const
@@ -25,21 +26,24 @@ export const TOKEN_VALUE_BY_TIER: Record<Exclude<SubscriptionTier, "free">, numb
 }
 
 export const CHANNEL_COST_BY_TYPE: Record<ChannelType, number> = {
-  email: COST_INPUTS_BASE.emailCostPerMessage,
-  telegram: COST_INPUTS_BASE.emailCostPerMessage,
-  discord: COST_INPUTS_BASE.emailCostPerMessage,
-  slack: COST_INPUTS_BASE.emailCostPerMessage,
+  email: CHANNEL_COSTS_RM.email,
+  telegram: CHANNEL_COSTS_RM.telegram,
+  discord: CHANNEL_COSTS_RM.discord,
+  slack: CHANNEL_COSTS_RM.slack,
   whatsapp_utility: COST_INPUTS_BASE.twilioCostPerMessage,
-  whatsapp_marketing: COST_INPUTS_BASE.twilioCostPerMessage,
+  whatsapp_marketing: CHANNEL_COSTS_RM.whatsapp,
+  sms: CHANNEL_COSTS_RM.sms,
 }
 
 export const CHANNEL_BURN_BY_TYPE: Record<ChannelType, number> = {
-  email: 1,
-  telegram: 1,
-  discord: 1,
-  slack: 1,
+  // Billed rates are configured in lib/channel-rates.ts.
+  email: channelRate("email", "basic"),
+  telegram: channelRate("telegram", "basic"),
+  discord: channelRate("discord", "basic"),
+  slack: channelRate("slack", "basic"),
   whatsapp_utility: 2,
-  whatsapp_marketing: 3,
+  whatsapp_marketing: channelRate("whatsapp", "basic"),
+  sms: channelRate("sms", "basic"),
 }
 
 export const BULK_COMMIT_PROGRAMS: Record<
@@ -108,10 +112,9 @@ export function estimateBulkRequiredRevenuePerMessage(providerCost: number): num
   return providerCost / BULK_MARGIN_DENOMINATOR
 }
 
-export function getChannelTokenBurn(channel: ChannelType, tier: Exclude<SubscriptionTier, "free">): number {
-  const tokenValue = TOKEN_VALUE_BY_TIER[tier]
-  const requiredRevenue = estimateRequiredRevenuePerMessage(CHANNEL_COST_BY_TYPE[channel])
-  return Math.max(CHANNEL_BURN_BY_TYPE[channel], Math.ceil(requiredRevenue / tokenValue))
+export function getChannelTokenBurn(channel: ChannelType, _tier: Exclude<SubscriptionTier, "free">): number {
+  // Billed tokens stay on CHANNEL_RATES. A higher plan never costs more tokens per message.
+  return CHANNEL_BURN_BY_TYPE[channel]
 }
 
 export function validateBulkRateAgainstFloor(ratePerToken: number, channel: ChannelType): boolean {

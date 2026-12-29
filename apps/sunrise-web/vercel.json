@@ -8,6 +8,12 @@
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
   "buildCommand": "cd ../.. && pnpm exec turbo run build --filter=sunrise-web",
   "framework": "nextjs",
+  "crons": [
+    {
+      "path": "/api/cron/sync-guest-calendars",
+      "schedule": "0 19 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

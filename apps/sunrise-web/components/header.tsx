@@ -21,7 +21,7 @@ export default function Header() {
 
   // Dashboard and onboarding use their own chrome (sidebar / wizard).
   // Keep the marketing header out so its brand mark cannot sit under the fixed sidebar.
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding")) {
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/onboarding") || pathname.startsWith("/availability/")) {
     return null
   }
 

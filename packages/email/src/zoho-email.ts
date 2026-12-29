@@ -706,3 +706,38 @@ export async function sendAdminTestNotificationEmail(
   const template = emailTemplates.adminTestNotification(userName, title, message, brand)
   return await sendEmail({ to: userEmail, subject: template.subject, html: template.html })
 }
+
+// Guest availability (opt-in confirmation and withdrawal link)
+export async function sendAvailabilityEmail(opts: {
+  to: string
+  name: string
+  organiserName: string
+  url: string
+  kind: "confirm" | "manage"
+  brand?: EmailBrandId
+}): Promise<boolean> {
+  const brand = opts.brand ?? "sunrise"
+  const meta = getEmailBrand(brand)
+  const confirm = opts.kind === "confirm"
+  const title = confirm ? "Confirm sharing your availability" : "Your availability settings"
+  const name = escapeEmailHtml(opts.name || "there")
+  const organiser = escapeEmailHtml(opts.organiserName || "the organiser")
+  const lead = confirm
+    ? `Hi ${name}, please confirm that you want to share your availability with ${organiser}. They will only see the dates and a general category. If this wasn't you, ignore this email and nothing will be shared.`
+    : `Hi ${name}, you are sharing your availability with ${organiser}. Keep this email. Use the link below to edit your dates, or to withdraw consent and delete your availability.`
+  const note = confirm
+    ? "This link expires in 48 hours."
+    : "Anyone with this link can change your availability settings, so please keep it private."
+
+  return sendEmail({
+    to: opts.to,
+    subject: `${title} | ${meta.name}`,
+    html: brandShell(brand, {
+      title,
+      bodyHtml: `<p style="color:#555;line-height:1.65;margin:0;font-size:15px;">${lead}</p>
+      ${brandCta(brand, escapeEmailHtml(opts.url), confirm ? "Review and confirm" : "Manage or withdraw")}
+      <p style="color:#777;line-height:1.6;margin:0;font-size:13px;">${note}</p>`,
+      reason: `You received this because availability sharing was requested on ${meta.name}.`,
+    }),
+  })
+}

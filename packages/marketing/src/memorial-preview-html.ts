@@ -1,4 +1,5 @@
 import { format } from "date-fns"
+import { withLiveChat, withLiveEmail, type LiveChatPreview } from "./live-preview"
 
 export const MEMORIAL_SAMPLE = {
   honoreeName: "Eleanor Hart",
@@ -24,7 +25,11 @@ function escapeHtml(s: string) {
 }
 
 /** Sunset mail-client chrome for memorial email previews (Dracula-aligned). */
-export function wrapSunsetEmailPreview(innerHtml: string, subject: string): string {
+export function wrapSunsetEmailPreview(innerHtml: string, subject: string, live?: { guest?: string }): string {
+  return withLiveEmail(emailChrome(innerHtml, subject), live && { ...live, keepTemplateColors: true })
+}
+
+function emailChrome(innerHtml: string, subject: string): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
     .g-root { display: flex; flex-direction: column; height: 100%; max-height: 100%; background: #282a36; color: #f8f8f2; }
@@ -142,7 +147,11 @@ export function buildMemorialEmailChannelPreviewHtml(variant: MemorialEmailVaria
   return wrapSunsetEmailPreview(inner, subject)
 }
 
-export function buildMemorialWhatsappChannelPreviewHtml(): string {
+export function buildMemorialWhatsappChannelPreviewHtml(live?: LiveChatPreview): string {
+  return withLiveChat(buildMemorialWhatsappChannelPreviewHtmlDemo(), "wa", live)
+}
+
+function buildMemorialWhatsappChannelPreviewHtmlDemo(): string {
   const when = format(MEMORIAL_SAMPLE.eventDate, "EEE d MMM · h:mm a")
   const shortDesc =
     MEMORIAL_SAMPLE.eventDescription.length > 118
@@ -286,7 +295,11 @@ export function buildMemorialWhatsappChannelPreviewHtml(): string {
 </body></html>`
 }
 
-export function buildMemorialTelegramChannelPreviewHtml(): string {
+export function buildMemorialTelegramChannelPreviewHtml(live?: LiveChatPreview): string {
+  return withLiveChat(buildMemorialTelegramChannelPreviewHtmlDemo(), "tg", live)
+}
+
+function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
   const when = format(MEMORIAL_SAMPLE.eventDate, "MMM d · HH:mm")
   const shortDesc =
     MEMORIAL_SAMPLE.eventDescription.length > 105 ? MEMORIAL_SAMPLE.eventDescription.slice(0, 102) + "…" : MEMORIAL_SAMPLE.eventDescription

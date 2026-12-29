@@ -10,6 +10,8 @@ import { ErrorState } from "@/components/ui/error-state"
 import { FormSkeleton } from "@/components/ui/page-skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/use-toast"
+import { AvailabilityStep, OptInNotice, draftToPayload, initialOptIn } from "@/components/availability/availability-step"
+import type { OptInResult } from "@/lib/availability"
 import { CheckCircle, User, Mail, Phone, MessageCircle, ExternalLink } from "lucide-react"
 import {
   Dialog,
@@ -37,6 +39,8 @@ export function OnboardingForm({ token }: { token: string }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [optIn, setOptIn] = useState(() => initialOptIn("telegram"))
+  const [optInResult, setOptInResult] = useState<OptInResult | null>(null)
   const [showTelegramHelp, setShowTelegramHelp] = useState(false)
   const [formData, setFormData] = useState({
     first_name: "",
@@ -101,6 +105,12 @@ export function OnboardingForm({ token }: { token: string }) {
       return
     }
 
+    const availability = draftToPayload(optIn)
+    if (availability.error) {
+      toast({ title: "Check your availability", description: availability.error, variant: "destructive" })
+      return
+    }
+
     try {
       setIsSubmitting(true)
 
@@ -109,7 +119,7 @@ export function OnboardingForm({ token }: { token: string }) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, availability: availability.payload }),
       })
 
       const data = await response.json()
@@ -118,6 +128,7 @@ export function OnboardingForm({ token }: { token: string }) {
         throw new Error(data.error || "Failed to submit form")
       }
 
+      setOptInResult(data.availability ?? null)
       setIsSuccess(true)
       toast({
         title: "Success!",
@@ -180,6 +191,7 @@ export function OnboardingForm({ token }: { token: string }) {
               You have been successfully added to the contact list with your Telegram ID. You will now receive event
               invitations and updates via both email and Telegram.
             </p>
+            <OptInNotice result={optInResult} />
             <Button onClick={() => window.close()} className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
               Close
             </Button>
@@ -302,6 +314,8 @@ export function OnboardingForm({ token }: { token: string }) {
                   />
                 </Field>
               </div>
+
+              <AvailabilityStep value={optIn} onChange={setOptIn} allowTelegram />
 
               <Button type="submit" disabled={isSubmitting} loading={isSubmitting} className="h-12 w-full">
                 {isSubmitting ? (

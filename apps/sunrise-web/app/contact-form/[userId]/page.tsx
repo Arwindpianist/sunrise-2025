@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/components/ui/use-toast"
 import { cn } from "@/lib/utils"
+import { AvailabilityStep, OptInNotice, draftToPayload, initialOptIn } from "@/components/availability/availability-step"
+import type { OptInResult } from "@/lib/availability"
 import { Bot, CheckCircle2, ExternalLink, Heart, HelpCircle, Sunrise, Sunset } from "lucide-react"
 
 interface UserProfile {
@@ -44,6 +46,8 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [submitted, setSubmitted] = useState(false)
+  const [optIn, setOptIn] = useState(() => initialOptIn("email"))
+  const [optInResult, setOptInResult] = useState<OptInResult | null>(null)
   const [showTelegramHelp, setShowTelegramHelp] = useState(false)
   const [showTelegramOptional, setShowTelegramOptional] = useState(false)
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
@@ -124,6 +128,11 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const availability = draftToPayload(optIn)
+    if (availability.error) {
+      toast({ title: "Check your availability", description: availability.error, variant: "destructive" })
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -144,6 +153,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
           categories: formData.categories,
           notes: formData.notes,
           user_id: userId,
+          availability: availability.payload,
         }),
       })
 
@@ -152,6 +162,8 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
         throw new Error(error.error || "Failed to submit form")
       }
 
+      const saved = await response.json().catch(() => ({}))
+      setOptInResult(saved.availability ?? null)
       setSubmitted(true)
       toast({
         title: "Thank you!",
@@ -217,6 +229,7 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             {`${hostDisplay} can now invite you to gatherings, reminders, and special moments. You can close this page.`}
           </p>
+          <OptInNotice result={optInResult} />
           <p className="mt-8 text-sm text-muted-foreground">
             {`Want emergency alerts from ${hostFirstName} too? `}
             <Link
@@ -465,6 +478,8 @@ export default function ContactFormPage({ params }: { params: Promise<{ userId: 
               </div>
             ) : null}
           </div>
+
+          <AvailabilityStep value={optIn} onChange={setOptIn} />
 
           <p className="text-sm leading-relaxed text-muted-foreground">
             {`By submitting, you agree that ${hostDisplay} may contact you about event invitations and updates. Your information stays private.`}

@@ -28,13 +28,18 @@ import {
   Eye,
   BarChart3,
   MessageSquare,
+  MessageCircle,
   DollarSign
 } from "lucide-react"
+import { CHANNEL_LABELS, channelRate } from "@/lib/channel-rates"
+
+const PHONE_CHANNELS = ["whatsapp", "sms"] as const
+type PhoneStats = Partial<Record<(typeof PHONE_CHANNELS)[number], { total: number; sent: number; failed: number }>>
 interface Message {
   id: string
   event_id: string
   event_title: string
-  channel: 'email' | 'telegram' | 'sms' | 'discord' | 'slack'
+  channel: 'email' | 'telegram' | 'whatsapp' | 'sms' | 'discord' | 'slack'
   status: 'sent' | 'delivered' | 'failed' | 'pending'
   recipient_count: number
   sent_at: string
@@ -74,6 +79,7 @@ interface EventMessage {
     failed: number
     pending: number
   }
+  phone?: PhoneStats
   total_recipients: number
   total_tokens: number
   total_cost: number
@@ -87,6 +93,7 @@ interface MessageStats {
   byChannel: {
     email: { count: number; recipients: number; tokens: number }
     telegram: { count: number; recipients: number; tokens: number }
+    whatsapp: { count: number; recipients: number; tokens: number }
     sms: { count: number; recipients: number; tokens: number }
     discord: { count: number; recipients: number; tokens: number }
     slack: { count: number; recipients: number; tokens: number }
@@ -114,6 +121,7 @@ export default function MessagesPage() {
     byChannel: {
       email: { count: 0, recipients: 0, tokens: 0 },
       telegram: { count: 0, recipients: 0, tokens: 0 },
+      whatsapp: { count: 0, recipients: 0, tokens: 0 },
       sms: { count: 0, recipients: 0, tokens: 0 },
       discord: { count: 0, recipients: 0, tokens: 0 },
       slack: { count: 0, recipients: 0, tokens: 0 }
@@ -229,8 +237,27 @@ export default function MessagesPage() {
         cost: tokenPrice,
       }))
 
+      const phoneMessages: Message[] = PHONE_CHANNELS.flatMap((channel) =>
+        ((payload[`${channel}Logs`] || []) as Record<string, unknown>[]).map((log) => {
+          const tokens = log.status === 'sent' || log.status === 'delivered'
+            ? Number(log.segments || 1) * channelRate(channel, subscription?.tier)
+            : 0
+          return {
+            id: log.id as string,
+            event_id: log.event_id as string,
+            event_title: eventMap.get(log.event_id as string) || "Unknown Event",
+            channel,
+            status: log.status as Message['status'],
+            recipient_count: 1,
+            sent_at: String(log.sent_at ?? ""),
+            tokens_used: tokens,
+            cost: tokens * tokenPrice,
+          }
+        }),
+      )
+
       // Combine all messages and sort by sent_at
-      const allMessages = [...emailMessages, ...telegramMessages, ...discordMessages, ...slackMessages]
+      const allMessages = [...phoneMessages, ...emailMessages, ...telegramMessages, ...discordMessages, ...slackMessages]
         .sort((a, b) => new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime())
 
       setMessages(allMessages)
@@ -345,6 +372,15 @@ export default function MessagesPage() {
         }
       })
       
+      for (const m of phoneMessages) {
+        const group = eventMessageMap.get(m.event_id)!
+        group.phone ??= {}
+        const s = (group.phone[m.channel as 'whatsapp' | 'sms'] ??= { total: 0, sent: 0, failed: 0 })
+        s.total++
+        if (m.status === 'failed') s.failed++
+        else if (m.status !== 'pending') s.sent++
+      }
+
       // Convert map to array and combine with webhook messages, then sort by sent_at
       const eventMessagesArray = [...Array.from(eventMessageMap.values()), ...webhookMessages]
         .sort((a, b) => new Date(b.sent_at).getTime() - new Date(a.sent_at).getTime())
@@ -369,6 +405,7 @@ export default function MessagesPage() {
       byChannel: {
         email: { count: 0, recipients: 0, tokens: 0 },
         telegram: { count: 0, recipients: 0, tokens: 0 },
+        whatsapp: { count: 0, recipients: 0, tokens: 0 },
         sms: { count: 0, recipients: 0, tokens: 0 },
         discord: { count: 0, recipients: 0, tokens: 0 },
         slack: { count: 0, recipients: 0, tokens: 0 }
@@ -430,6 +467,7 @@ export default function MessagesPage() {
     switch (channel) {
       case 'email': return <Mail className="h-4 w-4" />
       case 'telegram': return <Send className="h-4 w-4" />
+      case 'whatsapp': return <MessageCircle className="h-4 w-4" />
       case 'sms': return <TrendingUp className="h-4 w-4" />
       case 'discord': return <MessageSquare className="h-4 w-4" />
       case 'slack': return <MessageSquare className="h-4 w-4" />
@@ -568,7 +606,7 @@ export default function MessagesPage() {
         </div>
 
         {/* Channel Breakdown */}
-        <div className="grid gap-6 sm:gap-8 grid-cols-1 lg:grid-cols-3 mb-6 sm:mb-8">
+        <div className="grid gap-6 sm:gap-8 grid-cols-1 md:grid-cols-2 xl:grid-cols-4 mb-6 sm:mb-8">
           <Card className="border border-border/80 bg-card shadow-lg">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2">
@@ -619,6 +657,24 @@ export default function MessagesPage() {
             </CardContent>
           </Card>
 
+          <Card className="border border-border/80 bg-card shadow-lg">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-primary" />
+                WhatsApp Messages
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {([["Messages", "count"], ["Recipients", "recipients"], ["Tokens", "tokens"]] as const).map(([label, key]) => (
+                  <div key={key} className="flex justify-between">
+                    <span className="text-muted-foreground">{label}:</span>
+                    <span className="font-semibold">{stats.byChannel.whatsapp[key]}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
           <Card className="border border-border/80 bg-card shadow-lg">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2">
@@ -782,6 +838,11 @@ export default function MessagesPage() {
                               Discord: {eventMessage.discord_recipients}
                             </Badge>
                           )}
+                          {PHONE_CHANNELS.map((c) => eventMessage.phone?.[c] && (
+                            <Badge key={c} variant="outline" className="text-xs">
+                              {CHANNEL_LABELS[c]}: {eventMessage.phone[c]!.total}
+                            </Badge>
+                          ))}
                           {eventMessage.slack_recipients > 0 && (
                             <Badge variant="outline" className="text-xs">
                               Slack: {eventMessage.slack_recipients}
@@ -824,6 +885,11 @@ export default function MessagesPage() {
                             Discord: {eventMessage.discord_status.sent + eventMessage.discord_status.delivered} sent, {eventMessage.discord_status.failed} failed
                           </div>
                         )}
+                        {PHONE_CHANNELS.map((c) => eventMessage.phone?.[c] && (
+                          <div key={c} className="text-xs text-muted-foreground">
+                            {CHANNEL_LABELS[c]}: {eventMessage.phone[c]!.sent} sent, {eventMessage.phone[c]!.failed} failed
+                          </div>
+                        ))}
                         {eventMessage.slack_recipients > 0 && (
                           <div className="text-xs text-muted-foreground">
                             Slack: {eventMessage.slack_status.sent + eventMessage.slack_status.delivered} sent, {eventMessage.slack_status.failed} failed

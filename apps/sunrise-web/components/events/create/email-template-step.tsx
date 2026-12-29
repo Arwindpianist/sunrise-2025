@@ -16,15 +16,18 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { getEmailTemplateSet, getTemplatesByChannel } from "@/lib/template-registry"
 import { cn } from "@/lib/utils"
-import type { CreateEventForm } from "./types"
+import MessagePreviewSection from "./message-preview-section"
+import type { AudienceMember, ChannelConfig, CreateEventForm } from "./types"
 
 type Props = {
   value: CreateEventForm
   onChange: <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => void
   errors?: Record<string, string>
+  audience: AudienceMember[]
+  config: ChannelConfig
 }
 
-export default function EmailTemplateStep({ value, onChange, errors = {} }: Props) {
+export default function EmailTemplateStep({ value, onChange, errors = {}, audience, config }: Props) {
   const brand = useBrand()
   const isSunset = brand === "sunset"
   const availableTemplates = getTemplatesByChannel("email", brand)
@@ -50,6 +53,8 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
       hostName: isSunset ? "The Family" : "Sunrise Team",
     })
     onChange("emailTemplate", html)
+    onChange("templateKey", templateKey)
+    onChange("shortMessage", null)
     if (!value.emailSubject) {
       onChange(
         "emailSubject",
@@ -59,7 +64,7 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {!isSunset ? <SunsetProductHint /> : null}
       {isSunset ? (
         <p className="rounded-xl bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
@@ -67,8 +72,8 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
           line before sending.
         </p>
       ) : null}
-      <Field id="event-template-preset" label={isSunset ? "Memorial template preset" : "Email template preset"}>
-        <Select onValueChange={applyTemplate}>
+      <Field id="event-template-preset" label={isSunset ? "Memorial template preset" : "Template preset"}>
+        <Select value={value.templateKey} onValueChange={applyTemplate}>
           <SelectTrigger
             id="event-template-preset"
             className={cn(
@@ -87,6 +92,8 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
           </SelectContent>
         </Select>
       </Field>
+      {value.channels.includes("email") ? (
+      <>
       <Field id="email-subject" label="Email subject" required error={errors.emailSubject}>
         <Input
           value={value.emailSubject}
@@ -98,9 +105,14 @@ export default function EmailTemplateStep({ value, onChange, errors = {} }: Prop
         <Textarea
           value={value.emailTemplate}
           onChange={(event) => onChange("emailTemplate", event.target.value)}
-          className="min-h-[260px] font-mono text-xs"
+          className="h-40 min-h-40 font-mono text-xs [field-sizing:fixed]"
         />
       </Field>
+      </>
+      ) : null}
+      <div className="border-y py-5">
+        <MessagePreviewSection value={value} onChange={onChange} audience={audience} config={config} />
+      </div>
       <div className="grid items-start gap-4 md:grid-cols-2">
         <Field id="event-send-mode" label="Send mode">
           <Select

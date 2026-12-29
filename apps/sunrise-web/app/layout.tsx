@@ -134,6 +134,7 @@ export default async function RootLayout({
                 __html: `
                   window.dataLayer = window.dataLayer || [];
                   function gtag(){dataLayer.push(arguments);}
+                  if (location.pathname.indexOf('/availability/') === 0) window['ga-disable-G-FNZRH1W3BS'] = true;
                   gtag('js', new Date());
                   gtag('config', 'G-FNZRH1W3BS');
                 `,

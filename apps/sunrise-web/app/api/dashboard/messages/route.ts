@@ -70,7 +70,24 @@ export async function GET() {
       slackLogs = []
     }
 
+    const phoneLogs = async (table: "whatsapp_logs" | "sms_logs") => {
+      if (eventIds.length === 0) return []
+      try {
+        const { rows } = await db.query(
+          `select id, event_id, contact_id, status, sent_at, error_message, ${table === "sms_logs" ? "segments" : "1 as segments"}
+           from ${table} where event_id = any($1::uuid[]) order by sent_at desc`,
+          [eventIds],
+        )
+        return rows
+      } catch {
+        return []
+      }
+    }
+    const [whatsappLogs, smsLogs] = await Promise.all([phoneLogs("whatsapp_logs"), phoneLogs("sms_logs")])
+
     return NextResponse.json({
+      whatsappLogs,
+      smsLogs,
       userEvents,
       emailLogs,
       telegramLogs,

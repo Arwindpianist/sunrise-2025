@@ -50,6 +50,24 @@
     --color-sunset-pink: oklch(0.72 0.18 345);
     --color-sunset-cyan: oklch(0.82 0.1 220);
     --color-sunset-green: oklch(0.84 0.15 155);
+
+    /* Event creator: muted counterparts of the Sunrise clash tokens */
+    --color-clash-dot: #d9b779;
+    --color-clash-dot-event: #d98c98;
+    --color-suggest-dot: #8fc7a9;
+    --color-clash-border: #6b5a48;
+    --color-clash-icon: #e0c08a;
+    --color-suggest-bg: #222c2d;
+    --color-suggest-border: #3f6255;
+    --color-suggest-fg: #a9d8bf;
+    --color-pill-busy: #43382a;
+    --color-pill-busy-foreground: #ecd2a4;
+    --color-pill-event: #45303f;
+    --color-pill-event-foreground: #eec0d8;
+    --color-pill-travel: #283a4a;
+    --color-pill-travel-foreground: #b4d6ee;
+    --color-sms-bubble: #3d3a50;
+    --color-sms-bubble-foreground: #f4f3ee;
   }
 
   /*

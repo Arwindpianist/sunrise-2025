@@ -15,6 +15,7 @@
     "build": "turbo run build --filter=sunrise-web",
     "build:turbo": "turbo run build --filter=sunrise-web",
     "lint": "turbo run lint",
+    "test": "node --no-warnings --test \"tests/*.test.mjs\"",
     "lint:turbo": "turbo run lint",
     "sitemap": "pnpm --filter sunrise-web sitemap",
     "clean": "node scripts/clean-artifacts.mjs",

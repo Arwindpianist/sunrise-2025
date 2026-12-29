@@ -1,6 +1,7 @@
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { trustedOrigin } from "@/lib/trusted-origin"
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
     }
 
     // Get the webhook URL
-    const { origin } = new URL(request.url)
+    const origin = trustedOrigin(request, "sunrise")
     const webhookUrl = `${origin}/api/telegram/webhook`
 
     console.log("Request URL:", request.url)
@@ -64,11 +65,14 @@ export async function POST(request: Request) {
     
     const webhookPayload = {
       url: webhookUrl,
-      allowed_updates: ["message"],
+      allowed_updates: process.env.TELEGRAM_WEBHOOK_SECRET ? ["message", "callback_query"] : ["message"],
       drop_pending_updates: true,
     }
     
     console.log("Webhook payload:", JSON.stringify(webhookPayload, null, 2))
+    if (process.env.TELEGRAM_WEBHOOK_SECRET) {
+      Object.assign(webhookPayload, { secret_token: process.env.TELEGRAM_WEBHOOK_SECRET })
+    }
     
     const telegramResponse = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook`, {
       method: "POST",

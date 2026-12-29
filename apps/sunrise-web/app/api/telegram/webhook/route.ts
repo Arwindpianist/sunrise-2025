@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server"
+import { handleAvailabilityCallback } from "@/lib/availability-server"
+import { secretMatches } from "@/lib/outbound"
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
 
@@ -7,6 +9,20 @@ export const dynamic = "force-dynamic"
 export async function POST(request: Request) {
   try {
     const body = await request.json()
+
+    // Consent confirmations are only accepted from an authenticated webhook.
+    if (body?.callback_query) {
+      const secret = request.headers.get("x-telegram-bot-api-secret-token")
+      if (!secretMatches(process.env.TELEGRAM_WEBHOOK_SECRET, secret)) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      }
+      try {
+        await handleAvailabilityCallback(body.callback_query)
+      } catch (error) {
+        console.error("Telegram callback failed:", (error as Error).message)
+      }
+      return NextResponse.json({ status: "ok" })
+    }
     
     // Log the incoming webhook for debugging
     console.log("Telegram webhook received:", JSON.stringify(body, null, 2))

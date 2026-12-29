@@ -12,6 +12,8 @@ const SUNRISE_ROUTE_LABELS: [string, string][] = [
   ["/dashboard/telegram-logs", "Telegram logs"],
   ["/dashboard/discord-logs", "Discord logs"],
   ["/dashboard/slack-logs", "Slack logs"],
+  ["/dashboard/whatsapp-logs", "WhatsApp logs"],
+  ["/dashboard/sms-logs", "SMS logs"],
   ["/dashboard/data-management", "Data"],
   ["/dashboard/export-contacts", "Export contacts"],
   ["/dashboard/emergency-alerts", "Emergency alerts"],

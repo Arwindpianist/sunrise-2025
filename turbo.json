@@ -30,7 +30,14 @@
         "ZOHO_EMAIL_USER",
         "MAINTENANCE_MODE",
         "MAINTENANCE_BYPASS_SECRET",
-        "VAPID_PRIVATE_KEY"
+        "VAPID_PRIVATE_KEY",
+        "ENABLE_WHATSAPP",
+        "ENABLE_SMS",
+        "GUEST_TOKEN_ENCRYPTION_KEY",
+        "MICROSOFT_CLIENT_ID",
+        "MICROSOFT_CLIENT_SECRET",
+        "CRON_SECRET",
+        "TELEGRAM_WEBHOOK_SECRET"
       ]
     },
     "lint": {

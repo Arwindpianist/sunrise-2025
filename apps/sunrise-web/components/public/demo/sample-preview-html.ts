@@ -1,4 +1,5 @@
 import { format } from "date-fns"
+import { withLiveChat, withLiveEmail, type LiveChatPreview } from "@repo/marketing/live-preview"
 import { emailTemplates } from "@/components/email-templates"
 
 export type EmailPreviewVariant = "wedding" | "birthday" | "generic"
@@ -43,7 +44,11 @@ export function previewSubjectForVariant(variant: EmailPreviewVariant) {
 }
 
 /** Wraps raw invitation HTML for iframe preview: fits viewport, no scroll, Gmail-style chrome. */
-export function wrapEmailHtmlForPreview(innerHtml: string, subjectTitle = "Summer Garden Party"): string {
+export function wrapEmailHtmlForPreview(innerHtml: string, subjectTitle = "Summer Garden Party", live?: { subject: string; guest?: string }): string {
+  return withLiveEmail(emailChrome(innerHtml, subjectTitle), live)
+}
+
+function emailChrome(innerHtml: string, subjectTitle: string): string {
   const subject = `You're invited: ${subjectTitle}`
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
@@ -138,7 +143,11 @@ export function buildEmailChannelPreviewHtml(variant: EmailPreviewVariant = "wed
   return wrapEmailHtmlForPreview(html, meta.eventTitle)
 }
 
-export function buildWhatsappChannelPreviewHtml() {
+export function buildWhatsappChannelPreviewHtml(live?: LiveChatPreview) {
+  return withLiveChat(buildWhatsappChannelPreviewHtmlDemo(), "wa", live)
+}
+
+function buildWhatsappChannelPreviewHtmlDemo() {
   const meta = VARIANT_META.generic
   const when = format(sampleEventDate(), "EEE d MMM · h:mm a")
   const shortDesc =
@@ -280,7 +289,11 @@ export function buildWhatsappChannelPreviewHtml() {
 </body></html>`
 }
 
-export function buildTelegramChannelPreviewHtml() {
+export function buildTelegramChannelPreviewHtml(live?: LiveChatPreview) {
+  return withLiveChat(buildTelegramChannelPreviewHtmlDemo(), "tg", live)
+}
+
+function buildTelegramChannelPreviewHtmlDemo() {
   const meta = VARIANT_META.generic
   const when = format(sampleEventDate(), "MMM d · HH:mm")
   const shortDesc =

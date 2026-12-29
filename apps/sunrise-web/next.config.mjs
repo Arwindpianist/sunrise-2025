@@ -11,6 +11,10 @@ dotenv.config({ path: path.join(monorepoRoot, ".env") })
 dotenv.config({ path: path.join(monorepoRoot, ".env.local"), override: true })
 dotenv.config({ path: path.join(__dirname, ".env"), override: true })
 dotenv.config({ path: path.join(__dirname, ".env.local"), override: true })
+// Keep Next's standard precedence so a dev-only override wins over .env.local.
+if (process.env.NODE_ENV === "development") {
+  dotenv.config({ path: path.join(__dirname, ".env.development.local"), override: true })
+}
 
 const repoPackages = [
   "@repo/ui",
@@ -28,6 +32,10 @@ const repoPackages = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  env: {
+    ENABLE_WHATSAPP: String(process.env.ENABLE_WHATSAPP === "true"),
+    ENABLE_SMS: String(process.env.ENABLE_SMS === "true"),
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

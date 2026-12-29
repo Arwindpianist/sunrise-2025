@@ -169,6 +169,9 @@ export default function PricingRedesign({
             <p className="mt-2">Email/Telegram/Slack/Discord: {channelBurns.email} token per message</p>
             <p>WhatsApp utility: {channelBurns.whatsapp_utility} tokens per message</p>
             <p>WhatsApp marketing: {channelBurns.whatsapp_marketing} tokens per message</p>
+            <p>SMS: {channelBurns.sms} tokens per segment</p>
+            <p className="mt-2">These token rates are the same on Basic, Pro, and Enterprise. A higher plan never costs more tokens per message.</p>
+            <p>Existing wallet balances stay as they are. WhatsApp and SMS use these rates when those channels are turned on.</p>
           </div>
           <div className={isSunset ? "sunset-panel rounded-2xl border border-border bg-card/80 p-4 text-sm text-muted-foreground" : "rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-blue-900"}>
             <p className="font-semibold">How this helps your workflow</p>

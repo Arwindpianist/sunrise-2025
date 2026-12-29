@@ -38,6 +38,8 @@ interface Event {
   send_telegram: boolean
   send_discord: boolean
   send_slack: boolean
+  send_whatsapp?: boolean
+  send_sms?: boolean
   scheduled_send_time: string
   created_at: string
   category?: string
@@ -74,7 +76,7 @@ export default function EventsPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [pendingAction, setPendingAction] = useState<
     | { type: "delete"; eventId: string; title: string }
-    | { type: "send" | "sendAgain"; eventId: string; copy: string }
+    | { type: "send" | "sendAgain"; eventId: string; copy: string; round?: number }
     | null
   >(null)
   const [confirmLoading, setConfirmLoading] = useState(false)
@@ -112,8 +114,8 @@ export default function EventsPage() {
 
   const openSendConfirm = async (eventId: string, type: "send" | "sendAgain") => {
     try {
-      const charge = await fetchSendChargePreview(eventId, "rebuild")
-      setPendingAction({ type, eventId, copy: formatSendConfirmCopy(charge) })
+      const charge = await fetchSendChargePreview(eventId, type === "sendAgain" ? "sendAgain" : "rebuild")
+      setPendingAction({ type, eventId, copy: formatSendConfirmCopy(charge), round: charge.round })
     } catch (error: any) {
       if (error.message === "Unauthorized") {
         router.push("/login")
@@ -127,43 +129,14 @@ export default function EventsPage() {
     }
   }
 
-  const dispatchEventSend = async (eventId: string) => {
-    const evRes = await fetch(`/api/events/${eventId}`, { credentials: "include" })
-    if (evRes.status === 401) {
-      router.push("/login")
-      throw new Error("Unauthorized")
-    }
-    if (!evRes.ok) {
-      const payload = await evRes.json().catch(() => ({}))
-      throw new Error(payload?.error || "Could not load event")
-    }
-    const event = await evRes.json()
-
-    const prep = await fetch(`/api/events/${eventId}/prepare-dispatch`, {
-      method: "POST",
-      credentials: "include",
-    })
-    if (!prep.ok) {
-      const payload = await prep.json().catch(() => ({}))
-      throw new Error(payload?.error || "Could not prepare contacts for this event")
-    }
-
-    await dispatchEventChannels(eventId, {
-      sendEmail: !!event.send_email,
-      sendTelegram: !!event.send_telegram,
-      sendDiscord: !!event.send_discord,
-      sendSlack: !!event.send_slack,
-    })
-  }
-
-  const handleSendMessages = async (eventId: string) => {
+  const handleSendMessages = async (eventId: string, round?: number) => {
     try {
       setSendingEmails((prev) => [...prev, eventId])
-      await dispatchEventSend(eventId)
+      const summary = await dispatchEventChannels(eventId, { refresh: true, expectedRound: round })
 
       toast({
         title: "Success!",
-        description: "Your messages are being sent.",
+        description: summary,
       })
 
       fetchEvents()
@@ -179,14 +152,14 @@ export default function EventsPage() {
     }
   }
 
-  const handleSendAgain = async (eventId: string) => {
+  const handleSendAgain = async (eventId: string, round?: number) => {
     try {
       setSendingAgain((prev) => [...prev, eventId])
-      await dispatchEventSend(eventId)
+      const summary = await dispatchEventChannels(eventId, { resend: true, expectedRound: round })
 
       toast({
         title: "Success!",
-        description: "Another send has been queued with a fresh audience list.",
+        description: summary,
       })
 
       fetchEvents()
@@ -361,7 +334,7 @@ export default function EventsPage() {
                       </div>
                       
                       {/* Communication Methods */}
-                      <div className="flex gap-1">
+                      <div className="flex flex-wrap gap-1">
                         {event.send_email && (
                           <span className="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300">
                             📧
@@ -371,6 +344,12 @@ export default function EventsPage() {
                           <span className="inline-flex items-center rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                             📱
                           </span>
+                        )}
+                        {event.send_whatsapp && (
+                          <span className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">WhatsApp</span>
+                        )}
+                        {event.send_sms && (
+                          <span className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground">SMS</span>
                         )}
                         {event.send_discord && (
                           <span className="inline-flex items-center rounded bg-violet-500/15 px-1.5 py-0.5 text-xs font-medium text-violet-700 dark:text-violet-300">
@@ -450,9 +429,9 @@ export default function EventsPage() {
               if (pendingAction.type === "delete") {
                 await handleDeleteEvent(pendingAction.eventId)
               } else if (pendingAction.type === "sendAgain") {
-                await handleSendAgain(pendingAction.eventId)
+                await handleSendAgain(pendingAction.eventId, pendingAction.round)
               } else {
-                await handleSendMessages(pendingAction.eventId)
+                await handleSendMessages(pendingAction.eventId, pendingAction.round)
               }
               setPendingAction(null)
             } finally {

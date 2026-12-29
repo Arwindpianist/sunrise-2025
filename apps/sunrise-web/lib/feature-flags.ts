@@ -14,6 +14,9 @@ export const featureFlags = {
   enableGa: isEnabled(process.env.NEXT_PUBLIC_ENABLE_GA, false),
   enableSos: isEnabled(process.env.NEXT_PUBLIC_ENABLE_SOS, false),
   // Off by default so production no longer shows permanent "upgrading" chrome.
+  // Inlined for the client by next.config.mjs.
+  enableWhatsapp: isEnabled(process.env.ENABLE_WHATSAPP, false),
+  enableSms: isEnabled(process.env.ENABLE_SMS, false),
   showUpgradeNotice: isEnabled(process.env.NEXT_PUBLIC_SHOW_UPGRADE_NOTICE, false),
 }
 

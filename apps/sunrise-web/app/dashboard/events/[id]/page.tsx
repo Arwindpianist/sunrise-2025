@@ -33,6 +33,9 @@ interface Event {
   send_telegram: boolean
   send_discord: boolean
   send_slack: boolean
+  send_whatsapp?: boolean
+  send_sms?: boolean
+  short_message_template?: string | null
   scheduled_send_time: string | null
   created_at: string
   category?: string
@@ -55,6 +58,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
   const [isSendingAgain, setIsSendingAgain] = useState(false)
   const [pendingAction, setPendingAction] = useState<"delete" | "send" | "sendAgain" | null>(null)
   const [confirmCopy, setConfirmCopy] = useState("")
+  const [confirmRound, setConfirmRound] = useState<number | undefined>()
   const [confirmLoading, setConfirmLoading] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -114,79 +118,11 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
     try {
       setIsSending(true)
 
-      const { data: { session } } = await supabase.auth.getSession()
-
-      if (!session) {
-        throw new Error("Not authenticated")
-      }
-
-      // Get contacts for the event based on the event's category
-      let contactsQuery = supabase
-        .from("contacts")
-        .select("*")
-        .eq("user_id", session.user.id)
-
-      // Filter by category if event has a category (no category means "all")
-      // Note: "general" category means "all contacts", so don't filter
-      if (event && event.category && event.category !== "general") {
-        contactsQuery = contactsQuery.eq("category", event.category)
-      }
-
-      const { data: contacts, error: contactsError } = await contactsQuery
-
-      console.log("Event category:", event?.category)
-      console.log("Found contacts:", contacts?.length || 0)
-      console.log("Contact categories:", contacts?.map(c => c.category))
-
-      if (contactsError) {
-        throw contactsError
-      }
-
-      // Check if event contacts already exist
-      const { data: existingEventContacts, error: existingError } = await supabase
-        .from("event_contacts")
-        .select("contact_id")
-        .eq("event_id", id)
-
-      if (existingError) {
-        throw existingError
-      }
-
-      // Only create event contacts if they don't already exist
-      if (!existingEventContacts || existingEventContacts.length === 0) {
-        const eventContacts = contacts.map((contact) => ({
-          event_id: id,
-          contact_id: contact.id,
-          status: "pending",
-        }))
-
-        const { error: eventContactsError } = await supabase
-          .from("event_contacts")
-          .insert(eventContacts)
-
-        if (eventContactsError) {
-          throw eventContactsError
-        }
-      } else {
-        console.log(`Event contacts already exist for event ${id}`)
-      }
-
-      await dispatchEventChannels(id, {
-        sendEmail: event?.send_email,
-        sendTelegram: event?.send_telegram,
-        sendDiscord: event?.send_discord,
-        sendSlack: event?.send_slack,
-      })
-
-      const messageTypes = []
-      if (event?.send_email) messageTypes.push("emails")
-      if (event?.send_telegram) messageTypes.push("Telegram messages")
-      if (event?.send_discord) messageTypes.push("Discord message")
-      if (event?.send_slack) messageTypes.push("Slack message")
+      const summary = await dispatchEventChannels(id, { expectedRound: confirmRound })
 
       toast({
         title: "Success!",
-        description: `${messageTypes.join(" and ")} have been sent successfully.`,
+        description: summary,
       })
 
       fetchEvent()
@@ -240,105 +176,12 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
         return
       }
 
-      // Create a new event with the same details but new ID
-      const { data: newEvent, error: createError } = await supabase
-        .from("events")
-        .insert({
-          user_id: session.user.id,
-          title: event.title,
-          description: event.description,
-          event_date: event.event_date,
-          location: event.location,
-          category: event.category,
-          email_subject: event.email_subject,
-          email_template: event.email_template,
-          telegram_template: event.telegram_template,
-          discord_template: event.discord_template,
-          slack_template: event.slack_template,
-          send_email: event.send_email,
-          send_telegram: event.send_telegram,
-          send_discord: event.send_discord,
-          send_slack: event.send_slack,
-          status: "draft",
-          scheduled_send_time: null,
-          brand_id: brand === "sunset" ? "sunset" : "sunrise",
-        })
-        .select()
-        .single()
-
-      if (createError) {
-        throw createError
-      }
-
-      // Get contacts for the new event
-      let getContactsQuery = supabase
-        .from("contacts")
-        .select("*")
-        .eq("user_id", session.user.id)
-
-      // Note: "general" category means "all contacts", so don't filter
-      if (event.category && event.category !== "general") {
-        // Try to use the new multiple categories system first
-        const { data: categoryContacts, error: categoryError } = await supabase
-          .from('contact_category_assignments')
-          .select(`
-            contact_id,
-            contact_categories!inner (
-              name
-            )
-          `)
-          .eq('contact_categories.name', event.category)
-          .eq('contacts.user_id', session.user.id)
-
-        if (!categoryError && categoryContacts && categoryContacts.length > 0) {
-          // Use the new system - filter by contact IDs
-          const contactIds = categoryContacts.map((cca: any) => cca.contact_id)
-          getContactsQuery = getContactsQuery.in('id', contactIds)
-        } else {
-          // Fallback to old single category system
-          getContactsQuery = getContactsQuery.eq("category", event.category)
-        }
-      }
-
-      const { data: contacts, error: contactsError } = await getContactsQuery
-
-      if (contactsError) {
-        throw contactsError
-      }
-
-      // Create event contacts for the new event
-      const eventContacts = contacts.map((contact) => ({
-        event_id: newEvent.id,
-        contact_id: contact.id,
-        status: "pending",
-      }))
-
-      const { error: eventContactsError } = await supabase
-        .from("event_contacts")
-        .insert(eventContacts)
-
-      if (eventContactsError) {
-        throw eventContactsError
-      }
-
-      await dispatchEventChannels(newEvent.id, {
-        sendEmail: event.send_email,
-        sendTelegram: event.send_telegram,
-        sendDiscord: event.send_discord,
-        sendSlack: event.send_slack,
-      })
-
-      // Token debit is recorded server-side in each send route via recordUsage.
-
-      const messageTypes = []
-      if (event.send_email) messageTypes.push("emails")
-      if (event.send_telegram) messageTypes.push("Telegram messages")
-      if (event.send_discord) messageTypes.push("Discord")
-      if (event.send_slack) messageTypes.push("Slack")
+      // Explicit resend starts a new dispatch round on the same event.
+      const summary = await dispatchEventChannels(id, { resend: true, expectedRound: confirmRound ?? charge.round })
 
       toast({
         title: "Success!",
-        description: `Event sent again successfully! ${messageTypes.join(" and ")} have been sent (about ${totalCost} credits).`,
+        description: summary,
       })
 
       router.push("/dashboard/events")
@@ -386,6 +229,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
     try {
       const charge = await fetchSendChargePreview(id, type === "sendAgain" ? "sendAgain" : "existing")
       setConfirmCopy(formatSendConfirmCopy(charge))
+      setConfirmRound(charge.round)
       setPendingAction(type)
     } catch (error: any) {
       if (error.message === "Unauthorized") {
@@ -491,7 +335,7 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
             {/* Communication Methods */}
             <div>
               <h2 className="font-medium mb-2">Communication Methods</h2>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {event.send_email && (
                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                     📧 Email
@@ -501,6 +345,12 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                     📱 Telegram
                   </span>
+                )}
+                {event.send_whatsapp && (
+                  <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">WhatsApp</span>
+                )}
+                {event.send_sms && (
+                  <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">SMS</span>
                 )}
                 {event.send_discord && (
                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
@@ -542,6 +392,13 @@ export default function EventDetailsPage({ params }: { params: Promise<{ id: str
                 </div>
               </div>
             )}
+
+            {(event.send_whatsapp || event.send_sms) && event.short_message_template ? (
+              <div>
+                <h2 className="font-medium mb-2">Short message</h2>
+                <p className="whitespace-pre-wrap rounded-lg border border-border bg-muted/40 p-4 text-sm">{event.short_message_template}</p>
+              </div>
+            ) : null}
 
             {/* Discord Section - Only show if Discord is enabled */}
             {event.send_discord && (

@@ -3,6 +3,7 @@ import { canCreateContact } from '@/lib/subscription-limits'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { parseOptIn, requestAvailability } from '@/lib/availability-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,8 +99,12 @@ export async function POST(request: Request) {
     const session = await getServerSession(authOptions)
     console.log('Session check:', { hasSession: !!session })
 
-    const body = await request.json()
+    const { availability, ...body } = await request.json()
     console.log('Request body:', body)
+
+    // The public invite form always confirms availability by email.
+    const optIn = body.user_id ? parseOptIn(availability, false) : { optIn: null }
+    if ('error' in optIn) return NextResponse.json({ error: optIn.error }, { status: 400 })
     
     const { first_name, last_name, email, phone, telegram_chat_id, category, categories, notes, user_id } = body
 
@@ -267,10 +272,13 @@ export async function POST(request: Request) {
     console.log('Contact created successfully:', contact)
     console.log('=== CONTACTS API END ===')
 
+    const availabilityResult = optIn.optIn ? await requestAvailability(request, contact.id, optIn.optIn) : undefined
+
     return new NextResponse(
       JSON.stringify({
         success: true,
         contact,
+        availability: availabilityResult,
         message: 'Contact created successfully'
       }),
       { 

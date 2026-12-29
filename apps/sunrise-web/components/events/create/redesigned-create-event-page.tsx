@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,9 @@ import EventDetailsStep from "./event-details-step"
 import AudienceStep from "./audience-step"
 import EmailTemplateStep from "./email-template-step"
 import ReviewStep from "./review-step"
-import type { ContactCategory, CreateEventForm } from "./types"
+import type { AcceptedSuggestion, AudienceMember, ChannelConfig, ContactCategory, CreateEventForm } from "./types"
+import { CHANNEL_LABELS } from "@/lib/channel-rates"
+import { EVENT_CREATOR_COPY, shortDate } from "@/lib/event-creator-copy"
 import { dispatchEventChannels } from "@/lib/event-dispatch"
 import { useBrand } from "@repo/ui/brand-provider"
 import { PageHeader } from "@/components/ui/page-header"
@@ -36,22 +38,24 @@ const defaultForm: CreateEventForm = {
   emailTemplate: "",
   sendOption: "now",
   scheduledSendTime: "",
-}
-
-type Contact = {
-  id: string
-  categories?: Array<{ id: string; name: string }>
+  channels: ["email"],
+  templateKey: "",
+  shortMessage: null,
 }
 
 export default function RedesignedCreateEventPage() {
   const router = useRouter()
   const { user } = useSupabase()
-  const isSunset = useBrand() === "sunset"
+  const brand = useBrand()
+  const isSunset = brand === "sunset"
+  const [config, setConfig] = useState<ChannelConfig | null>(null)
+  const [accepted, setAccepted] = useState<AcceptedSuggestion | null>(null)
+  const creating = useRef(false)
   const steps = isSunset ? sunsetSteps : sunriseSteps
   const [step, setStep] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [categories, setCategories] = useState<ContactCategory[]>([])
-  const [contacts, setContacts] = useState<Contact[]>([])
+  const [contacts, setContacts] = useState<AudienceMember[]>([])
   const [form, setForm] = useState<CreateEventForm>(defaultForm)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [confirmSend, setConfirmSend] = useState(false)
@@ -64,18 +68,20 @@ export default function RedesignedCreateEventPage() {
     setLoadError(null)
     setContextLoading(true)
     try {
-      const [categoriesResponse, contactsResponse] = await Promise.all([
+      const [categoriesResponse, contactsResponse, configResponse] = await Promise.all([
         fetch("/api/contacts/categories", { cache: "no-store" }),
         fetch("/api/contacts", { cache: "no-store" }),
+        fetch("/api/events/channel-config", { cache: "no-store" }),
       ])
 
       const categoriesPayload = await categoriesResponse.json()
       const contactsPayload = await contactsResponse.json()
 
-      if (!categoriesResponse.ok || !contactsResponse.ok) {
+      if (!categoriesResponse.ok || !contactsResponse.ok || !configResponse.ok) {
         throw new Error("Could not load contacts or categories")
       }
 
+      setConfig(await configResponse.json())
       setCategories(Array.isArray(categoriesPayload) ? categoriesPayload : [])
       setContacts(Array.isArray(contactsPayload) ? contactsPayload : [])
     } catch (error) {
@@ -95,14 +101,18 @@ export default function RedesignedCreateEventPage() {
     void loadData()
   }, [router, user])
 
-  const estimatedRecipients = useMemo(() => {
-    if (form.categoryId === "all") return contacts.length
-    return contacts.filter((contact) =>
-      (contact.categories || []).some((category) => category.id === form.categoryId),
-    ).length
-  }, [contacts, form.categoryId])
+  // Mirrors getContactIdsForEventCategory on the server.
+  const audience = useMemo(() => {
+    if (form.categoryId === "all") return contacts
+    const name = categories.find((c) => c.id === form.categoryId)?.name
+    if (!name || name === "general") return contacts
+    const assigned = contacts.filter((c) => (c.categories || []).some((category) => category.name === name))
+    return assigned.length > 0 ? assigned : contacts.filter((c) => c.category === name)
+  }, [contacts, categories, form.categoryId])
+  const estimatedRecipients = audience.length
 
   const updateForm = <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => {
+    if (field === "categoryId") setAccepted(null)
     setForm((prev) => ({ ...prev, [field]: nextValue }))
     setFieldErrors((prev) => {
       if (!prev[field as string]) return prev
@@ -110,6 +120,11 @@ export default function RedesignedCreateEventPage() {
       delete next[field as string]
       return next
     })
+  }
+
+  const goTo = (next: number) => {
+    setStep(next)
+    window.scrollTo({ top: 0 })
   }
 
   const validateStep = () => {
@@ -123,8 +138,19 @@ export default function RedesignedCreateEventPage() {
     }
 
     if (step === 2) {
-      if (!form.emailSubject.trim()) nextErrors.emailSubject = "Email subject is required."
-      if (!form.emailTemplate.trim()) nextErrors.emailTemplate = "Email template is required."
+      if (form.channels.includes("email")) {
+        if (!form.emailSubject.trim()) nextErrors.emailSubject = "Email subject is required."
+        if (!form.emailTemplate.trim()) nextErrors.emailTemplate = "Email template is required."
+      }
+      if (config && !form.channels.some((c) => config.live.includes(c))) {
+        nextErrors.channels = "The channels you picked are preview only. Add Email or another available channel."
+      }
+      for (const c of ["discord", "slack"] as const) {
+        if (config && form.channels.includes(c) && !config.webhooks[c]) nextErrors.channels = `Add a ${CHANNEL_LABELS[c]} webhook in Settings or remove that channel.`
+      }
+      if (form.shortMessage !== null && !form.shortMessage.trim() && form.channels.some((c) => c === "sms" || c === "whatsapp")) {
+        nextErrors.shortMessage = "Write a short message for SMS or WhatsApp."
+      }
     }
 
     setFieldErrors(nextErrors)
@@ -142,11 +168,11 @@ export default function RedesignedCreateEventPage() {
   }
 
   const createEvent = async () => {
-    if (!validateStep()) return
+    if (creating.current || !validateStep()) return
     if (form.sendOption === "now" && !confirmSend) {
       setPreviewing(true)
       try {
-        const charge = await fetchAudienceChargePreview(form.categoryId)
+        const charge = await fetchAudienceChargePreview(form)
         setSendCharge(charge)
         setConfirmSend(true)
       } catch (error: any) {
@@ -160,6 +186,8 @@ export default function RedesignedCreateEventPage() {
       }
       return
     }
+    let created = false
+    creating.current = true
     try {
       setIsSubmitting(true)
       const response = await fetch("/api/events", {
@@ -171,36 +199,43 @@ export default function RedesignedCreateEventPage() {
       if (!response.ok) {
         throw new Error(payload?.error || "Failed to create event")
       }
+      created = true
 
+      let summary = ""
       if (form.sendOption === "now") {
-        await dispatchEventChannels(payload.event.id, { sendEmail: true })
+        summary = await dispatchEventChannels(payload.event.id, { expectedRound: 0 })
       }
 
       toast({
         title: isSunset ? "Memorial notice created" : "Event created",
         description:
           form.sendOption === "now"
-            ? isSunset
-              ? "Memorial notice created and sending started."
-              : "Event created and sending started."
+            ? summary
             : isSunset
               ? "Memorial notice created successfully."
               : "Event created successfully.",
       })
       router.push("/dashboard/events")
     } catch (error: any) {
+      if (created) {
+        // The event exists, so retry from the list instead of creating a duplicate.
+        toast({ title: "Saved, but sending didn't finish", description: error.message, variant: "destructive" })
+        router.push("/dashboard/events")
+        return
+      }
+      creating.current = false
       toast({
         title: isSunset ? "Could not create memorial notice" : "Could not create event",
         description: error.message || "Please try again.",
         variant: "destructive",
       })
     } finally {
-      setIsSubmitting(false)
+      if (!created) setIsSubmitting(false)
       setConfirmSend(false)
     }
   }
 
-  if (contextLoading) {
+  if (contextLoading || (!config && !loadError)) {
     return <FormSkeleton />
   }
 
@@ -217,18 +252,18 @@ export default function RedesignedCreateEventPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
+    <div className="container mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <PageHeader
         title={isSunset ? "Create Memorial Notice" : "Create Event"}
         description={`Step ${step + 1} of ${steps.length}: ${steps[step]}`}
       />
-      <Card>
-        <CardHeader>
+      <Card className="max-sm:gap-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:py-2 max-sm:shadow-none">
+        <CardHeader className="max-sm:hidden">
           <CardTitle>{steps[step]}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 max-sm:px-0">
           {step === 0 ? (
-            <EventDetailsStep value={form} onChange={updateForm} errors={fieldErrors} />
+            <EventDetailsStep value={form} onChange={updateForm} errors={fieldErrors} accepted={accepted} onAccept={setAccepted} />
           ) : null}
           {step === 1 ? (
             <AudienceStep
@@ -238,18 +273,18 @@ export default function RedesignedCreateEventPage() {
               onChange={updateForm}
             />
           ) : null}
-          {step === 2 ? (
-            <EmailTemplateStep value={form} onChange={updateForm} errors={fieldErrors} />
+          {step === 2 && config ? (
+            <EmailTemplateStep value={form} onChange={updateForm} errors={fieldErrors} audience={audience} config={config} />
           ) : null}
           {step === 3 ? <ReviewStep value={form} estimatedRecipients={estimatedRecipients} /> : null}
 
-          <div className="flex items-center justify-between">
-            <Button variant="outline" onClick={() => setStep((prev) => Math.max(0, prev - 1))} disabled={step === 0 || isSubmitting}>
+          <div className="flex items-center justify-between gap-3">
+            <Button variant="outline" onClick={() => goTo(Math.max(0, step - 1))} disabled={step === 0 || isSubmitting}>
               Back
             </Button>
             {step < steps.length - 1 ? (
-              <Button onClick={() => validateStep() && setStep((prev) => prev + 1)} disabled={isSubmitting}>
-                Next
+              <Button className="h-auto min-h-11 whitespace-normal sm:min-h-10" onClick={() => validateStep() && goTo(step + 1)} disabled={isSubmitting}>
+                {step === 0 && accepted ? EVENT_CREATOR_COPY[brand].continueWith(shortDate(accepted.date)) : "Next"}
               </Button>
             ) : (
               <Button onClick={createEvent} disabled={isSubmitting || previewing} loading={isSubmitting || previewing} variant="brand">

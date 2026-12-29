@@ -2,18 +2,19 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { ALL_CHANNELS, type SendChannel } from "@/lib/channel-rates"
 
 export const dynamic = "force-dynamic"
 
 type BrandKey = "sunrise" | "sunset"
-type ChannelKey = "email" | "telegram" | "discord" | "slack"
+type ChannelKey = SendChannel
 
 const RANGES = new Set([7, 30, 90])
 
 function emptyBrandChannel(): Record<BrandKey, Record<ChannelKey, number>> {
   return {
-    sunrise: { email: 0, telegram: 0, discord: 0, slack: 0 },
-    sunset: { email: 0, telegram: 0, discord: 0, slack: 0 },
+    sunrise: { email: 0, telegram: 0, discord: 0, slack: 0, whatsapp: 0, sms: 0 },
+    sunset: { email: 0, telegram: 0, discord: 0, slack: 0, whatsapp: 0, sms: 0 },
   }
 }
 
@@ -157,38 +158,36 @@ export async function GET(request: Request) {
     addMessages(telegramRes.rows, "telegram")
     addMessages(discordRes.rows, "discord")
     addMessages(slackRes.rows, "slack")
+    for (const channel of ["whatsapp", "sms"] as const) {
+      const res = await db.query<{ brand_id: string; n: string }>(
+        `select coalesce(e.brand_id, 'sunrise') as brand_id, count(*)::text as n
+         from ${channel}_logs l join events e on e.id = l.event_id
+         where e.user_id = $1 and l.status = 'sent' and l.sent_at >= $2
+         group by coalesce(e.brand_id, 'sunrise')`,
+        [userId, since.toISOString()],
+      ).catch(() => ({ rows: [] }))
+      addMessages(res.rows, channel)
+    }
 
     let messagesSent = 0
     for (const brand of ["sunrise", "sunset"] as BrandKey[]) {
-      for (const channel of ["email", "telegram", "discord", "slack"] as ChannelKey[]) {
+      for (const channel of ALL_CHANNELS) {
         messagesSent += messagesByBrandChannel[brand][channel]
       }
     }
 
     const tokensByBrand: Record<BrandKey, number> = {
       sunrise:
-        tokensByBrandChannel.sunrise.email +
-        tokensByBrandChannel.sunrise.telegram +
-        tokensByBrandChannel.sunrise.discord +
-        tokensByBrandChannel.sunrise.slack,
+        ALL_CHANNELS.reduce((sum, c) => sum + tokensByBrandChannel.sunrise[c], 0),
       sunset:
-        tokensByBrandChannel.sunset.email +
-        tokensByBrandChannel.sunset.telegram +
-        tokensByBrandChannel.sunset.discord +
-        tokensByBrandChannel.sunset.slack,
+        ALL_CHANNELS.reduce((sum, c) => sum + tokensByBrandChannel.sunset[c], 0),
     }
 
     const messagesByBrand: Record<BrandKey, number> = {
       sunrise:
-        messagesByBrandChannel.sunrise.email +
-        messagesByBrandChannel.sunrise.telegram +
-        messagesByBrandChannel.sunrise.discord +
-        messagesByBrandChannel.sunrise.slack,
+        ALL_CHANNELS.reduce((sum, c) => sum + messagesByBrandChannel.sunrise[c], 0),
       sunset:
-        messagesByBrandChannel.sunset.email +
-        messagesByBrandChannel.sunset.telegram +
-        messagesByBrandChannel.sunset.discord +
-        messagesByBrandChannel.sunset.slack,
+        ALL_CHANNELS.reduce((sum, c) => sum + messagesByBrandChannel.sunset[c], 0),
     }
 
     return NextResponse.json({

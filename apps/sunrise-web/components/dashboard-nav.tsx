@@ -8,6 +8,8 @@ import {
   Users,
   Calendar,
   MessageSquare,
+  MessageCircle,
+  MessageSquareText,
   Settings as SettingsIcon,
   AlertTriangle,
   Bell,
@@ -117,7 +119,9 @@ export function DashboardNav() {
       pathname.startsWith("/dashboard/email-logs") ||
       pathname.startsWith("/dashboard/telegram-logs") ||
       pathname.startsWith("/dashboard/discord-logs") ||
-      pathname.startsWith("/dashboard/slack-logs")
+      pathname.startsWith("/dashboard/slack-logs") ||
+      pathname.startsWith("/dashboard/whatsapp-logs") ||
+      pathname.startsWith("/dashboard/sms-logs")
     if (onLogsRoute) setLogsOpen(true)
   }, [pathname])
 
@@ -284,6 +288,26 @@ export function DashboardNav() {
                       </Link>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
+                  {featureFlags.enableWhatsapp ? (
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild isActive={pathname.startsWith("/dashboard/whatsapp-logs")}>
+                        <Link href="/dashboard/whatsapp-logs">
+                          <MessageCircle />
+                          <span>WhatsApp</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ) : null}
+                  {featureFlags.enableSms ? (
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild isActive={pathname.startsWith("/dashboard/sms-logs")}>
+                        <Link href="/dashboard/sms-logs">
+                          <MessageSquareText />
+                          <span>SMS</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ) : null}
                   {showDiscordSlack ? (
                     <>
                       <SidebarMenuSubItem>
