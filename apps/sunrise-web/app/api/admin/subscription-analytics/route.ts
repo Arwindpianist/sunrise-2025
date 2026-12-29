@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { requireDashboardAdmin } from "@/lib/dashboard-admin"
-import { SUBSCRIPTION_FEATURES, type SubscriptionTiers } from "@repo/billing"
+import { SUBSCRIPTION_FEATURES, type SubscriptionTier } from "@repo/billing"
 
 export const dynamic = "force-dynamic"
 
@@ -9,7 +9,7 @@ const EXCLUDED_USER_IDS = ["48227699-4260-448f-b418-e4b48afa9aca"]
 
 function monthlyPriceForTier(tier: string): number {
   if (tier in SUBSCRIPTION_FEATURES) {
-    return SUBSCRIPTION_FEATURES[tier as SubscriptionTiers].monthlyPrice
+    return SUBSCRIPTION_FEATURES[tier as SubscriptionTier].monthlyPrice
   }
   return 0
 }

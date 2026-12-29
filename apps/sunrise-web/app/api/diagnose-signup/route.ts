@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       }, { status: 400 })
     }
 
-    const results = {
+    const results: Record<string, unknown> = {
       step: 'starting',
       authSignup: null,
       authError: null,

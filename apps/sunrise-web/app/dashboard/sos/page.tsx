@@ -532,7 +532,7 @@ export default function SosPage() {
           const registration = await navigator.serviceWorker.ready
           if (registration.pushManager) {
             console.log('📡 Push Manager Capabilities:', {
-              supportedContentEncodings: registration.pushManager.supportedContentEncodings || 'not available',
+              supportedContentEncodings: (registration.pushManager as PushManager & { supportedContentEncodings?: string[] }).supportedContentEncodings || 'not available',
               hasPermission: await registration.pushManager.permissionState()
             })
           }
@@ -1056,7 +1056,7 @@ export default function SosPage() {
             contact = {}
           }
         }
-        return { ...row, contact }
+        return { ...row, contact: (contact && typeof contact === "object" ? contact : {}) as Contact }
       })
 
       console.log("Fetched emergency contacts:", data)
@@ -1108,7 +1108,7 @@ export default function SosPage() {
       )
       
       console.log('Final emergency contacts with user status:', contactsWithUserStatus)
-      setEmergencyContacts(contactsWithUserStatus)
+      setEmergencyContacts(contactsWithUserStatus as EmergencyContact[])
     } catch (error) {
       console.error('Error fetching emergency contacts:', error)
       setLoadError("Failed to load emergency contacts")

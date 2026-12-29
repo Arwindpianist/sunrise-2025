@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 type AppUser = {
   id: string
   email?: string | null
+  user_metadata?: { full_name?: string | null } | null
 }
 
 type SupabaseContext = {

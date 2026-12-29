@@ -1,8 +1,9 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ComponentType, type SVGProps } from "react"
 import Link from "next/link"
-import { ArrowRight, Mail, MessageCircle, Send, Hash } from "lucide-react"
+import { ArrowRight, Mail, MessageCircle, Send } from "lucide-react"
+import { SlackIcon } from "@/components/events/create/channel-icons"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import {
@@ -31,11 +32,11 @@ const SAMPLE_VARS: MemorialEmailTemplateVars = {
   customMessage: "Thank you for your kindness, your presence, and your messages of support.",
 }
 
-const CHANNELS: { key: TemplateChannel; label: string; icon: typeof Mail }[] = [
+const CHANNELS: { key: TemplateChannel; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
   { key: "email", label: "Email", icon: Mail },
   { key: "telegram", label: "Telegram", icon: Send },
   { key: "discord", label: "Discord", icon: MessageCircle },
-  { key: "slack", label: "Slack", icon: Hash },
+  { key: "slack", label: "Slack", icon: SlackIcon },
 ]
 
 const SETS = {
@@ -51,7 +52,16 @@ function hex(color?: number) {
 
 function SlackPreview({ templateKey }: { templateKey: string }) {
   const def = memorialSlackTemplates.find((t) => t.key === templateKey) ?? memorialSlackTemplates[0]
-  const message = def.template({ ...SAMPLE_VARS })
+  const message = def.template({
+    firstName: SAMPLE_VARS.firstName || "Guest",
+    eventTitle: SAMPLE_VARS.eventTitle || "Memorial service",
+    eventDescription: SAMPLE_VARS.eventDescription || "",
+    eventDate: SAMPLE_VARS.eventDate || "",
+    eventLocation: SAMPLE_VARS.eventLocation || "",
+    hostName: SAMPLE_VARS.hostName || "The Family",
+    customMessage: SAMPLE_VARS.customMessage || "",
+    honoreeName: SAMPLE_VARS.honoreeName,
+  })
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-background p-5">

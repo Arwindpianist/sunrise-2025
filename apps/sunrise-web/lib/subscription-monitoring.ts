@@ -3,7 +3,7 @@ import { cookies } from "next/headers"
 import Stripe from 'stripe'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil',
+  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
 export interface SecurityAlert {
@@ -175,7 +175,7 @@ export class SubscriptionMonitor {
       if (recentChanges) {
         const changesByUser = new Map<string, number>()
         
-        recentChanges.forEach(change => {
+        recentChanges.forEach((change: any) => {
           const count = changesByUser.get(change.user_id) || 0
           changesByUser.set(change.user_id, count + 1)
         })
@@ -200,7 +200,7 @@ export class SubscriptionMonitor {
         .eq("status", "past_due")
 
       if (failedPayments) {
-        failedPayments.forEach(subscription => {
+        failedPayments.forEach((subscription: any) => {
           this.addAnomaly({
             userId: subscription.user_id,
             type: 'payment_failure',
@@ -232,12 +232,12 @@ export class SubscriptionMonitor {
 
     const recentActivity = [
       ...this.alerts.slice(-10).map(alert => ({
-        type: 'alert',
-        ...alert
+        ...alert,
+        type: 'alert' as const,
       })),
       ...this.anomalies.slice(-10).map(anomaly => ({
-        type: 'anomaly',
-        ...anomaly
+        ...anomaly,
+        type: 'anomaly' as const,
       }))
     ].sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
 

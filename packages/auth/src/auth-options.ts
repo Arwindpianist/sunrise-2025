@@ -11,7 +11,7 @@ type AppUser = {
   deleted: boolean | null
 }
 
-export const authOptions: NextAuthOptions = {
+export const authOptions: NextAuthOptions & { trustHost: boolean } = {
   secret: process.env.NEXTAUTH_SECRET,
   // Dual-brand Option A: one deploy serves sunrise-2025.com and sunset-2025.com.
   trustHost: true,

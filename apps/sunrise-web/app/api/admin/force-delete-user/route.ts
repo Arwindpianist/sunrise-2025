@@ -75,7 +75,7 @@ export async function POST(request: Request) {
               .eq('user_id', userId)
             
             if (eventIds && eventIds.length > 0) {
-              const eventIdArray = eventIds.map(e => e.id)
+              const eventIdArray = eventIds.map((e: any) => e.id)
               return supabaseAdmin
                 .from('email_logs')
                 .delete()
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
               .eq('user_id', userId)
             
             if (eventIds && eventIds.length > 0) {
-              const eventIdArray = eventIds.map(e => e.id)
+              const eventIdArray = eventIds.map((e: any) => e.id)
               return supabaseAdmin
                 .from('telegram_logs')
                 .delete()
@@ -111,7 +111,7 @@ export async function POST(request: Request) {
               .eq('user_id', userId)
             
             if (eventIds && eventIds.length > 0) {
-              const eventIdArray = eventIds.map(e => e.id)
+              const eventIdArray = eventIds.map((e: any) => e.id)
               return supabaseAdmin
                 .from('event_contacts')
                 .delete()
@@ -189,7 +189,7 @@ export async function POST(request: Request) {
         const { data: { user: updatedUser }, error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
           email: newEmail,
           user_metadata: { 
-            ...user.user_metadata,
+            ...(user.user_metadata && typeof user.user_metadata === "object" ? user.user_metadata : {}),
             original_email: email,
             force_deleted: true,
             force_deleted_at: new Date().toISOString(),
@@ -272,7 +272,7 @@ export async function POST(request: Request) {
       try {
         const { data: { user: disabledUser }, error: disableError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
           user_metadata: { 
-            ...user.user_metadata,
+            ...(user.user_metadata && typeof user.user_metadata === "object" ? user.user_metadata : {}),
             deleted: true,
             deleted_at: new Date().toISOString()
           },

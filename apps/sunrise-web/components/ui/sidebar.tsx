@@ -445,8 +445,10 @@ function SidebarMenuButton({
 }: React.ComponentProps<"button"> & {
   asChild?: boolean
   isActive?: boolean
+  tooltip?: string
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const Comp = asChild ? Slot : "button"
+  const { tooltip, ...buttonProps } = props
 
   return (
     <Comp
@@ -456,7 +458,8 @@ function SidebarMenuButton({
       data-active={isActive}
       type={asChild ? undefined : "button"}
       className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
-      {...props}
+      {...buttonProps}
+      title={buttonProps.title ?? tooltip}
     />
   )
 }

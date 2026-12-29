@@ -21,7 +21,7 @@ export function createRouteHandlerClient(_args?: any) {
         return {
           data: {
             session: session?.user?.id
-              ? { user: { id: session.user.id, email: session.user.email } }
+              ? { ...(session as object), user: session.user as any, access_token: (session as { access_token?: string }).access_token }
               : null,
           },
           error: null,
@@ -31,9 +31,7 @@ export function createRouteHandlerClient(_args?: any) {
         const session = await getServerSession(authOptions)
         return {
           data: {
-            user: session?.user?.id
-              ? { id: session.user.id, email: session.user.email }
-              : null,
+            user: session?.user?.id ? (session.user as any) : null,
           },
           error: null,
         }

@@ -1287,7 +1287,7 @@ Your info will stay private and only be used if I need to contact you. Thank You
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Actions for ${contact.name || "contact"}`}>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label={`Actions for ${[contact.first_name, contact.last_name].filter(Boolean).join(" ") || "contact"}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

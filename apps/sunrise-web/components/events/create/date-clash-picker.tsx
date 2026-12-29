@@ -206,7 +206,14 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
                   const dayDots = dots[day] ?? []
                   const hasDots = dayDots.length > 0 || suggested
                   const order = hasDots ? dotOrder++ : 0
-                  const status = [suggested && copy.suggestionLabel, dayDots.length > 0 && copy.commitmentsLegend].filter(Boolean).join(", ")
+                  const busy = dayDots.some((c) => c === "busy" || c === "travel")
+                  const clash = dayDots.some((c) => c === "event" || c === "wedding")
+                  const status = [
+                    !past && !busy && !clash && copy.freeLabel,
+                    busy && copy.busyLabel,
+                    clash && copy.clashLabel,
+                    suggested && copy.suggestionLabel,
+                  ].filter(Boolean).join(", ")
                   return (
                     <button
                       key={day}
@@ -230,9 +237,17 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
                         {hasDots ? (
                           <span key={month} className={cn("clash-dots-in flex gap-0.5", outside && !selected && "[&>span]:opacity-50")} style={stagger(order)}>
                             {(suggested ? dayDots.slice(0, 2) : dayDots).map((c, i) => (
-                              <span key={i} className={cn("size-1.5 rounded-full", selected ? "bg-primary-foreground" : isEventClash(c) ? "bg-clash-dot-event" : "bg-clash-dot")} />
+                              <span
+                                key={i}
+                                title={isEventClash(c) ? copy.clashLabel : copy.busyLabel}
+                                className={cn(
+                                  "size-1.5",
+                                  isEventClash(c) ? "rounded-[1px] rotate-45" : "rounded-full",
+                                  selected ? "bg-primary-foreground" : isEventClash(c) ? "bg-clash-dot-event" : "bg-clash-dot",
+                                )}
+                              />
                             ))}
-                            {suggested ? <span className={cn("size-1.5 rounded-full", selected ? "bg-primary-foreground" : "bg-suggest-dot")} /> : null}
+                            {suggested ? <span title={copy.suggestionLabel} className={cn("size-1.5 rounded-full", selected ? "bg-primary-foreground" : "bg-suggest-dot")} /> : null}
                           </span>
                         ) : null}
                       </span>
@@ -243,8 +258,10 @@ export default function DateClashPicker({ title, value, audience, accepted, erro
             </div>
 
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t px-2 pb-1 pt-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-clash-dot" aria-hidden />{copy.commitmentsLegend}</span>
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-clash-dot" aria-hidden />{copy.busyLabel}</span>
+              <span className="flex items-center gap-1.5"><span className="size-2 rotate-45 rounded-[1px] bg-clash-dot-event" aria-hidden />{copy.clashLabel}</span>
               <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-suggest-dot" aria-hidden />{copy.suggestionLabel}</span>
+              <span>{copy.freeLabel}: no dot</span>
             </div>
           </div>
 

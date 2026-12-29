@@ -38,7 +38,7 @@ async function getUserSubscriptionTier(userId: string): Promise<{ tier: Subscrip
     return { tier: verification.subscription!.tier as SubscriptionTier, isValid: true }
   } catch (error) {
     console.error('Error getting user subscription tier:', error)
-    logSubscriptionSecurityEvent(userId, 'tier_verification_error', { error: error.message })
+    logSubscriptionSecurityEvent(userId, 'tier_verification_error', { error: error instanceof Error ? error.message : "Verification failed" })
     return { tier: 'free', isValid: false, error: 'Verification failed' }
   }
 }
@@ -67,7 +67,7 @@ export async function checkSubscriptionLimit(
   }
 
   switch (action) {
-    case 'create_contact':
+    case 'create_contact': {
       if (features.maxContacts === -1) {
         return { allowed: true, tier, isValid }
       }
@@ -93,13 +93,16 @@ export async function checkSubscriptionLimit(
         }
       }
       return { allowed: true, tier, isValid }
+    }
     
-    case 'create_event':
+    case 'create_event': {
       if (features.maxEvents === -1) {
         return { allowed: true, tier, isValid }
       }
       
       // Check actual event count
+      const eventCookies = cookies()
+      const supabase = createRouteHandlerClient({ cookies: () => eventCookies })
       const { count: eventCount } = await supabase
         .from('events')
         .select('*', { count: 'exact', head: true })
@@ -118,6 +121,7 @@ export async function checkSubscriptionLimit(
         }
       }
       return { allowed: true, tier, isValid }
+    }
     
     case 'use_telegram':
       if (!features.canUseTelegram) {

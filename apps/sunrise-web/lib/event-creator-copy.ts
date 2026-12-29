@@ -40,6 +40,9 @@ type Copy = {
   dateHeading: string
   commitmentsLegend: string
   suggestionLabel: string
+  freeLabel: string
+  busyLabel: string
+  clashLabel: string
   clashHeadline: (count: number, total: number, day: string) => string
   noClashes: string
   suggestionNone: (total: number) => string
@@ -60,6 +63,9 @@ export const EVENT_CREATOR_COPY: Record<BrandId, Copy> = {
     dateHeading: "Choose a date",
     commitmentsLegend: "Guest commitments",
     suggestionLabel: "Suggested date",
+    freeLabel: "Free",
+    busyLabel: "Busy",
+    clashLabel: "Clash",
     clashHeadline: (c, t, d) => `${c} of ${guestCount(t)} may have a clash on ${d}`,
     noClashes: "No known clashes for your guests",
     suggestionNone: (t) => `No clashes for your ${guestCount(t)}`,
@@ -78,6 +84,9 @@ export const EVENT_CREATOR_COPY: Record<BrandId, Copy> = {
     dateHeading: "Choose a service date",
     commitmentsLegend: "Guest commitments",
     suggestionLabel: "Suggested date",
+    freeLabel: "Free",
+    busyLabel: "Busy",
+    clashLabel: "Clash",
     clashHeadline: (c, t, d) => `${c} of ${guestCount(t)} may be unable to attend on ${d}`,
     noClashes: "No known conflicts for your guests",
     suggestionNone: (t) => `No known conflicts for your ${guestCount(t)}`,

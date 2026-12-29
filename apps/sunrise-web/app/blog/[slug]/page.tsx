@@ -439,7 +439,7 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }> | { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const brand = await resolveEffectiveBrandId("sunrise")
   const { slug } = await Promise.resolve(params)
@@ -464,7 +464,7 @@ export async function generateMetadata({
 export default async function BlogPostPage({
   params,
 }: {
-  params: Promise<{ slug: string }> | { slug: string }
+  params: Promise<{ slug: string }>
 }) {
   const brand = await resolveEffectiveBrandId("sunrise")
   // Sunset has no memorial article bodies yet; hard redirect avoids soft-200 not-found.

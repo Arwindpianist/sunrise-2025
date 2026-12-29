@@ -6,7 +6,7 @@ import { checkSubscriptionOperation, checkRateLimit, logSubscriptionSecurityEven
 import Stripe from 'stripe'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil',
+  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
 export const dynamic = "force-dynamic"
@@ -51,7 +51,7 @@ export async function GET() {
     if (!subscription) {
       const { data: profile } = await supabase.auth.getUser()
       if (profile.user) {
-        const createdAt = new Date(profile.user.created_at)
+        const createdAt = new Date(profile.user.created_at || Date.now())
         const now = new Date()
         const daysSinceCreation = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
         

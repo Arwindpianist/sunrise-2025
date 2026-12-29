@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Check, Coins, Info, Sunrise, Sunset, ShieldCheck, Sparkles } from "lucide-react"
 import { BULK_PROGRAMS, BULK_OVERAGE_TIERS, estimateBulkMonthlySpend } from "@/lib/pricing"
+import { channelRate } from "@/lib/channel-rates"
 import { useBrand } from "@repo/ui/brand-provider"
 
 type Plan = {
@@ -76,8 +77,11 @@ export default function PricingRedesign({
       : feature
   const [calculatorTier, setCalculatorTier] = useState("pro")
   const [emailVolume, setEmailVolume] = useState(500)
-  const [whatsappUtilityVolume, setWhatsappUtilityVolume] = useState(100)
-  const [whatsappMarketingVolume, setWhatsappMarketingVolume] = useState(50)
+  const [whatsappVolume, setWhatsappVolume] = useState(100)
+  const [smsVolume, setSmsVolume] = useState(50)
+  const whatsappTokens = channelRate("whatsapp")
+  const smsTokens = channelRate("sms")
+  const emailTokens = channelRate("email")
   const [bulkProgram, setBulkProgram] = useState<"commit_s" | "commit_m" | "commit_l">("commit_m")
   const [bulkTokenDemand, setBulkTokenDemand] = useState(12000)
 
@@ -90,9 +94,9 @@ export default function PricingRedesign({
     const tokenRate = selectedPlan?.tokenPrice ?? 0
 
     const totalTokens =
-      emailVolume * (channelBurns.email ?? 1) +
-      whatsappUtilityVolume * (channelBurns.whatsapp_utility ?? 2) +
-      whatsappMarketingVolume * (channelBurns.whatsapp_marketing ?? 3)
+      emailVolume * emailTokens +
+      whatsappVolume * whatsappTokens +
+      smsVolume * smsTokens
 
     const additionalTokens = Math.max(0, totalTokens - includedTokens)
     const estimatedTopUp = additionalTokens * tokenRate
@@ -103,7 +107,7 @@ export default function PricingRedesign({
       additionalTokens,
       estimatedTopUp,
     }
-  }, [plans, calculatorTier, emailVolume, whatsappUtilityVolume, whatsappMarketingVolume, channelBurns])
+  }, [plans, calculatorTier, emailVolume, whatsappVolume, smsVolume, emailTokens, whatsappTokens, smsTokens])
 
   const includedUsagePercent = calculator.totalTokens
     ? Math.min(100, (calculator.includedTokens / calculator.totalTokens) * 100)
@@ -166,10 +170,9 @@ export default function PricingRedesign({
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className={isSunset ? "sunset-success-panel rounded-2xl p-4 text-sm" : "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-900"}>
             <p className="font-semibold">Weighted token burn model</p>
-            <p className="mt-2">Email/Telegram/Slack/Discord: {channelBurns.email} token per message</p>
-            <p>WhatsApp utility: {channelBurns.whatsapp_utility} tokens per message</p>
-            <p>WhatsApp marketing: {channelBurns.whatsapp_marketing} tokens per message</p>
-            <p>SMS: {channelBurns.sms} tokens per segment</p>
+            <p className="mt-2">Email/Telegram/Slack/Discord: {emailTokens} token per message</p>
+            <p>WhatsApp: {whatsappTokens} tokens per message</p>
+            <p>SMS: {smsTokens} tokens per segment</p>
             <p className="mt-2">These token rates are the same on Basic, Pro, and Enterprise. A higher plan never costs more tokens per message.</p>
             <p>Existing wallet balances stay as they are. WhatsApp and SMS use these rates when those channels are turned on.</p>
           </div>
@@ -222,25 +225,25 @@ export default function PricingRedesign({
               </div>
 
               <div>
-                <Label htmlFor="calc-wa-utility" className="text-sm font-medium text-foreground">WhatsApp utility messages</Label>
+                <Label htmlFor="calc-whatsapp" className="text-sm font-medium text-foreground">WhatsApp messages</Label>
                 <Input
-                  id="calc-wa-utility"
+                  id="calc-whatsapp"
                   type="number"
                   min={0}
-                  value={whatsappUtilityVolume}
-                  onChange={(e) => setWhatsappUtilityVolume(Number(e.target.value) || 0)}
+                  value={whatsappVolume}
+                  onChange={(e) => setWhatsappVolume(Number(e.target.value) || 0)}
                   className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
                 />
               </div>
 
               <div>
-                <Label htmlFor="calc-wa-marketing" className="text-sm font-medium text-foreground">WhatsApp marketing messages</Label>
+                <Label htmlFor="calc-sms" className="text-sm font-medium text-foreground">SMS segments</Label>
                 <Input
-                  id="calc-wa-marketing"
+                  id="calc-sms"
                   type="number"
                   min={0}
-                  value={whatsappMarketingVolume}
-                  onChange={(e) => setWhatsappMarketingVolume(Number(e.target.value) || 0)}
+                  value={smsVolume}
+                  onChange={(e) => setSmsVolume(Number(e.target.value) || 0)}
                   className={isSunset ? "mt-1 border-border" : "mt-1 border-orange-200"}
                 />
               </div>
@@ -264,8 +267,7 @@ export default function PricingRedesign({
                 <Progress value={includedUsagePercent} className="h-2" />
               </div>
               <p className={isSunset ? "mt-3 text-xs text-muted-foreground" : "mt-3 text-xs text-muted-foreground"}>
-                Uses current multipliers: email x{channelBurns.email}, WhatsApp utility x{channelBurns.whatsapp_utility},
-                WhatsApp marketing x{channelBurns.whatsapp_marketing}.
+                Uses current rates: email x{emailTokens}, WhatsApp x{whatsappTokens}, SMS x{smsTokens} per segment.
               </p>
               </CardContent>
             </Card>

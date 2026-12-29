@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import Stripe from 'stripe'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil',
+  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
 export const dynamic = "force-dynamic"
@@ -164,7 +164,7 @@ export async function POST(request: Request) {
     }
 
     // Log the admin action
-    console.log(`Admin ${userEmail} updated subscription for user ${userId} to ${tier} tier`)
+    console.log(`Admin ${session.user.email ?? session.user.id} updated subscription for user ${userId} to ${tier} tier`)
 
     return new NextResponse(
       JSON.stringify({ 

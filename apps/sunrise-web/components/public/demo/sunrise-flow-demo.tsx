@@ -12,8 +12,8 @@ import EventDetailsStep from "@/components/events/create/event-details-step"
 import AudienceStep from "@/components/events/create/audience-step"
 import EmailTemplateStep from "@/components/events/create/email-template-step"
 import ReviewStep from "@/components/events/create/review-step"
-import type { CreateEventForm } from "@/components/events/create/types"
-import { DEMO_CATEGORIES, countDemoRecipients } from "@/lib/sunrise-demo-data"
+import type { AcceptedSuggestion, AudienceMember, ChannelConfig, CreateEventForm } from "@/components/events/create/types"
+import { DEMO_CATEGORIES, DEMO_CONTACTS, countDemoRecipients } from "@/lib/sunrise-demo-data"
 import { format } from "date-fns"
 import { emailTemplates } from "@/components/email-templates"
 import { wrapEmailHtmlForPreview } from "@/components/public/demo/sample-preview-html"
@@ -67,7 +67,25 @@ function initialDemoForm(): CreateEventForm {
     emailTemplate: buildDemoTemplate(title, description, eventDate, location),
     sendOption: "now",
     scheduledSendTime: "",
+    channels: ["email"],
+    templateKey: "generic",
+    shortMessage: null,
   }
+}
+
+const DEMO_CONFIG: ChannelConfig = {
+  tier: "pro",
+  live: ["email"],
+  hostName: "Sunrise Team",
+  webhooks: { discord: false, slack: false },
+}
+
+function demoAudience(categoryId: string): AudienceMember[] {
+  const contacts = categoryId === "all" ? DEMO_CONTACTS : DEMO_CONTACTS.filter((contact) => contact.categoryIds.includes(categoryId))
+  return contacts.map((contact) => {
+    const [first, ...rest] = contact.name.split(" ")
+    return { id: contact.id, first_name: first, last_name: rest.join(" ") || null, email: contact.email }
+  })
 }
 
 type Props = {
@@ -78,10 +96,13 @@ type Props = {
 export default function SunriseFlowDemo({ compact, className }: Props) {
   const [step, setStep] = useState(0)
   const [form, setForm] = useState<CreateEventForm>(initialDemoForm)
+  const [accepted, setAccepted] = useState<AcceptedSuggestion | null>(null)
 
   const estimatedRecipients = useMemo(() => countDemoRecipients(form.categoryId), [form.categoryId])
+  const audience = useMemo(() => demoAudience(form.categoryId), [form.categoryId])
 
   const updateForm = <K extends keyof CreateEventForm>(field: K, nextValue: CreateEventForm[K]) => {
+    if (field === "categoryId") setAccepted(null)
     setForm((prev) => {
       const next = { ...prev, [field]: nextValue }
       if (field === "title" || field === "description" || field === "eventDate" || field === "location") {
@@ -175,7 +196,7 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
             key={step}
             className="space-y-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-2 motion-safe:duration-400 motion-safe:ease-out"
           >
-            {step === 0 ? <EventDetailsStep value={form} onChange={updateForm} /> : null}
+            {step === 0 ? <EventDetailsStep value={form} onChange={updateForm} accepted={accepted} onAccept={setAccepted} /> : null}
             {step === 1 ? (
               <AudienceStep
                 categories={DEMO_CATEGORIES}
@@ -184,8 +205,8 @@ export default function SunriseFlowDemo({ compact, className }: Props) {
                 onChange={updateForm}
               />
             ) : null}
-            {step === 2 ? <EmailTemplateStep value={form} onChange={updateForm} /> : null}
-            {step === 3 ? <ReviewStep value={form} estimatedRecipients={estimatedRecipients} /> : null}
+            {step === 2 ? <EmailTemplateStep value={form} onChange={updateForm} audience={audience} config={DEMO_CONFIG} /> : null}
+            {step === 3 ? <ReviewStep value={form} estimatedRecipients={estimatedRecipients} demo /> : null}
           </div>
 
           {step === 2 && form.emailTemplate ? (

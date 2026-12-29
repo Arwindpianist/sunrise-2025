@@ -36,9 +36,6 @@ const nextConfig = {
     ENABLE_WHATSAPP: String(process.env.ENABLE_WHATSAPP === "true"),
     ENABLE_SMS: String(process.env.ENABLE_SMS === "true"),
   },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   allowedDevOrigins: ["arwin-xeon"],
   transpilePackages: [...repoPackages],
   // Next.js 16 defaults to Turbopack for `next build`; webpack config remains for bundle analyzer.

@@ -41,7 +41,7 @@ export const CHANNEL_BURN_BY_TYPE: Record<ChannelType, number> = {
   telegram: channelRate("telegram", "basic"),
   discord: channelRate("discord", "basic"),
   slack: channelRate("slack", "basic"),
-  whatsapp_utility: 2,
+  whatsapp_utility: channelRate("whatsapp", "basic"),
   whatsapp_marketing: channelRate("whatsapp", "basic"),
   sms: channelRate("sms", "basic"),
 }

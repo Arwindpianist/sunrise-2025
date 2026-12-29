@@ -113,7 +113,7 @@ export default function MessagePreviewSection({ value, onChange, audience, confi
         )}
       >
         <Icon className="size-5" aria-hidden />
-        <span className="max-w-full truncate">{CHANNEL_LABELS[c]}</span>
+        <span className="max-w-full whitespace-nowrap text-[11px] leading-none sm:text-sm">{CHANNEL_LABELS[c]}</span>
       </button>
     )
   }

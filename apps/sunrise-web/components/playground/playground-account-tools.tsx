@@ -29,7 +29,7 @@ import { toast } from "@/components/ui/use-toast"
 import FeatureAvailability from "@/components/feature-availability"
 import { getDiscordTemplateSet, getSlackTemplateSet } from "@/lib/template-registry"
 import { format } from "date-fns"
-import { CHANNEL_BURN_BY_TYPE, type ChannelType } from "@/lib/financial-model"
+import { channelRate, type SendChannel } from "@/lib/channel-rates"
 import { getTokenPriceDisplay } from "@/lib/pricing"
 import { getTokenLimitInfo } from "@/lib/token-limits"
 import type { SubscriptionTier } from "@/lib/subscription"
@@ -53,13 +53,13 @@ const SUNSET_SAMPLE_EVENT = {
   host: "The Hart Family",
 }
 
-const channelRows: { key: ChannelType; label: string }[] = [
-  { key: "email", label: "Email" },
-  { key: "telegram", label: "Telegram" },
-  { key: "discord", label: "Discord" },
-  { key: "slack", label: "Slack" },
-  { key: "whatsapp_utility", label: "WhatsApp (utility)" },
-  { key: "whatsapp_marketing", label: "WhatsApp (marketing)" },
+const channelRows: { key: SendChannel; label: string; unit: string }[] = [
+  { key: "email", label: "Email", unit: "message" },
+  { key: "telegram", label: "Telegram", unit: "message" },
+  { key: "discord", label: "Discord", unit: "post" },
+  { key: "slack", label: "Slack", unit: "post" },
+  { key: "whatsapp", label: "WhatsApp", unit: "message" },
+  { key: "sms", label: "SMS", unit: "segment" },
 ]
 
 export default function PlaygroundAccountTools() {
@@ -244,7 +244,7 @@ export default function PlaygroundAccountTools() {
                 >
                   <span>{row.label}</span>
                   <span className={isSunset ? "font-mono text-xs text-primary" : "font-mono text-xs text-primary"}>
-                    {CHANNEL_BURN_BY_TYPE[row.key]} token{CHANNEL_BURN_BY_TYPE[row.key] === 1 ? "" : "s"}
+                    {channelRate(row.key)} token{channelRate(row.key) === 1 ? "" : "s"} / {row.unit}
                   </span>
                 </li>
               ))}

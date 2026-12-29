@@ -227,14 +227,8 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         
         <div className="relative z-10 p-6">
           <div className="flex items-center justify-between mb-8">
-            <h2
-              className={
-                brand === "sunset"
-                  ? "text-xl font-semibold bg-gradient-to-r from-slate-500 to-slate-800 bg-clip-text text-transparent drop-shadow-sm"
-                  : "text-xl font-semibold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent drop-shadow-sm"
-              }
-            >
-              {brand === "sunset" ? "Sunset" : "Sunrise"}
+            <h2 className="text-xl font-semibold bg-gradient-to-r from-primary to-[var(--color-brand-accent)] bg-clip-text text-transparent drop-shadow-sm">
+              Sunrise
             </h2>
             <Button 
               variant="ghost" 

@@ -61,10 +61,10 @@ export async function POST(request: Request) {
     })
 
     const results = {
-      push_notifications: [],
-      email_notifications: [],
-      telegram_notifications: [],
-      sms_notifications: [],
+      push_notifications: [] as any[],
+      email_notifications: [] as any[],
+      telegram_notifications: [] as any[],
+      sms_notifications: [] as any[],
       total_sent: 0,
       total_failed: 0
     }
@@ -79,10 +79,10 @@ export async function POST(request: Request) {
         contact_phone: contact.phone,
         priority: emergencyContact.priority,
         channels: {
-          push: { sent: false, error: null },
-          email: { sent: false, error: null },
-          telegram: { sent: false, error: null },
-          sms: { sent: false, error: null }
+          push: { sent: false, error: null as string | null },
+          email: { sent: false, error: null as string | null },
+          telegram: { sent: false, error: null as string | null },
+          sms: { sent: false, error: null as string | null }
         }
       }
 
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
           if (pushResult.sent) results.total_sent++
           else results.total_failed++
         } catch (error) {
-          contactResult.channels.push = { sent: false, error: error.message }
+          contactResult.channels.push = { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
           results.total_failed++
         }
         results.push_notifications.push(contactResult)
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
           if (emailResult.sent) results.total_sent++
           else results.total_failed++
         } catch (error) {
-          contactResult.channels.email = { sent: false, error: error.message }
+          contactResult.channels.email = { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
           results.total_failed++
         }
         results.email_notifications.push(contactResult)
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
           if (telegramResult.sent) results.total_sent++
           else results.total_failed++
         } catch (error) {
-          contactResult.channels.telegram = { sent: false, error: error.message }
+          contactResult.channels.telegram = { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
           results.total_failed++
         }
         results.telegram_notifications.push(contactResult)
@@ -188,7 +188,7 @@ export async function POST(request: Request) {
           if (smsResult.sent) results.total_sent++
           else results.total_failed++
         } catch (error) {
-          contactResult.channels.sms = { sent: false, error: error.message }
+          contactResult.channels.sms = { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
           results.total_failed++
         }
         results.sms_notifications.push(contactResult)
@@ -207,7 +207,7 @@ export async function POST(request: Request) {
     console.error('Error sending multi-channel emergency notifications:', error)
     return new NextResponse(JSON.stringify({ 
       error: "Internal server error", 
-      details: error.message 
+      details: (error instanceof Error ? error.message : 'Notification failed') 
     }), { status: 500 })
   }
 }
@@ -279,7 +279,7 @@ async function sendPushNotification(supabase: any, userId: string, sosAlertId: s
 
     return { sent: true, error: null }
   } catch (error: any) {
-    return { sent: false, error: error.message }
+    return { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
   }
 }
 
@@ -320,7 +320,7 @@ async function sendEmailNotification(supabase: any, contactEmail: string, sosAle
 
     return { sent: true, error: null }
   } catch (error: any) {
-    return { sent: false, error: error.message }
+    return { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
   }
 }
 
@@ -360,7 +360,7 @@ async function sendTelegramNotification(supabase: any, telegramChatId: string, s
 
     return { sent: true, error: null }
   } catch (error: any) {
-    return { sent: false, error: error.message }
+    return { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
   }
 }
 
@@ -376,6 +376,6 @@ async function sendSMSNotification(supabase: any, phoneNumber: string, sosAlertI
     
     return { sent: true, error: null }
   } catch (error: any) {
-    return { sent: false, error: error.message }
+    return { sent: false, error: (error instanceof Error ? error.message : 'Notification failed') }
   }
 }

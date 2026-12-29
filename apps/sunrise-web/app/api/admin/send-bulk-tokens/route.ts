@@ -207,7 +207,7 @@ export async function POST(request: Request) {
 
     // Log the admin action
     const actionText = action === 'add' ? 'sent' : 'deducted'
-    console.log(`Admin ${userEmail} ${actionText} ${tokens} tokens to ${updatedCount} users and ${emailSentCount} emails sent`)
+    console.log(`Admin ${session.user.email ?? session.user.id} ${actionText} ${tokens} tokens to ${updatedCount} users and ${emailSentCount} emails sent`)
 
     return new NextResponse(
       JSON.stringify({ 

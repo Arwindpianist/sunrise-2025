@@ -114,7 +114,7 @@ export async function PUT(
           } else {
             // Add new assignments
             if (contactData.categories.length > 0) {
-              const assignments = contactData.categories.map(categoryId => ({
+              const assignments = contactData.categories.map((categoryId: any) => ({
                 contact_id: contactId,
                 category_id: categoryId
               }))

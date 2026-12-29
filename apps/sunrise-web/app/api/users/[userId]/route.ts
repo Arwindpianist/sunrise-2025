@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { userId: string } }
+  { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
     const cookieStore = cookies()
@@ -41,7 +41,7 @@ export async function DELETE(
       )
     }
 
-    const { userId } = params
+    const { userId } = await params
 
     // Check if user is admin or deleting their own account
     if (session.user.id !== userId) {
@@ -78,7 +78,7 @@ export async function DELETE(
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('email_logs')
               .delete()
@@ -97,7 +97,7 @@ export async function DELETE(
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('telegram_logs')
               .delete()
@@ -116,7 +116,7 @@ export async function DELETE(
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('event_contacts')
               .delete()

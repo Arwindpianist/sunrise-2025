@@ -50,7 +50,7 @@ export async function POST() {
     }
 
     // Create balance records for all users without them
-    const balanceRecords = usersWithoutBalance.map(user => ({
+    const balanceRecords = usersWithoutBalance.map((user: any) => ({
       user_id: user.id,
       balance: 15, // Free users start with 15 tokens
       created_at: user.created_at,
@@ -75,7 +75,7 @@ export async function POST() {
       success: true,
       message: `Successfully created balance records for ${balanceData.length} users`,
       fixedCount: balanceData.length,
-      users: usersWithoutBalance.map(user => ({
+      users: usersWithoutBalance.map((user: any) => ({
         id: user.id,
         email: user.email
       }))

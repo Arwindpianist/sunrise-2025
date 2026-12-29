@@ -7,6 +7,7 @@ import {
   type BulkProgramSize,
   type ChannelType,
 } from "@/lib/financial-model"
+import { channelRate } from "@/lib/channel-rates"
 
 export function getTokenPrice(userTier: string): number {
   switch (userTier) {
@@ -134,7 +135,7 @@ export const SUBSCRIPTION_PLANS = [
       `Top-up at ${getTokenPriceDisplay("pro")}`,
       "Priority processing and richer templates",
       "Custom branding and bulk workflows",
-      "WhatsApp utility sends at weighted burn",
+      `WhatsApp sends at ${channelRate("whatsapp")} tokens per message`,
       "Up to 120 active events",
     ],
     popular: true,

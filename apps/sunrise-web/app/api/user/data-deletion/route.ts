@@ -6,7 +6,7 @@ import { logSubscriptionSecurityEvent } from '@/lib/subscription-security'
 import Stripe from 'stripe'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-06-30.basil',
+  apiVersion: '2025-06-30.basil' as '2025-08-27.basil',
 })
 
 // Create admin client for user deletion
@@ -140,7 +140,7 @@ export async function POST(request: Request) {
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('email_logs')
               .delete()
@@ -159,7 +159,7 @@ export async function POST(request: Request) {
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('telegram_logs')
               .delete()
@@ -178,7 +178,7 @@ export async function POST(request: Request) {
             .eq('user_id', userId)
           
           if (eventIds && eventIds.length > 0) {
-            const eventIdArray = eventIds.map(e => e.id)
+            const eventIdArray = eventIds.map((e: any) => e.id)
             return supabase
               .from('event_contacts')
               .delete()

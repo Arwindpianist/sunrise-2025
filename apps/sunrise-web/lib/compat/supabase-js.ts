@@ -2,9 +2,15 @@ import { db } from "@/lib/db"
 
 type QueryPayload<T = any> = { data: T; error: any; count?: number | null }
 
+type Filter =
+  | { field: string; op: "=" | "neq" | "gt" | "gte" | "lt" | "lte"; value: any }
+  | { field: string; op: "in"; value: any[] }
+  | { field: string; op: "not"; operator: string; value: any }
+  | { op: "or"; value: string }
+
 class QueryBuilder {
   private table: string
-  private filters: Array<{ field: string; op: "=" | "in"; value: any }> = []
+  private filters: Filter[] = []
   private selectedColumns: string = "*"
   private headOnly = false
   private withCount = false
@@ -42,6 +48,41 @@ class QueryBuilder {
     return this
   }
 
+  neq(field: string, value: any) {
+    this.filters.push({ field, op: "neq", value })
+    return this
+  }
+
+  gt(field: string, value: any) {
+    this.filters.push({ field, op: "gt", value })
+    return this
+  }
+
+  gte(field: string, value: any) {
+    this.filters.push({ field, op: "gte", value })
+    return this
+  }
+
+  lt(field: string, value: any) {
+    this.filters.push({ field, op: "lt", value })
+    return this
+  }
+
+  lte(field: string, value: any) {
+    this.filters.push({ field, op: "lte", value })
+    return this
+  }
+
+  not(field: string, operator: string, value: any) {
+    this.filters.push({ field, op: "not", operator, value })
+    return this
+  }
+
+  or(value: string) {
+    this.filters.push({ op: "or", value })
+    return this
+  }
+
   order(column: string, options?: { ascending?: boolean }) {
     this.orderBy = { column, ascending: options?.ascending !== false }
     return this
@@ -69,7 +110,7 @@ class QueryBuilder {
     return this
   }
 
-  upsert(values: Record<string, any> | Record<string, any>[], options?: { onConflict?: string }) {
+  upsert(values: Record<string, any> | Record<string, any>[], options?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.pendingOp = "insert"
     this.pendingData = Array.isArray(values) ? values : [values]
     this.upsertConflictColumn = options?.onConflict ?? null
@@ -95,14 +136,38 @@ class QueryBuilder {
     const params: any[] = []
     let idx = startIndex
     for (const filter of this.filters) {
-      if (filter.op === "=") {
-        parts.push(`${filter.field} = $${idx}`)
+      if (filter.op === "or") {
+        const clauses = filter.value.split(",").map((piece) => {
+          const [field, operator, ...rest] = piece.split(".")
+          const value = rest.join(".")
+          if (!field || operator !== "eq") return null
+          params.push(value)
+          return `${field} = $${idx++}`
+        }).filter(Boolean)
+        if (clauses.length) parts.push(`(${clauses.join(" or ")})`)
+        continue
+      }
+      if (filter.op === "=" || filter.op === "neq" || filter.op === "gt" || filter.op === "gte" || filter.op === "lt" || filter.op === "lte") {
+        const sqlOp = { "=": "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=" }[filter.op]
+        parts.push(`${filter.field} ${sqlOp} $${idx}`)
         params.push(filter.value)
         idx += 1
-      } else {
+      } else if (filter.op === "in") {
         const placeholders = filter.value.map(() => `$${idx++}`).join(",")
         parts.push(`${filter.field} in (${placeholders})`)
         params.push(...filter.value)
+      } else if (filter.op === "not") {
+        if (filter.operator === "is" && filter.value == null) {
+          parts.push(`${filter.field} is not null`)
+        } else if (filter.operator === "in" && Array.isArray(filter.value)) {
+          const placeholders = filter.value.map(() => `$${idx++}`).join(",")
+          parts.push(`${filter.field} not in (${placeholders})`)
+          params.push(...filter.value)
+        } else {
+          parts.push(`${filter.field} <> $${idx}`)
+          params.push(filter.value)
+          idx += 1
+        }
       }
     }
     return { whereClause: `where ${parts.join(" and ")}`, params }
@@ -176,32 +241,40 @@ class QueryBuilder {
     }
   }
 
-  async then(resolve: any, reject: any) {
-    const result = await this.execute()
-    if (result.error) reject?.(result.error)
-    else resolve(result)
+  then<TResult1 = QueryPayload, TResult2 = never>(
+    onfulfilled?: ((value: QueryPayload) => TResult1 | PromiseLike<TResult1>) | null,
+    onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null,
+  ): Promise<TResult1 | TResult2> {
+    return this.execute().then(onfulfilled, onrejected)
   }
 }
 
-export function createClient() {
+export type SupabaseClient = ReturnType<typeof createClient>
+
+export function createClient(_url?: string, _key?: string, _options?: unknown) {
   return {
     auth: {
-      signInWithPassword: async () => ({ data: { user: null, session: null }, error: null }),
-      signUp: async () => ({ data: { user: null, session: null }, error: null }),
-      signOut: async () => ({ error: null }),
-      getSession: async () => ({ data: { session: null }, error: null }),
-      getUser: async () => ({ data: { user: null }, error: null }),
-      resetPasswordForEmail: async () => ({ data: null, error: null }),
-      updateUser: async () => ({ data: null, error: null }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      signInWithPassword: async () => ({ data: { user: null as any, session: null as any }, error: null as { message: string } | null }),
+      signUp: async (_credentials?: unknown) => ({ data: { user: null as any, session: null as any }, error: null as { message: string } | null }),
+      signOut: async () => ({ error: null as { message: string } | null }),
+      getSession: async () => ({ data: { session: null as any }, error: null as { message: string } | null }),
+      getUser: async () => ({ data: { user: null as any }, error: null as { message: string } | null }),
+      exchangeCodeForSession: async (_code?: string) => ({ data: { session: null as any, user: null as any }, error: null as { message: string } | null }),
+      resetPasswordForEmail: async (_email?: string, _options?: unknown) => ({ data: null, error: null as { message: string } | null }),
+      updateUser: async (_attributes?: unknown) => ({ data: { user: null }, error: null as { message: string } | null }),
+      onAuthStateChange: (_callback?: unknown) => ({ data: { subscription: { unsubscribe: () => {} } } }),
       admin: {
-        listUsers: async () => ({ data: { users: [] }, error: null }),
-        deleteUser: async () => ({ data: { user: null }, error: null }),
-        updateUserById: async () => ({ data: { user: null }, error: null }),
-        signOut: async () => ({ error: null }),
+        listUsers: async () => ({ data: { users: [] as any[] }, error: null as { message: string } | null }),
+        getUserById: async (_id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        deleteUser: async (_id?: string) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        updateUserById: async (_id?: string, _attributes?: unknown) => ({ data: { user: null as any }, error: null as { message: string } | null }),
+        signOut: async (_id?: string) => ({ error: null as { message: string } | null }),
       },
     },
     from: (table: string) => new QueryBuilder(table),
-    rpc: async () => ({ data: null, error: null }),
+    rpc: async (_fn?: string, _args?: unknown) => ({ data: null as any, error: null as { message: string } | null }),
+    functions: {
+      invoke: async <T = any>(_name?: string, _options?: unknown): Promise<{ data: T | null; error: { message: string } | null }> => ({ data: null, error: null }),
+    },
   }
 }

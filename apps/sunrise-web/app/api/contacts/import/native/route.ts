@@ -129,7 +129,7 @@ export async function POST(request: Request) {
       .in('email', uniqueContacts.map(c => c.email?.toLowerCase()).filter(Boolean))
 
     const existingEmailSet = new Set(
-      existingEmails.data?.map(row => row.email.toLowerCase()) || []
+      existingEmails.data?.map((row: any) => row.email.toLowerCase()) || []
     )
 
     // Filter out contacts that already exist

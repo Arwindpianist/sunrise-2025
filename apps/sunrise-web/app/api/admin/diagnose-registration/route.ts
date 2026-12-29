@@ -17,7 +17,7 @@ export async function GET() {
   try {
     const diagnostics = {
       timestamp: new Date().toISOString(),
-      checks: {}
+      checks: {} as Record<string, any>
     }
 
     // Check 1: Active triggers on user_subscriptions

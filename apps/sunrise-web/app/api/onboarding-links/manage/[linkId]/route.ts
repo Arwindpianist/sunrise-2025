@@ -6,9 +6,10 @@ export const dynamic = "force-dynamic"
 
 export async function PUT(
   request: Request,
-  { params }: { params: { linkId: string } }
+  { params }: { params: Promise<{ linkId: string }> }
 ) {
   try {
+    const { linkId } = await params
     const supabase = createRouteHandlerClient({ cookies })
 
     // Get the session
@@ -30,7 +31,7 @@ export async function PUT(
     const { data: existingLink, error: fetchError } = await supabase
       .from("onboarding_links")
       .select("*")
-      .eq("id", params.linkId)
+      .eq("id", linkId)
       .eq("user_id", session.user.id)
       .single()
 
@@ -53,7 +54,7 @@ export async function PUT(
         expires_at: expires_at ? new Date(expires_at).toISOString() : null,
         max_uses: max_uses || existingLink.max_uses,
       })
-      .eq("id", params.linkId)
+      .eq("id", linkId)
       .eq("user_id", session.user.id)
       .select()
       .single()
@@ -91,9 +92,10 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { linkId: string } }
+  { params }: { params: Promise<{ linkId: string }> }
 ) {
   try {
+    const { linkId } = await params
     const supabase = createRouteHandlerClient({ cookies })
 
     // Get the session
@@ -113,7 +115,7 @@ export async function DELETE(
     const { data: existingLink, error: fetchError } = await supabase
       .from("onboarding_links")
       .select("*")
-      .eq("id", params.linkId)
+      .eq("id", linkId)
       .eq("user_id", session.user.id)
       .single()
 
@@ -131,7 +133,7 @@ export async function DELETE(
     const { error: deleteError } = await supabase
       .from("onboarding_links")
       .delete()
-      .eq("id", params.linkId)
+      .eq("id", linkId)
       .eq("user_id", session.user.id)
 
     if (deleteError) {

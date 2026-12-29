@@ -31,7 +31,7 @@ export async function canCreateContact(): Promise<{ allowed: boolean; currentCou
       // No subscription found, check if user is in trial period
       const { data: profile } = await supabase.auth.getUser()
       if (profile.user) {
-        const createdAt = new Date(profile.user.created_at)
+        const createdAt = new Date((profile.user as { created_at?: string }).created_at || Date.now())
         const now = new Date()
         const daysSinceCreation = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24)
         

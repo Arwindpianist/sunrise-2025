@@ -55,7 +55,7 @@ interface PaymentResponse {
 
 export default function BalancePage() {
   const router = useRouter()
-  const { user } = useSupabase()
+  const { user, supabase } = useSupabase()
   const [isLoading, setIsLoading] = useState(false)
   const [isPaymentOpen, setIsPaymentOpen] = useState(false)
   const [selectedPackage, setSelectedPackage] = useState<{tokens: number, price: number, name: string} | null>(null)
@@ -337,7 +337,7 @@ export default function BalancePage() {
       }
       const packId = packIdMap[pack.name]
 
-      const { data, error } = await supabase.functions.invoke<PaymentResponse>('create-payment', {
+      const { data, error } = await supabase.functions.invoke('create-payment', {
         body: {
           amount: pack.tokens.toString(),
           type: 'credits',

@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     }
 
     // Get active subscriptions
-    const activeSubscriptions = subscriptions?.filter(sub => sub.is_active) || []
+    const activeSubscriptions = subscriptions?.filter((sub: any) => sub.is_active) || []
 
     const result = {
       user_id: session.user.id,

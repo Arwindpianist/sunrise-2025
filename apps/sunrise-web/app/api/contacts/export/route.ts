@@ -72,7 +72,7 @@ export async function GET(request: Request) {
 
       csvContent = [
         headers.join(','),
-        ...contacts.map(contact => [
+        ...contacts.map((contact: any) => [
           `"${contact.first_name} ${contact.last_name || ''}".trim()`,
           `"${contact.first_name || ''}"`,
           `"${contact.last_name || ''}"`,
@@ -101,7 +101,7 @@ export async function GET(request: Request) {
 
       csvContent = [
         headers.join(','),
-        ...contacts.map(contact => [
+        ...contacts.map((contact: any) => [
           `"${contact.first_name || ''}"`,
           `"${contact.last_name || ''}"`,
           `"${contact.email || ''}"`,

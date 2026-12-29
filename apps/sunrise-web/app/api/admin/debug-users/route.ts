@@ -60,19 +60,19 @@ export async function GET() {
       excludedUserIds: EXCLUDED_USER_IDS,
       allUsers: {
         count: allUsers?.length || 0,
-        users: allUsers?.map(u => ({ id: u.id, email: u.email })) || []
+        users: allUsers?.map((u: any) => ({ id: u.id, email: u.email })) || []
       },
       filteredUsers: {
         count: filteredUsers?.length || 0,
-        users: filteredUsers?.map(u => ({ id: u.id, email: u.email })) || []
+        users: filteredUsers?.map((u: any) => ({ id: u.id, email: u.email })) || []
       },
       allSubscriptions: {
         count: allSubscriptions?.length || 0,
-        subscriptions: allSubscriptions?.map(s => ({ user_id: s.user_id, tier: s.tier })) || []
+        subscriptions: allSubscriptions?.map((s: any) => ({ user_id: s.user_id, tier: s.tier })) || []
       },
       filteredSubscriptions: {
         count: filteredSubscriptions?.length || 0,
-        subscriptions: filteredSubscriptions?.map(s => ({ user_id: s.user_id, tier: s.tier })) || []
+        subscriptions: filteredSubscriptions?.map((s: any) => ({ user_id: s.user_id, tier: s.tier })) || []
       }
     }), {
       headers: {

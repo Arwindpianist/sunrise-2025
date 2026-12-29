@@ -91,7 +91,7 @@ async function showLocalCheckInNotification(appName: string) {
   const options: NotificationOptions = {
     body: "Your free tokens are waiting. Check in now to keep your streak.",
     tag: CHECK_IN_NOTIFICATION_TAG,
-    renotify: true,
+    ...({ renotify: true } as NotificationOptions),
     data: { type: "daily_check_in", url: "/dashboard/check-in" },
     icon: "/favicon.svg",
   }

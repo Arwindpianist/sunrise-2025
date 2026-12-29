@@ -79,7 +79,7 @@ export async function GET(
     }
 
     // Transform the data to a cleaner format
-    const categories = assignments?.map(assignment => assignment.contact_categories).filter(Boolean) || []
+    const categories = assignments?.map((assignment: any) => assignment.contact_categories).filter(Boolean) || []
 
     return new NextResponse(
       JSON.stringify(categories),

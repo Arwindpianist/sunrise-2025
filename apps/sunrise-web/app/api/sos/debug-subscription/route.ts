@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     }
 
     // Get active subscriptions
-    const activeSubscriptions = subscriptions?.filter(sub => sub.is_active) || []
+    const activeSubscriptions = subscriptions?.filter((sub: any) => sub.is_active) || []
 
     // Check VAPID configuration
     const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
         total: subscriptions?.length || 0,
         active: activeSubscriptions.length,
         inactive: (subscriptions?.length || 0) - activeSubscriptions.length,
-        details: subscriptions?.map(sub => ({
+        details: subscriptions?.map((sub: any) => ({
           id: sub.id,
           endpoint: sub.endpoint.substring(0, 50) + '...',
           has_p256dh: !!sub.p256dh_key,

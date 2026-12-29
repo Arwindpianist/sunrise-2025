@@ -81,13 +81,13 @@ export async function GET(request: Request) {
 
     // Combine and format activities
     const activities = [
-      ...events.map(event => ({
+      ...events.map((event: any) => ({
         id: event.id,
         type: 'event_created',
         title: event.title,
         created_at: event.created_at,
       })),
-      ...contacts.map(contact => ({
+      ...contacts.map((contact: any) => ({
         id: contact.id,
         type: 'contact_added',
         title: contact.full_name,

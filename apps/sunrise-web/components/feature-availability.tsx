@@ -15,6 +15,7 @@ import {
   Clock,
   Zap
 } from "lucide-react"
+import { channelRate } from "@/lib/channel-rates"
 
 interface FeatureAvailabilityProps {
   className?: string
@@ -46,7 +47,7 @@ export default function FeatureAvailability({
       pro: true,
       enterprise: true,
       description: "Professional email campaigns with rich templates",
-      tokenCost: "1 token per email"
+      tokenCost: `${channelRate("email")} token per email`
     },
     {
       name: "Telegram Integration",
@@ -132,14 +133,14 @@ export default function FeatureAvailability({
       icon: MessageSquare,
       availableFor: "Pro, Enterprise",
       description: "Direct WhatsApp Business messaging",
-      tokenCost: "2 tokens per message"
+      tokenCost: `${channelRate("whatsapp")} tokens per message`
     },
     {
       name: "SMS Messaging",
       icon: TrendingUp,
       availableFor: "All plans",
       description: "Reliable SMS delivery",
-      tokenCost: "3 tokens per SMS"
+      tokenCost: `${channelRate("sms")} tokens per segment`
     },
     {
       name: "Signal Integration",

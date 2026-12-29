@@ -101,7 +101,7 @@ class PushNotificationManager {
       // Subscribe to push notifications
       this.subscription = await this.registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: vapidPublicKeyArray
+        applicationServerKey: vapidPublicKeyArray as BufferSource
       });
 
       console.log('Push subscription created successfully:', this.subscription);

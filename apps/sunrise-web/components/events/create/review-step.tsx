@@ -6,6 +6,7 @@ import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
 import { SKIP_REASONS, type ChannelLine } from "@/lib/channel-cost"
 import { CHANNEL_LABELS, isBroadcastChannel } from "@/lib/channel-rates"
+import { channelRate } from "@/lib/channel-rates"
 import { fetchAudienceChargePreview, type SendTokenCharge } from "@/lib/send-token-charge"
 import { cn } from "@/lib/utils"
 import { CHANNEL_ICONS } from "./channel-icons"
@@ -14,6 +15,31 @@ import type { CreateEventForm } from "./types"
 type Props = {
   value: CreateEventForm
   estimatedRecipients: number
+  /** Public demo: price the draft locally and do not call the signed-in preview API. */
+  demo?: boolean
+}
+
+function demoCharge(value: CreateEventForm, recipients: number): SendTokenCharge {
+  const lines = value.channels.map((channel) => {
+    const rate = channelRate(channel)
+    const units = channel === "discord" || channel === "slack" ? 1 : recipients
+    return {
+      channel,
+      recipients: channel === "discord" || channel === "slack" ? 1 : recipients,
+      units,
+      rate,
+      tokens: channel === "email" ? units * rate : 0,
+      previewOnly: channel !== "email",
+      skipped: [],
+    }
+  })
+  const tokens = lines.reduce((sum, line) => sum + line.tokens, 0)
+  return {
+    recipients,
+    tokens,
+    breakdown: { email: 0, whatsapp: 0, telegram: 0, sms: 0, discord: 0, slack: 0, ...Object.fromEntries(lines.map((line) => [line.channel, line.tokens])) },
+    channels: { lines, tokens, recipients },
+  }
 }
 
 const count = (n: number, word: string) => `${n.toLocaleString("en-MY")} ${word}${n === 1 ? "" : "s"}`
@@ -58,13 +84,18 @@ function ChannelRow({ line }: { line: ChannelLine }) {
   )
 }
 
-export default function ReviewStep({ value, estimatedRecipients }: Props) {
+export default function ReviewStep({ value, estimatedRecipients, demo = false }: Props) {
   const isSunset = useBrand() === "sunset"
-  const [charge, setCharge] = useState<SendTokenCharge | null>(null)
+  const [charge, setCharge] = useState<SendTokenCharge | null>(demo ? demoCharge(value, estimatedRecipients) : null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (demo) {
+      setFailed(false)
+      setCharge(demoCharge(value, estimatedRecipients))
+      return
+    }
     let cancelled = false
     setFailed(false)
     fetchAudienceChargePreview(value)
@@ -73,7 +104,7 @@ export default function ReviewStep({ value, estimatedRecipients }: Props) {
     return () => {
       cancelled = true
     }
-  }, [value, attempt])
+  }, [value, attempt, demo, estimatedRecipients])
 
   const rows: [string, string][] = [
     ["Title", value.title || "-"],
