@@ -213,7 +213,7 @@ export default function SunsetFlowDemo({ compact, className }: Props) {
               <div className="relative mx-auto w-full max-w-[min(100%,420px)] overflow-hidden rounded-2xl border border-border bg-card shadow-inner">
                 <iframe
                   title="Email preview"
-                  className="block h-[clamp(220px,36svh,340px)] w-full max-h-[min(52svh,380px)] border-0 bg-transparent sm:h-[clamp(240px,34svh,360px)]"
+                  className="block h-[clamp(340px,46svh,380px)] w-full border-0 bg-transparent"
                   srcDoc={wrapSunsetEmailPreview(form.emailTemplate, form.emailSubject)}
                   sandbox="allow-same-origin"
                   scrolling="no"

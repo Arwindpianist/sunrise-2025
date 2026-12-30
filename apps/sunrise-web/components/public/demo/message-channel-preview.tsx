@@ -87,7 +87,7 @@ export default function MessageChannelPreviewSection({
 
       <div key={previewKey} className={cn("mt-4", panelMotion)}>
         {channel === "email" ? (
-          <Card className="overflow-hidden border-orange-100 bg-white/95 p-4 shadow-sm motion-safe:transition-all motion-safe:duration-300">
+          <Card className="overflow-hidden border-border bg-card/95 p-4 shadow-sm motion-safe:transition-all motion-safe:duration-300">
             <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div className="grid gap-2">
                 <Label className="text-xs uppercase tracking-wide text-muted-foreground">Email design</Label>
@@ -96,7 +96,7 @@ export default function MessageChannelPreviewSection({
                   onValueChange={(v) => setEmailVariant(v as EmailPreviewVariant)}
                 >
                   <SelectTrigger
-                    className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-orange-200/80"
+                    className="w-full max-w-xs motion-safe:transition-all motion-safe:duration-200 hover:border-primary/40"
                     aria-label="Email template style"
                   >
                     <SelectValue placeholder="Template" />
@@ -117,7 +117,7 @@ export default function MessageChannelPreviewSection({
             </div>
             <div
               className={cn(
-                "relative overflow-hidden rounded-2xl border border-orange-100/80 bg-[#f6f8fc] shadow-inner",
+                "relative overflow-hidden rounded-2xl border border-border bg-muted shadow-inner",
                 "motion-safe:transition-[box-shadow] motion-safe:duration-300",
               )}
             >

@@ -132,7 +132,7 @@ function LoginForm() {
   }
 
   return (
-    <div className={isSunset ? "sunset-marketing flex items-start justify-center bg-background px-4 pt-6 pb-[calc(var(--cookie-banner-offset,0px)+1.5rem)] lg:min-h-screen lg:items-center lg:py-8" : "flex items-start justify-center bg-background px-4 pt-6 pb-[calc(var(--cookie-banner-offset,0px)+1.5rem)] lg:min-h-screen lg:items-center lg:bg-gradient-to-br lg:from-orange-50 lg:via-rose-50 lg:to-amber-50 lg:py-8"}>
+    <div className={isSunset ? "sunset-marketing flex items-start justify-center bg-background px-4 pt-6 pb-6 lg:min-h-screen lg:items-center lg:py-8" : "flex items-start justify-center bg-background px-4 pt-6 pb-6 lg:min-h-screen lg:items-center lg:bg-gradient-to-br lg:from-orange-50 lg:via-rose-50 lg:to-amber-50 lg:py-8"}>
       <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
         {/* Left side - Benefits */}
         <div className="hidden lg:block space-y-8">

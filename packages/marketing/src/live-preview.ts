@@ -38,15 +38,8 @@ export function withLiveChat(html: string, kind: "wa" | "tg", live?: LiveChatPre
 }
 
 /** Lets long real emails scroll inside the preview. */
-export function withLiveEmail(html: string, opts?: { subject?: string; guest?: string; keepTemplateColors?: boolean }): string {
+export function withLiveEmail(html: string, opts?: { subject?: string; guest?: string }): string {
   if (!opts) return html
-  // Real templates carry their own backgrounds, so drop the demo text colours.
-  if (opts.keepTemplateColors) {
-    html = html
-      .replace(/(\.email-preview > div [^{]*\{[^}]*?)color:[^;]*;/, "$1")
-      .replace(/(\.email-preview > div p \{[^}]*?)color:[^;]*;/, "$1")
-      .replace(/\.email-preview > div p strong \{[^}]*\}/, ".email-preview > div p strong { font-weight: 600; } .email-preview { background: #fff; color: #222; }")
-  }
   let out = swap(
     html,
     /<\/style>/,

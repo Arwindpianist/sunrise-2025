@@ -116,10 +116,10 @@ export default function PlaygroundAccountTools() {
 
   return (
     <div className="flex flex-col gap-8">
-      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-orange-100 shadow-md"}>
+      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-border shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <Zap className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-primary"} />
+            <Zap className="h-5 w-5 text-primary" />
             Workspace shortcuts
           </CardTitle>
           <CardDescription>
@@ -129,7 +129,7 @@ export default function PlaygroundAccountTools() {
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Button
-              className={isSunset ? "h-12 bg-primary text-primary-foreground hover:bg-primary/90 sm:h-14" : "h-12 bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] sm:h-14"}
+              className="h-12 bg-primary text-primary-foreground hover:bg-[var(--color-primary-hover)] sm:h-14"
               asChild
             >
               <Link href="/register">
@@ -137,26 +137,26 @@ export default function PlaygroundAccountTools() {
                 {isSunset ? "Create Memorial Notice" : "Create Event"}
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
+            <Button variant="outline" className="h-12 border-primary/35 text-primary sm:h-14" asChild>
               <Link href="/register">
                 <Users className="mr-2 h-4 w-4" />
                 Contacts
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
+            <Button variant="outline" className="h-12 border-primary/35 text-primary sm:h-14" asChild>
               <Link href="/register">
                 <Coins className="mr-2 h-4 w-4" />
                 Balance
               </Link>
             </Button>
-            <Button variant="outline" className={isSunset ? "h-12 border-primary/35 text-primary sm:h-14" : "h-12 border-orange-300 text-primary sm:h-14"} asChild>
+            <Button variant="outline" className="h-12 border-primary/35 text-primary sm:h-14" asChild>
               <Link href="/register">
                 <Calendar className="mr-2 h-4 w-4" />
                 {isSunset ? "All Notices" : "All Events"}
               </Link>
             </Button>
             <Button
-              className="h-12 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 sm:h-14"
+              className="h-12 bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:h-14"
               type="button"
               onClick={() => mockAction("Emergency SOS")}
             >
@@ -167,10 +167,10 @@ export default function PlaygroundAccountTools() {
         </CardContent>
       </Card>
 
-      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-amber-100 shadow-md"}>
+      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-border shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <Coins className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-amber-600"} />
+            <Coins className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-warning"} />
             Token wallet lab
           </CardTitle>
           <CardDescription>
@@ -195,7 +195,7 @@ export default function PlaygroundAccountTools() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="tok-bal">
-                Wallet balance: <span className={cn("font-semibold", isSunset ? "text-primary" : "text-primary")}>{balance}</span>
+                Wallet balance: <span className="font-semibold text-primary">{balance}</span>
               </Label>
               <input
                 id="tok-bal"
@@ -204,11 +204,11 @@ export default function PlaygroundAccountTools() {
                 max={maxSlide}
                 value={balance}
                 onChange={(e) => setBalance(Number(e.target.value))}
-                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-stone-400 accent-primary"
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-muted-foreground/50 accent-primary"
               />
             </div>
-            <div className={isSunset ? "rounded-xl border border-primary/35 bg-primary/10 p-4 text-sm text-foreground" : "rounded-xl border border-orange-100 bg-orange-50/50 p-4 text-sm"}>
-              <p className={isSunset ? "font-medium text-foreground" : "font-medium text-gray-900"}>Allowance snapshot</p>
+            <div className={isSunset ? "rounded-xl border border-primary/35 bg-primary/10 p-4 text-sm text-foreground" : "rounded-xl border border-border bg-brand-soft p-4 text-sm text-foreground"}>
+              <p className="font-medium text-foreground">Allowance snapshot</p>
               <p className="mt-1 text-muted-foreground">
                 {limitInfo.remainingTokens === -1 ? (
                   <>
@@ -224,7 +224,7 @@ export default function PlaygroundAccountTools() {
               </p>
               <Progress value={Math.min(100, limitInfo.percentageUsed || 0)} className="mt-3 h-2" />
               {limitInfo.isNearLimit ? (
-                <p className={isSunset ? "mt-2 text-xs text-primary" : "mt-2 text-xs text-amber-800"}>
+                <p className={isSunset ? "mt-2 text-xs text-primary" : "mt-2 rounded-md bg-pill-busy px-2 py-1 text-xs text-pill-busy-foreground"}>
                   Approaching plan envelope; top up or upgrade in product.
                 </p>
               ) : null}
@@ -235,15 +235,15 @@ export default function PlaygroundAccountTools() {
             </div>
           </div>
           <div>
-            <p className={isSunset ? "mb-2 text-sm font-medium text-foreground" : "mb-2 text-sm font-medium text-gray-900"}>Tokens per send (channel weights)</p>
+            <p className="mb-2 text-sm font-medium text-foreground">Tokens per send (channel weights)</p>
             <ul className="space-y-2">
               {channelRows.map((row) => (
                 <li
                   key={row.key}
-                  className={isSunset ? "flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm" : "flex items-center justify-between rounded-lg border border-gray-100 bg-white px-3 py-2 text-sm"}
+                  className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm"
                 >
                   <span>{row.label}</span>
-                  <span className={isSunset ? "font-mono text-xs text-primary" : "font-mono text-xs text-primary"}>
+                  <span className="font-mono text-xs text-primary">
                     {channelRate(row.key)} token{channelRate(row.key) === 1 ? "" : "s"} / {row.unit}
                   </span>
                 </li>
@@ -253,10 +253,10 @@ export default function PlaygroundAccountTools() {
         </CardContent>
       </Card>
 
-      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-indigo-100 shadow-md"}>
+      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-border shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <Layers className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-indigo-600"} />
+            <Layers className="h-5 w-5 text-primary" />
             Discord & Slack payloads
           </CardTitle>
           <CardDescription>
@@ -302,7 +302,7 @@ export default function PlaygroundAccountTools() {
                   </dl>
                 ) : null}
                 {discordPreview.embeds[0].footer?.text ? (
-                  <p className="mt-3 text-[11px] text-[#72767d]">{discordPreview.embeds[0].footer.text}</p>
+                  <p className="mt-3 text-[11px] text-[#a3a6aa]">{discordPreview.embeds[0].footer.text}</p>
                 ) : null}
               </div>
             ) : null}
@@ -323,28 +323,20 @@ export default function PlaygroundAccountTools() {
             </Select>
             {slackPreview?.blocks ? (
               <div
-                className={cn(
-                  "space-y-2 rounded-lg border p-3 font-sans text-sm shadow-inner",
-                  isSunset
-                    ? "border-border bg-[#1a1d21] ring-1 ring-primary/15"
-                    : "border-gray-200 bg-white",
-                )}
+                className="space-y-2 rounded-lg border border-border bg-card p-3 font-sans text-sm shadow-inner"
               >
                 {slackPreview.text ? (
-                  <p className={cn("text-[12px] italic", isSunset ? "text-[#9ea3a8]" : "text-muted-foreground")}>
+                  <p className="text-[12px] italic text-muted-foreground">
                     {slackPreview.text}
                   </p>
                 ) : null}
                 {slackPreview.blocks.slice(0, 8).map((block, i) => (
                   <div
                     key={i}
-                    className={cn(
-                      "rounded-md p-2 text-[13px]",
-                      isSunset ? "bg-[#2c2d30] text-[#e8e8e8]" : "bg-[#f8f8f8] text-gray-900",
-                    )}
+                    className="rounded-md bg-muted p-2 text-[13px] text-foreground"
                   >
                     {block.type === "header" && block.text?.text ? (
-                      <p className={cn("font-bold", isSunset && "text-[#f8f8f2]")}>{block.text.text}</p>
+                      <p className="font-bold">{block.text.text}</p>
                     ) : null}
                     {block.type === "section" && block.text?.text ? (
                       <p className="whitespace-pre-wrap text-[13px] leading-relaxed">{block.text.text}</p>
@@ -354,10 +346,7 @@ export default function PlaygroundAccountTools() {
                         {block.fields.map((f, j) => (
                           <div key={j}>
                             <dt
-                              className={cn(
-                                "text-[11px] font-semibold",
-                                isSunset ? "text-[#bd93f9]" : "text-gray-600",
-                              )}
+                              className="text-[11px] font-semibold text-muted-foreground"
                             >
                               {f.text}
                             </dt>
@@ -366,13 +355,13 @@ export default function PlaygroundAccountTools() {
                       </dl>
                     ) : null}
                     {block.type !== "header" && block.type !== "section" ? (
-                      <span className={cn("text-[11px]", isSunset ? "text-[#6272a4]" : "text-muted-foreground")}>
+                      <span className="text-[11px] text-muted-foreground">
                         {block.type}
                       </span>
                     ) : null}
                   </div>
                 ))}
-                <p className={cn("text-[11px]", isSunset ? "text-[#6272a4]" : "text-muted-foreground")}>
+                <p className="text-[11px] text-muted-foreground">
                   Showing the first blocks; live sends include the full kit.
                 </p>
               </div>
@@ -381,10 +370,10 @@ export default function PlaygroundAccountTools() {
         </CardContent>
       </Card>
 
-      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-gray-200 shadow-md"}>
+      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-md" : "border-border shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <Crown className={isSunset ? "h-5 w-5 text-primary" : "h-5 w-5 text-purple-600"} />
+            <Crown className="h-5 w-5 text-primary" />
             Capability matrix
           </CardTitle>
           <CardDescription>How features map to plans; identical framing as subscription tooling.</CardDescription>
@@ -394,18 +383,18 @@ export default function PlaygroundAccountTools() {
         </CardContent>
       </Card>
 
-      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-inner" : "border-blue-100 bg-blue-50/40 shadow-inner"}>
+      <Card className={isSunset ? "sunset-panel border-border bg-card/85 shadow-inner" : "border-border bg-brand-soft shadow-inner"}>
         <CardContent className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <Send className={isSunset ? "mt-0.5 h-5 w-5 shrink-0 text-primary" : "mt-0.5 h-5 w-5 shrink-0 text-blue-600"} />
+            <Send className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <div>
-              <p className={isSunset ? "font-medium text-foreground" : "font-medium text-gray-900"}>Help centre</p>
+              <p className="font-medium text-foreground">Help centre</p>
               <p className="text-sm text-muted-foreground">
                 Signed-in users get the floating help entry; same destination as here.
               </p>
             </div>
           </div>
-          <Button variant="outline" className={isSunset ? "shrink-0 border-primary/35 text-primary hover:bg-primary/10" : "shrink-0 border-blue-200 bg-white"} asChild>
+          <Button variant="outline" className="shrink-0 border-primary/35 bg-card text-primary hover:bg-brand-soft" asChild>
             <Link href="/help">
               <LifeBuoy className="mr-2 h-4 w-4" />
               Open help

@@ -202,7 +202,7 @@ export default async function RootLayout({
         <AuthProvider>
           <SupabaseProvider>
             <UserProfileProvider>
-            <div className="flex flex-col min-h-screen">
+            <div className="flex flex-col min-h-screen pb-[var(--cookie-banner-offset,0px)]">
               <a
                 href="#main-content"
                 className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
@@ -211,7 +211,7 @@ export default async function RootLayout({
               </a>
               {featureFlags.showUpgradeNotice && <UpgradeNoticeBanner />}
               <Header />
-              <main id="main-content" className="flex-1 pb-[var(--cookie-banner-offset,0px)]" tabIndex={-1}>{children}</main>
+              <main id="main-content" className="flex-1" tabIndex={-1}>{children}</main>
               <ConditionalFooter />
             </div>
             {featureFlags.enablePwaGlobal && <PWAInstallBanner />}

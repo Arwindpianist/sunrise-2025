@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/select"
 import { toast } from "@/components/ui/use-toast"
 import { DEMO_CATEGORIES } from "@/lib/sunrise-demo-data"
+import { cn } from "@/lib/utils"
+import { demoCategoryTone } from "./contact-board-demo"
 
 type Props = {
   className?: string
@@ -58,7 +60,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
     <Card className={className}>
       <CardHeader>
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-orange-100 p-2">
+          <div className="rounded-lg bg-brand-soft-strong p-2">
             <Link2 className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -84,13 +86,13 @@ export default function ContactLinkFormDemo({ className }: Props) {
           <p className="text-xs text-muted-foreground">Lowercase letters, numbers, and hyphens. Shown in your public URL.</p>
         </div>
 
-        <div className="rounded-xl border border-dashed border-orange-200 bg-orange-50/50 p-4 motion-safe:transition-all motion-safe:duration-300">
-          <p className="text-xs font-medium uppercase tracking-wide text-orange-800">Your link would look like</p>
+        <div className="rounded-xl border border-dashed border-primary/30 bg-brand-soft p-4 motion-safe:transition-all motion-safe:duration-300">
+          <p className="text-xs font-medium uppercase tracking-wide text-primary">Your link would look like</p>
           <div
             key={shareUrl}
             className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
           >
-            <code className="break-all text-sm text-orange-900">{shareUrl}</code>
+            <code className="break-all text-sm text-foreground">{shareUrl}</code>
             <Button type="button" variant="outline" size="sm" className="shrink-0 gap-1" disabled>
               <ExternalLink className="h-3.5 w-3.5" />
               Open (demo)
@@ -120,7 +122,7 @@ export default function ContactLinkFormDemo({ className }: Props) {
                 {DEMO_CATEGORIES.map((cat) => (
                   <SelectItem key={cat.id} value={cat.id}>
                     <span className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                      <span className={cn("h-2 w-2 rounded-full", demoCategoryTone(cat.id).dot)} />
                       {cat.name}
                     </span>
                   </SelectItem>

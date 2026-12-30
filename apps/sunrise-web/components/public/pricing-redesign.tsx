@@ -120,9 +120,10 @@ export default function PricingRedesign({
         <div className={isSunset ? "sunset-hero-glow-a absolute -left-24 top-20 h-72 w-72 rounded-full blur-3xl" : "absolute -left-24 top-20 h-72 w-72 rounded-full bg-brand-soft blur-3xl"} />
         <div className={isSunset ? "sunset-hero-glow-b absolute right-0 top-1/3 h-64 w-64 rounded-full blur-3xl" : "absolute right-0 top-1/3 h-64 w-64 rounded-full bg-brand-soft blur-3xl"} />
       </div>
-      <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-4 sm:px-6 sm:pt-14 lg:py-20">
         <div className="text-center">
-          <div className="mb-2 flex items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 sm:flex-col sm:gap-2">
+          <div className="flex items-center justify-center gap-2">
             {isSunset ? (
               <Sunset className="h-5 w-5 text-primary" />
             ) : (
@@ -135,19 +136,21 @@ export default function PricingRedesign({
           <Badge variant="outline" className="border-border bg-brand-soft text-primary">
             {isSunset ? "Memorial messaging pricing" : "Plans, tokens, and launch rates"}
           </Badge>
-          <h1 className="mt-4 text-4xl font-black tracking-tight text-foreground sm:text-6xl">
+          </div>
+          <h1 className="mt-2 text-balance text-2xl font-black leading-tight tracking-tight text-foreground sm:mt-4 sm:text-6xl">
             {isSunset ? "Flexible pricing for thoughtful memorial communication" : "Flexible pricing for modern event teams"}
           </h1>
-          <p className="mx-auto mt-4 max-w-3xl text-base text-muted-foreground sm:text-lg">
+          <p className="mx-auto mt-2 max-w-3xl text-sm text-muted-foreground sm:mt-4 sm:text-lg">
             {isSunset
               ? "Keep one shared wallet with Sunrise while using Sunset-specific memorial templates, flows, and channel economics."
               : "Subscribe for better token value and unlock richer messaging tools on paid plans."}
           </p>
         </div>
 
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
+        <div className="flex flex-col">
+        <div className="order-last mt-4 grid gap-2 sm:order-none sm:mt-6 sm:gap-3 md:grid-cols-3">
           {[
-            { icon: ShieldCheck, text: "Transparent token value by plan", color: "text-green-600" },
+            { icon: ShieldCheck, text: "Transparent token value by plan", color: "text-success" },
             {
               icon: Sparkles,
               text: isSunset ? "Built for memorials and remembrance" : "Built for celebrations and campaigns",
@@ -160,28 +163,29 @@ export default function PricingRedesign({
               className={isSunset ? "sunset-panel rounded-2xl border border-border bg-card/80 p-3 text-sm text-muted-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md" : "rounded-2xl border border-border bg-card/80 p-3 text-sm text-foreground shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-md"}
             >
               <div className="flex items-center gap-2">
-                <item.icon className={`h-4 w-4 ${isSunset ? "text-primary" : item.color}`} />
+                <item.icon className={`h-4 w-4 shrink-0 ${isSunset ? "text-primary" : item.color}`} />
                 {item.text}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <div className="rounded-[12px] border border-border bg-brand-soft p-4 text-sm text-foreground">
-            <p className="font-semibold">Weighted token burn model</p>
-            <p className="mt-2">Email/Telegram/Slack/Discord: {emailTokens} token per message</p>
+        <div className="mt-3 grid gap-3 sm:mt-6 sm:gap-4 md:grid-cols-2">
+          <div className="rounded-[12px] border border-border bg-brand-soft p-3 text-[13px] leading-[1.4] text-foreground sm:p-4 sm:text-sm">
+            <p className="text-sm font-semibold">Weighted token burn model</p>
+            <p className="mt-1 sm:mt-2">Email/Telegram/Slack/Discord: {emailTokens} token per message</p>
             <p>WhatsApp: {whatsappTokens} tokens per message</p>
             <p>SMS: {smsTokens} tokens per segment</p>
-            <p className="mt-2">These token rates are the same on Basic, Pro, and Enterprise. A higher plan never costs more tokens per message.</p>
-            <p>Existing wallet balances stay as they are. WhatsApp and SMS use these rates when those channels are turned on.</p>
+            <p className="mt-1.5 sm:mt-2">These token rates are the same on Basic, Pro, and Enterprise. A higher plan never costs more tokens per message.</p>
+            <p className="mt-1 sm:mt-0">Existing wallet balances stay as they are. WhatsApp and SMS use these rates when those channels are turned on.</p>
           </div>
-          <div className="rounded-[12px] border border-border bg-card p-4 text-sm text-muted-foreground shadow-[var(--shadow-card)]">
+          <div className="rounded-[12px] border border-border bg-card p-3 text-sm text-muted-foreground shadow-[var(--shadow-card)] sm:p-4">
             <p className="font-semibold">How this helps your workflow</p>
             <p className="mt-2">One subscription gives you included monthly tokens.</p>
             <p>Every channel uses the same wallet with clear per-channel multipliers.</p>
             <p>You scale instantly by topping up tokens only when needed.</p>
           </div>
+        </div>
         </div>
 
         <section className={isSunset ? "sunset-panel mt-8 rounded-2xl border border-border bg-card/85 p-5 shadow-sm" : "mt-8 rounded-2xl border border-border bg-card p-5 shadow-sm"}>
@@ -322,7 +326,7 @@ export default function PricingRedesign({
                       <ul className="space-y-2">
                         {plan.features.map((feature) => (
                           <li key={feature} className={isSunset ? "flex items-start gap-2 text-sm text-muted-foreground" : "flex items-start gap-2 text-sm text-foreground"}>
-                            <Check className={isSunset ? "mt-0.5 h-4 w-4 text-primary" : "mt-0.5 h-4 w-4 text-green-500"} />
+                            <Check className={isSunset ? "mt-0.5 h-4 w-4 shrink-0 text-primary" : "mt-0.5 h-4 w-4 shrink-0 text-success"} />
                             {brandFeature(feature)}
                           </li>
                         ))}

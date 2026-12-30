@@ -68,20 +68,23 @@ export default function GDPRBanner() {
       document.body.classList.remove("cookie-banner-open")
       return
     }
+    const banner = document.getElementById("cookie-banner")
     const apply = () => {
-      const banner = document.getElementById("cookie-banner")
-      const height = banner?.offsetHeight ?? 88
+      const height = banner ? Math.ceil(banner.getBoundingClientRect().height) : 88
       root.style.setProperty(BANNER_HEIGHT_VAR, `${height}px`)
       document.body.classList.add("cookie-banner-open")
     }
     apply()
+    const observer = banner && typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null
+    if (banner) observer?.observe(banner)
     window.addEventListener("resize", apply)
     return () => {
+      observer?.disconnect()
       window.removeEventListener("resize", apply)
       root.style.removeProperty(BANNER_HEIGHT_VAR)
       document.body.classList.remove("cookie-banner-open")
     }
-  }, [showBanner, showSettings])
+  }, [showBanner])
 
   const acceptAll = () => {
     const preferences = {
@@ -133,7 +136,7 @@ export default function GDPRBanner() {
         id="cookie-banner"
         className={cn(
           "cookie-banner fixed bottom-0 left-0 right-0 z-40 max-h-24 overflow-hidden border-t border-border px-3 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-card)] sm:max-h-none sm:overflow-visible sm:py-2",
-          isSunset ? "sunset-panel bg-card/95" : "bg-card/95",
+          "bg-card",
         )}
       >
         <div className="container mx-auto max-w-6xl">

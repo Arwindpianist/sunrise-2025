@@ -153,10 +153,10 @@ export default function PlaygroundSosPwaSection() {
 
   return (
     <>
-      <Card className={isSunset ? "sunset-panel overflow-hidden border-border bg-card/85 shadow-md" : "overflow-hidden border-red-100 bg-gradient-to-br from-white to-red-50/30 shadow-md"}>
+      <Card className={isSunset ? "sunset-panel overflow-hidden border-border bg-card/85 shadow-md" : "overflow-hidden border-border bg-gradient-to-br from-card to-brand-soft shadow-md"}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
-            <AlertTriangle className={isSunset ? "h-6 w-6 text-primary" : "h-6 w-6 text-red-500"} />
+            <AlertTriangle className={isSunset ? "h-6 w-6 text-primary" : "h-6 w-6 text-destructive"} />
             Emergency SOS & install tools
           </CardTitle>
           <CardDescription>
@@ -168,7 +168,7 @@ export default function PlaygroundSosPwaSection() {
             <div
               className={cn(
                 "flex items-center gap-1 rounded-full px-2 py-1 text-xs",
-                isOnline ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800",
+                isOnline ? "bg-suggest-bg text-suggest-fg" : "bg-destructive/10 text-destructive",
               )}
             >
               {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
@@ -178,12 +178,10 @@ export default function PlaygroundSosPwaSection() {
               className={cn(
                 "flex items-center gap-1 rounded-full px-2 py-1 text-xs",
                 isPWAInstalled
-                  ? isSunset
-                    ? "bg-primary/15 text-primary"
-                    : "bg-blue-100 text-blue-800"
+                  ? "bg-pill-travel text-pill-travel-foreground"
                   : isSunset
                     ? "bg-muted text-muted-foreground"
-                    : "bg-orange-100 text-orange-800",
+                    : "bg-brand-soft-strong text-primary-hover",
               )}
             >
               <Smartphone className="h-3 w-3" />
@@ -193,12 +191,12 @@ export default function PlaygroundSosPwaSection() {
               className={cn(
                 "flex items-center gap-1 rounded-full px-2 py-1 text-xs",
                 notificationPermission === "granted"
-                  ? "bg-green-100 text-green-800"
+                  ? "bg-suggest-bg text-suggest-fg"
                   : notificationPermission === "denied"
-                    ? "bg-red-100 text-red-800"
+                    ? "bg-destructive/10 text-destructive"
                     : isSunset
                       ? "bg-muted text-muted-foreground"
-                      : "bg-amber-100 text-amber-900",
+                      : "bg-pill-busy text-pill-busy-foreground",
               )}
             >
               <Bell className="h-3 w-3" />
@@ -219,7 +217,7 @@ export default function PlaygroundSosPwaSection() {
               variant="outline"
               size="sm"
               type="button"
-              className={isSunset ? "border-primary/35 text-primary hover:bg-primary/10" : "border-blue-200 text-blue-700 hover:bg-blue-50"}
+              className="border-primary/35 text-primary hover:bg-brand-soft"
               onClick={() => setShowPwaGuide(true)}
             >
               <Download className="mr-1 h-3 w-3" />
@@ -233,12 +231,12 @@ export default function PlaygroundSosPwaSection() {
                 type="button"
                 className={cn(
                   "relative h-32 w-32 rounded-full border-4 transition-all duration-200 ease-out sm:h-40 sm:w-40",
-                  "focus:outline-none focus:ring-4 focus:ring-red-300",
+                  "focus:outline-none focus:ring-4 focus:ring-destructive/40",
                   isPressed
-                    ? "scale-95 border-red-700 bg-red-600 shadow-lg"
+                    ? "scale-95 border-destructive/60 bg-destructive text-destructive-foreground shadow-lg"
                     : isTriggering || cooldownTime > 0
-                      ? "cursor-not-allowed border-gray-500 bg-gray-400"
-                      : "border-red-600 bg-red-500 shadow-md hover:scale-105 hover:border-red-700 hover:bg-red-600",
+                      ? "cursor-not-allowed border-border bg-muted text-muted-foreground"
+                      : "border-destructive/60 bg-destructive text-destructive-foreground shadow-md hover:scale-105 hover:border-destructive",
                 )}
                 onMouseDown={handlePressStart}
                 onMouseUp={handlePressEnd}
@@ -248,17 +246,17 @@ export default function PlaygroundSosPwaSection() {
                 disabled={isTriggering || cooldownTime > 0}
               >
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <AlertTriangle className="h-12 w-12 text-white sm:h-16 sm:w-16" />
+                  <AlertTriangle className="h-12 w-12 sm:h-16 sm:w-16" />
                 </div>
                 {isPressed ? (
                   <svg className="absolute inset-0 h-full w-full -rotate-90 transform" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="4" />
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="4" />
                     <circle
                       cx="50"
                       cy="50"
                       r="45"
                       fill="none"
-                      stroke="white"
+                      stroke="currentColor"
                       strokeWidth="4"
                       strokeDasharray={`${2 * Math.PI * 45}`}
                       strokeDashoffset={`${2 * Math.PI * 45 * (1 - pressProgress / 100)}`}
@@ -269,7 +267,7 @@ export default function PlaygroundSosPwaSection() {
                 ) : null}
               </button>
               {isPressed ? (
-                <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-sm font-medium text-red-700">
+                <p className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-sm font-medium text-destructive">
                   {Math.round(pressProgress)}%, keep holding…
                 </p>
               ) : null}

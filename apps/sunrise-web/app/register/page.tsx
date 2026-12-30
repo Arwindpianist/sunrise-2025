@@ -260,13 +260,14 @@ export default function RegisterPage() {
               </Field>
 
               <div className="space-y-4">
-                <div className="flex items-center space-x-2">
+                <div className="flex min-h-11 items-center gap-3">
                   <Checkbox
                     id="terms"
+                    className="tap-checkbox border-muted-foreground size-5"
                     checked={formData.agreeToTerms}
                     onCheckedChange={(checked) => handleInputChange("agreeToTerms", checked as boolean)}
                   />
-                  <Label htmlFor="terms" className="text-sm">
+                  <Label htmlFor="terms" className="block min-w-0 flex-1 cursor-pointer text-sm leading-snug">
                     I agree to the{" "}
                     <Link href="/terms" className={isSunset ? "text-primary hover:underline" : "text-primary hover:underline"}>
                       Terms of Service
@@ -278,56 +279,56 @@ export default function RegisterPage() {
                   </Label>
                 </div>
 
-                <div className="space-y-3 rounded-lg border border-border bg-brand-soft p-4">
+                <div className="space-y-2 rounded-lg border border-border bg-brand-soft p-4">
                   <h4 className="text-sm font-semibold text-foreground">Data Processing Consent (PDPA Compliance)</h4>
                   
-                  <div className="flex items-start space-x-2">
+                  <div className="flex items-start gap-3">
                     <Checkbox
                       id="dataProcessing"
                       checked={formData.consentDataProcessing}
                       onCheckedChange={(checked) => handleInputChange("consentDataProcessing", checked as boolean)}
-                      className="mt-0.5"
+                      className="tap-checkbox border-muted-foreground mt-1.5 size-5"
                     />
-                    <Label htmlFor="dataProcessing" className="text-sm leading-snug text-foreground">
+                    <Label htmlFor="dataProcessing" className="block min-h-11 min-w-0 flex-1 cursor-pointer py-1.5 text-sm leading-5 text-foreground">
                       <span className="block font-semibold">Required:</span>
                       I consent to the processing of my personal data to provide {isSunset ? "Sunset" : "Sunrise"} services
                     </Label>
                   </div>
 
-                  <div className="flex items-start space-x-2">
+                  <div className="flex items-start gap-3">
                     <Checkbox
                       id="marketing"
                       checked={formData.consentMarketing}
                       onCheckedChange={(checked) => handleInputChange("consentMarketing", checked as boolean)}
-                      className="mt-0.5"
+                      className="tap-checkbox border-muted-foreground mt-1.5 size-5"
                     />
-                    <Label htmlFor="marketing" className="text-sm leading-snug text-foreground">
+                    <Label htmlFor="marketing" className="block min-h-11 min-w-0 flex-1 cursor-pointer py-1.5 text-sm leading-5 text-foreground">
                       <span className="block font-semibold">Optional:</span>
                       I consent to receive marketing communications and promotional emails
                     </Label>
                   </div>
 
-                  <div className="flex items-start space-x-2">
+                  <div className="flex items-start gap-3">
                     <Checkbox
                       id="analytics"
                       checked={formData.consentAnalytics}
                       onCheckedChange={(checked) => handleInputChange("consentAnalytics", checked as boolean)}
-                      className="mt-0.5"
+                      className="tap-checkbox border-muted-foreground mt-1.5 size-5"
                     />
-                    <Label htmlFor="analytics" className="text-sm leading-snug text-foreground">
+                    <Label htmlFor="analytics" className="block min-h-11 min-w-0 flex-1 cursor-pointer py-1.5 text-sm leading-5 text-foreground">
                       <span className="block font-semibold">Optional:</span>
                       I consent to analytics and performance monitoring to improve services
                     </Label>
                   </div>
 
-                  <div className="flex items-start space-x-2">
+                  <div className="flex items-start gap-3">
                     <Checkbox
                       id="thirdParty"
                       checked={formData.consentThirdParty}
                       onCheckedChange={(checked) => handleInputChange("consentThirdParty", checked as boolean)}
-                      className="mt-0.5"
+                      className="tap-checkbox border-muted-foreground mt-1.5 size-5"
                     />
-                    <Label htmlFor="thirdParty" className="text-sm leading-snug text-foreground">
+                    <Label htmlFor="thirdParty" className="block min-h-11 min-w-0 flex-1 cursor-pointer py-1.5 text-sm leading-5 text-foreground">
                       <span className="block font-semibold">Optional:</span>
                       I consent to data sharing with third-party service providers
                     </Label>

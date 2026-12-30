@@ -24,18 +24,22 @@ function escapeHtml(s: string) {
     .replace(/"/g, "&quot;")
 }
 
-/** Sunset mail-client chrome for memorial email previews (Dracula-aligned). */
+/**
+ * Sunset mail-client chrome for memorial email previews.
+ * The chrome is dark; the message keeps the template's own light-background colours.
+ * Colours below are defaults only, so inline template styles always win.
+ */
 export function wrapSunsetEmailPreview(innerHtml: string, subject: string, live?: { guest?: string }): string {
-  return withLiveEmail(emailChrome(innerHtml, subject), live && { ...live, keepTemplateColors: true })
+  return withLiveEmail(emailChrome(innerHtml, subject), live)
 }
 
 function emailChrome(innerHtml: string, subject: string): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/><style>
     html, body { height: 100%; margin: 0; overflow: hidden; -webkit-text-size-adjust: 100%; }
     .g-root { display: flex; flex-direction: column; height: 100%; max-height: 100%; background: #282a36; color: #f8f8f2; }
-    .g-top { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #21222c; border-bottom: 1px solid #44475a; font-size: 11px; color: #6272a4; }
+    .g-top { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #21222c; border-bottom: 1px solid #44475a; font-size: 11px; color: #b4bde0; }
     .g-subject { flex-shrink: 0; padding: 8px 12px; background: #21222c; font-size: 12px; font-weight: 600; color: #f8f8f2; border-bottom: 1px solid #44475a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .g-meta { flex-shrink: 0; padding: 6px 12px; font-size: 10px; color: #6272a4; background: #21222c; border-bottom: 1px solid #44475a; }
+    .g-meta { flex-shrink: 0; padding: 6px 12px; font-size: 10px; color: #b4bde0; background: #21222c; border-bottom: 1px solid #44475a; }
     .fit-area {
       flex: 1;
       min-height: 0;
@@ -54,7 +58,8 @@ function emailChrome(innerHtml: string, subject: string): string {
       overflow: hidden !important;
       border-radius: 12px;
       box-shadow: 0 4px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-      background: #343746;
+      background: #f6f5f8;
+      color: #2e2a36;
       border: 1px solid #44475a;
       display: flex;
       flex-direction: column;
@@ -74,22 +79,23 @@ function emailChrome(innerHtml: string, subject: string): string {
       line-height: 1.25 !important;
       margin: 0 0 clamp(6px, 1.5vmin, 10px) !important;
       font-weight: 700 !important;
-      color: #f8f8f2 !important;
     }
     .email-preview > div p {
       font-size: clamp(10px, 3vmin, 12px) !important;
       line-height: 1.45 !important;
       margin: clamp(4px, 1vmin, 8px) 0 !important;
-      color: #e2e2e8 !important;
     }
-    .email-preview > div p strong { color: #bd93f9; font-weight: 600; }
-    .email-preview > div .sig { margin-top: 12px; font-size: 11px; color: #6272a4 !important; }
+    :where(.email-preview > div:not([style*="color"])) h1 { color: #4a4458; }
+    :where(.email-preview > div:not([style*="color"])) p { color: #3d3849; }
+    .email-preview > div p strong { font-weight: 600; }
+    .email-preview > div .sig { margin-top: 12px; font-size: 11px; }
+    :where(.email-preview > div) .sig { color: #5b556b; }
   </style></head><body>
   <div class="g-root">
     <div class="g-top">
       <span aria-hidden="true">&#9776;</span>
       <span>Inbox</span>
-      <span style="opacity:.5">/</span>
+      <span aria-hidden="true">/</span>
       <span style="color:#bd93f9;font-weight:500">Sunset</span>
     </div>
     <div class="g-subject">${escapeHtml(subject)}</div>
@@ -205,7 +211,7 @@ function buildMemorialWhatsappChannelPreviewHtmlDemo(): string {
       width: clamp(34px, 10vmin, 42px);
       height: clamp(34px, 10vmin, 42px);
       border-radius: 50%;
-      background: linear-gradient(145deg, #6272a4, #44475a);
+      background: linear-gradient(145deg, #56648f, #44475a);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -251,7 +257,7 @@ function buildMemorialWhatsappChannelPreviewHtmlDemo(): string {
       line-height: 1.42;
     }
     .wa-bubble strong { display: block; font-size: clamp(12px, 3.4vmin, 14px); margin-bottom: 4px; font-weight: 600; }
-    .wa-meta { margin-top: 6px; font-size: clamp(9px, 2.6vmin, 11px); opacity: .88; color: #bcc6d4; }
+    .wa-meta { margin-top: 6px; font-size: clamp(9px, 2.6vmin, 11px); color: #d0d8e3; }
     .wa-foot {
       flex-shrink: 0;
       display: flex;
@@ -263,7 +269,7 @@ function buildMemorialWhatsappChannelPreviewHtmlDemo(): string {
       font-size: clamp(11px, 3vmin, 13px);
       color: #8696a0;
     }
-    .wa-input-fake { flex: 1; background: #2a3942; border-radius: 20px; padding: 8px 14px; font-size: clamp(11px, 3vmin, 13px); color: #8696a0; }
+    .wa-input-fake { flex: 1; background: #2a3942; border-radius: 20px; padding: 8px 14px; font-size: clamp(11px, 3vmin, 13px); color: #b4c0c7; }
   </style></head><body>
   <div class="wa">
     <div class="wa-status"><span>10:02</span><span>&#128246; &#128246; &#128267;</span></div>
@@ -312,7 +318,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       height: 100%;
       max-height: 100%;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #6b7c93;
+      background: #4f5d73;
     }
     .tg-head {
       flex-shrink: 0;
@@ -320,7 +326,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       align-items: center;
       gap: clamp(6px, 2vmin, 10px);
       padding: clamp(6px, 2vmin, 10px) 10px;
-      background: linear-gradient(180deg, #5c6b89 0%, #4a566d 100%);
+      background: linear-gradient(180deg, #4f5d7a 0%, #434e64 100%);
       box-shadow: 0 1px 3px rgba(0,0,0,.18);
       color: #fff;
     }
@@ -335,7 +341,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
     }
     .tg-head-mid { flex: 1; min-width: 0; text-align: center; }
     .tg-chat-title { font-size: clamp(13px, 3.8vmin, 16px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tg-chat-sub { font-size: clamp(10px, 2.8vmin, 12px); opacity: .9; margin-top: 1px; }
+    .tg-chat-sub { font-size: clamp(10px, 2.8vmin, 12px); margin-top: 1px; }
     .tg-search { font-size: clamp(16px, 4.5vmin, 20px); opacity: .9; padding: 4px; }
     .tg-body {
       flex: 1;
@@ -354,7 +360,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       margin-bottom: clamp(6px, 2vmin, 10px);
       padding: 3px 10px;
       border-radius: 12px;
-      background: rgba(40,42,54,.35);
+      background: rgba(33,34,44,.7);
       font-size: clamp(9px, 2.6vmin, 11px);
       color: #fff;
       max-width: 96%;
@@ -366,7 +372,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       width: clamp(30px, 9vmin, 36px);
       height: clamp(30px, 9vmin, 36px);
       border-radius: 50%;
-      background: linear-gradient(180deg, #6272a4 0%, #44475a 100%);
+      background: linear-gradient(180deg, #56648f 0%, #44475a 100%);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -387,8 +393,8 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       color: #282a36;
     }
     .tg-msg strong { font-size: clamp(12px, 3.4vmin, 14px); display: block; margin-bottom: 4px; color: #44475a; }
-    .tg-sub { margin-top: 6px; font-size: clamp(9px, 2.6vmin, 11px); color: #6272a4; line-height: 1.35; }
-    .tg-time { text-align: right; font-size: clamp(9px, 2.5vmin, 10px); color: #a1aab3; margin-top: 4px; }
+    .tg-sub { margin-top: 6px; font-size: clamp(9px, 2.6vmin, 11px); color: #4c5a86; line-height: 1.35; }
+    .tg-time { text-align: right; font-size: clamp(9px, 2.5vmin, 10px); color: #5f6873; margin-top: 4px; }
     .tg-compose {
       flex-shrink: 0;
       display: flex;
@@ -403,7 +409,7 @@ function buildMemorialTelegramChannelPreviewHtmlDemo(): string {
       border-radius: 20px;
       padding: 8px 14px;
       font-size: clamp(11px, 3vmin, 13px);
-      color: #8e9296;
+      color: #5f646a;
     }
   </style></head><body>
   <div class="tg">
