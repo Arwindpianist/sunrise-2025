@@ -1,154 +1,74 @@
-import { NextResponse } from 'next/server'
-import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { NextResponse } from "next/server"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { db } from "@/lib/db"
+import {
+  coerceMarketingOptIn,
+  loadMarketingConsent,
+  toggleMarketingConsent,
+} from "@/lib/marketing-consent"
 
-export async function GET(_request: Request) {
+export async function GET() {
   try {
-    const cookieStore = cookies()
-    const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-
-    // Get the session
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-
-    if (sessionError || !session) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { 
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const _userId = session.user.id
-
-    // Get user's consent settings from metadata
-    const consentSettings = session.user.user_metadata?.consent_settings || {
-      marketing: false,
-      analytics: false,
-      thirdParty: false,
-      dataProcessing: true,
-      consentDate: null,
-      lastUpdated: null
-    }
-
-    return new NextResponse(
-      JSON.stringify(consentSettings),
-      { 
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }
+    const consent = await loadMarketingConsent(db, session.user.id)
+    return NextResponse.json(
+      {
+        marketing: consent.marketing_opt_in,
+        marketingOptIn: consent.marketing_opt_in,
+        marketingOptInAt: consent.marketing_opt_in_at,
+        marketingOptInSource: consent.marketing_opt_in_source,
+        lastUpdated: consent.marketing_opt_in_at,
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
     )
-  } catch (error: any) {
-    console.error('Error fetching consent settings:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Failed to fetch consent settings' }),
-      { 
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    )
+  } catch (error) {
+    console.error("Error fetching consent settings:", error)
+    return NextResponse.json({ error: "Failed to fetch consent settings" }, { status: 500 })
   }
 }
 
 export async function PUT(request: Request) {
   try {
-    const cookieStore = cookies()
-    const supabase = createRouteHandlerClient({ cookies: () => cookieStore })
-
-    // Get the session
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession()
-
-    if (sessionError || !session) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { 
-          status: 401,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const userId = session.user.id
-    const { consentType, value } = await request.json()
-
-    if (!consentType || typeof value !== 'boolean') {
-      return new NextResponse(
-        JSON.stringify({ error: 'Invalid consent parameters' }),
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
+    const body = (await request.json().catch(() => ({}))) as {
+      marketing?: unknown
+      consentType?: unknown
+      value?: unknown
     }
 
-    // Get current consent settings
-    const currentConsent = session.user.user_metadata?.consent_settings || {
-      marketing: false,
-      analytics: false,
-      thirdParty: false,
-      dataProcessing: true,
-      consentDate: new Date().toISOString(),
-      lastUpdated: new Date().toISOString()
+    let nextValue: boolean | null = null
+    if (typeof body.marketing === "boolean") {
+      nextValue = body.marketing
+    } else if (body.consentType === "marketing" && typeof body.value === "boolean") {
+      nextValue = body.value
     }
 
-    // Update the specific consent setting
-    const updatedConsent = {
-      ...currentConsent,
-      [consentType]: value,
-      lastUpdated: new Date().toISOString()
+    if (nextValue === null) {
+      return NextResponse.json({ error: "Marketing consent must be true or false." }, { status: 400 })
     }
 
-    // Ensure dataProcessing consent is always true (required for service)
-    if (consentType === 'dataProcessing' && !value) {
-      return new NextResponse(
-        JSON.stringify({ error: 'Data processing consent is required for service provision' }),
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
-    }
-
-    // Update user metadata with new consent settings
-    const { error: updateError } = await supabase.auth.updateUser({
-      data: {
-        consent_settings: updatedConsent
-      }
+    const record = await toggleMarketingConsent(db, session.user.id, coerceMarketingOptIn(nextValue))
+    return NextResponse.json({
+      message: "Consent settings updated successfully",
+      consent: {
+        marketing: record.marketing_opt_in,
+        marketingOptIn: record.marketing_opt_in,
+        marketingOptInAt: record.marketing_opt_in_at,
+        marketingOptInSource: record.marketing_opt_in_source,
+        lastUpdated: record.marketing_opt_in_at,
+      },
     })
-
-    if (updateError) {
-      console.error('Error updating consent settings:', updateError)
-      return new NextResponse(
-        JSON.stringify({ error: 'Failed to update consent settings' }),
-        { 
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      )
-    }
-
-    // Log consent change for audit purposes
-    console.log(`Consent updated for user ${userId}: ${consentType} = ${value} at ${new Date().toISOString()}`)
-
-    return new NextResponse(
-      JSON.stringify({ 
-        message: 'Consent settings updated successfully',
-        consent: updatedConsent
-      }),
-      { 
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    )
-  } catch (error: any) {
-    console.error('Error updating consent settings:', error)
-    return new NextResponse(
-      JSON.stringify({ error: 'Failed to update consent settings' }),
-      { 
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      }
-    )
+  } catch (error) {
+    console.error("Error updating consent settings:", error)
+    return NextResponse.json({ error: "Failed to update consent settings" }, { status: 500 })
   }
-} 
+}

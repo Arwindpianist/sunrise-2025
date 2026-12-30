@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server'
 import { hash } from 'bcryptjs'
 import { db } from '@/lib/db'
 import { completePendingReferralForEmail, createPendingReferral } from '@/lib/referrals'
+import { coerceMarketingOptIn, saveRegisterMarketingConsent } from '@/lib/marketing-consent'
 
 export async function POST(request: Request) {
   try {
-    const { email, password, fullName, referrerId } = await request.json()
+    const { email, password, fullName, referrerId, consentMarketing } = await request.json()
 
     if (!email || !password) {
       return NextResponse.json({ 
@@ -36,12 +37,13 @@ export async function POST(request: Request) {
       const insertedUser = await db.query(
         `
         insert into users (
-          id, email, full_name, subscription_plan, token_balance, created_at, updated_at, password_hash
+          id, email, full_name, subscription_plan, token_balance, created_at, updated_at, password_hash,
+          marketing_opt_in, marketing_opt_in_at, marketing_opt_in_source
         )
-        values ($1, $2, $3, 'free', 0, $4, $4, $5)
+        values ($1, $2, $3, 'free', 0, $4, $4, $5, $6, $4, 'register')
         returning id, email, full_name, created_at
         `,
-        [userId, email, fullName || '', now, passwordHash],
+        [userId, email, fullName || '', now, passwordHash, coerceMarketingOptIn(consentMarketing)],
       )
       userData = insertedUser.rows[0] ?? null
 
@@ -59,6 +61,8 @@ export async function POST(request: Request) {
       await db.query('ROLLBACK')
       throw dbError
     }
+
+    await saveRegisterMarketingConsent(db, userId, coerceMarketingOptIn(consentMarketing), new Date(now))
 
     if (typeof referrerId === 'string' && referrerId) {
       try {

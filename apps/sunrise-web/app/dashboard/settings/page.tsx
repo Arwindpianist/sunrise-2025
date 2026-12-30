@@ -12,6 +12,7 @@ import { useSupabase } from "@/components/providers/supabase-provider"
 import { useUserProfile } from "@/components/providers/user-profile-provider"
 import NotificationPermission from "@/components/notification-permission"
 import { CheckInReminderToggle } from "@/components/check-in/check-in-reminder-toggle"
+import { MarketingEmailsToggle } from "@/components/settings/marketing-emails-toggle"
 import { useBrand } from "@repo/ui/brand-provider"
 import { PageHeader } from "@/components/ui/page-header"
 import { FormSkeleton } from "@/components/ui/page-skeleton"
@@ -185,6 +186,7 @@ export default function SettingsPage() {
           <div className="py-3">
             <NotificationPermission />
           </div>
+          <MarketingEmailsToggle />
           <div className="flex items-center justify-between gap-3 py-3">
             <div>
               <p className="text-sm font-medium text-foreground">Personal data</p>

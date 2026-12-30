@@ -87,6 +87,7 @@ export default function RegisterPage() {
           password: formData.password,
           fullName: formData.fullName,
           referrerId: referrerId || undefined,
+          consentMarketing: formData.consentMarketing === true,
         }),
       })
 

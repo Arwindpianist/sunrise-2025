@@ -127,17 +127,27 @@ export default function DataManagementPage() {
 
   const fetchConsentSettings = async () => {
     try {
-      // In a real implementation, this would come from a consent table
-      // For now, we'll use default values
+      const res = await fetch("/api/user/consent", { credentials: "include" })
+      const data = (await res.json().catch(() => ({}))) as {
+        marketing?: boolean
+        lastUpdated?: string
+      }
       setConsentSettings({
-        marketing: true,
-        analytics: true,
+        marketing: data.marketing === true,
+        analytics: false,
+        thirdParty: false,
+        dataProcessing: true,
+        lastUpdated: typeof data.lastUpdated === "string" ? data.lastUpdated : new Date().toISOString(),
+      })
+    } catch (error) {
+      console.error('Error fetching consent settings:', error)
+      setConsentSettings({
+        marketing: false,
+        analytics: false,
         thirdParty: false,
         dataProcessing: true,
         lastUpdated: new Date().toISOString(),
       })
-    } catch (error) {
-      console.error('Error fetching consent settings:', error)
     }
   }
 
@@ -230,12 +240,34 @@ export default function DataManagementPage() {
 
   const updateConsent = async (type: keyof ConsentSettings, value: boolean) => {
     try {
-      // In a real implementation, this would update a consent table
-      setConsentSettings(prev => prev ? {
-        ...prev,
-        [type]: value,
-        lastUpdated: new Date().toISOString(),
-      } : null)
+      if (type === "marketing") {
+        const res = await fetch("/api/user/consent", {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ marketing: value }),
+        })
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string
+          consent?: { marketing?: boolean; lastUpdated?: string }
+        }
+        if (!res.ok) throw new Error(data.error || "Failed to update consent settings")
+        setConsentSettings((prev) =>
+          prev
+            ? {
+                ...prev,
+                marketing: data.consent?.marketing === true,
+                lastUpdated: data.consent?.lastUpdated || new Date().toISOString(),
+              }
+            : prev,
+        )
+      } else {
+        setConsentSettings(prev => prev ? {
+          ...prev,
+          [type]: value,
+          lastUpdated: new Date().toISOString(),
+        } : null)
+      }
 
       toast({
         title: "Consent Updated",
